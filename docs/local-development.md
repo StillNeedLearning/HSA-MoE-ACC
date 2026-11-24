@@ -2,6 +2,8 @@
 
 日期：2026-11-24。范围：Windows 上无板卡、无真实模型 checkpoint 的软件验证。
 
+后续推进：[第二轮上下文状态与专家缓存回归](qwen-state-and-cache-regression.md)。本文的“下一步”保留第一轮结束时的安排，最新完成范围以第二轮记录为准。
+
 ## 1. 工作目录与 Git
 
 原下载目录 `HSA-MoE-ACC-main` 保留；今后开发使用同级的正式 Git 克隆目录 `HSA-MoE-ACC`。

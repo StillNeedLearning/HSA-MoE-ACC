@@ -34,7 +34,8 @@ def cosine(a, b):
                         / (np.linalg.norm(a, axis=-1) * np.linalg.norm(b, axis=-1))))
 
 
-def run(out, report):
+def build_tiny_model():
+    """Shared deterministic fixture for the integration and state regressions."""
     import torch
     import transformers
     from opentpu.llm.qwen3 import Engine, Spec, device_config, reference_logits, emulated_logits
@@ -58,6 +59,16 @@ def run(out, report):
         weight_hash.update(name.encode())
         weight_hash.update(value.tobytes())
     spec = Spec(256, 2, 4, 2, 128, 512, 1000, bos=1, eos=(2,))
+    return model, weights, spec, torch, transformers
+
+
+def run(out, report):
+    from opentpu.llm.qwen3 import Engine, device_config, reference_logits, emulated_logits
+    model, weights, spec, torch, transformers = build_tiny_model()
+    weight_hash = hashlib.sha256()
+    for name, value in sorted(weights.items()):
+        weight_hash.update(name.encode())
+        weight_hash.update(value.tobytes())
     def engine():
         cfg = device_config(spec, 256, S=1, rows=8)
         return Engine(spec, weights, cap=256, cfg=cfg, rows=8, pipeline=False)
