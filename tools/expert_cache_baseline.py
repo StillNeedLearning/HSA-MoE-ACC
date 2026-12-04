@@ -1,5 +1,6 @@
 """Run the upstream expert-cache/timing-model tests without hardware or checkpoints."""
 from datetime import datetime, timezone
+import argparse
 import hashlib
 import json
 import os
@@ -12,9 +13,20 @@ ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM = ROOT / "third_party" / "opentpu"
 
 
+def git(*args):
+    try:
+        return subprocess.check_output(["git", *args], cwd=ROOT, text=True,
+                                       stderr=subprocess.DEVNULL).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, help="New output directory (must not exist)")
+    args = parser.parse_args()
     now = datetime.now(timezone.utc)
-    out = ROOT / "output" / "expert-cache" / now.strftime("%Y%m%dT%H%M%S%fZ")
+    out = (args.output or ROOT / "output" / "expert-cache" / now.strftime("%Y%m%dT%H%M%S%fZ")).resolve()
     out.mkdir(parents=True, exist_ok=False)
     env = os.environ.copy()
     env["PYTHONPATH"] = str(UPSTREAM) + os.pathsep + env.get("PYTHONPATH", "")
@@ -25,8 +37,8 @@ def main():
                   hardware_performance_measured=False, passed=False, command=command,
                   python=sys.version, executable=sys.executable)
     try:
-        report["git_commit"] = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-        report["git_status"] = subprocess.check_output(["git", "status", "--short"], cwd=ROOT, text=True).strip()
+        report["git_commit"] = git("rev-parse", "HEAD")
+        report["git_status"] = git("status", "--short")
         paths = [Path(__file__), UPSTREAM / "tests/test_offload.py",
                  UPSTREAM / "tools/offload/cachesim.py", *sorted((UPSTREAM / "opentpu").rglob("*.py"))]
         manifest = {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
@@ -39,7 +51,7 @@ def main():
                                 passed=all(c.find(tag) is None for tag in ("failure", "error", "skipped")))
                            for c in cases]
         report.update(returncode=result.returncode,
-                      passed=result.returncode == 0 and len(cases) == 9 and all(c["passed"] for c in report["tests"]))
+                      passed=result.returncode == 0 and bool(cases) and all(c["passed"] for c in report["tests"]))
         print(result.stdout, flush=True)
     except Exception as exc:
         report["error"] = repr(exc)

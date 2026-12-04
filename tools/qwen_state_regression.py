@@ -177,6 +177,7 @@ def main():
                   hardware_performance_measured=False, python=sys.version,
                   cases=[], passed=False, completed=False)
     try:
+        # Shared git() returns None for missing Git or failed metadata commands.
         report.update(git_commit=git("rev-parse", "HEAD"), git_status=git("status", "--short"),
                       git_branch=git("branch", "--show-current"))
         paths = [*sorted((ROOT / "tools").glob("*.py")),

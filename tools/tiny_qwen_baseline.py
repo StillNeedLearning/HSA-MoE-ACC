@@ -25,20 +25,27 @@ import numpy as np
 
 
 def git(*args):
-    return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
+    try:
+        return subprocess.check_output(["git", *args], cwd=ROOT, text=True,
+                                       stderr=subprocess.DEVNULL).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
 
 
 def cosine(a, b):
     a, b = np.asarray(a, np.float64), np.asarray(b, np.float64)
-    return float(np.min(np.sum(a * b, axis=-1)
-                        / (np.linalg.norm(a, axis=-1) * np.linalg.norm(b, axis=-1))))
+    denominator = np.linalg.norm(a, axis=-1) * np.linalg.norm(b, axis=-1)
+    # A zero vector has no direction; score it 0 rather than NaN or a false match.
+    scores = np.divide(np.sum(a * b, axis=-1), denominator,
+                       out=np.zeros_like(denominator), where=denominator != 0)
+    return float(np.min(scores))
 
 
 def build_tiny_model():
     """Shared deterministic fixture for the integration and state regressions."""
     import torch
     import transformers
-    from opentpu.llm.qwen3 import Engine, Spec, device_config, reference_logits, emulated_logits
+    from opentpu.llm.qwen3 import Spec
 
     torch.manual_seed(0)
     torch.set_num_threads(1)
@@ -54,10 +61,6 @@ def build_tiny_model():
             if "norm" in name:
                 value.copy_(1 + .1 * torch.randn_like(value))
     weights = {k: v.detach().float().numpy() for k, v in model.state_dict().items()}
-    weight_hash = hashlib.sha256()
-    for name, value in sorted(weights.items()):
-        weight_hash.update(name.encode())
-        weight_hash.update(value.tobytes())
     spec = Spec(256, 2, 4, 2, 128, 512, 1000, bos=1, eos=(2,))
     return model, weights, spec, torch, transformers
 
