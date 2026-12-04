@@ -1,0 +1,72 @@
+# Step 8.3b-1 candidate, compiler and RTL share this target.
+# No hardware has been executed. 50 MHz requested; PS preset derives 49.9950025 MHz.
+# Two virtual 512 MiB channels occupy PS DDR 0x20000000..0x5fffffff.
+# Avoid 0x7ff00000..0x7fffffff, reserved by PMU in the generated PS configuration.
+# Linux MUST reserve that entire physical aperture before a later board run.
+# IMEM_WORDS counts 32-bit words (8 words per 256-bit ISA instruction).
+[target]
+name = "zcu102-qwen3-d128"
+kind = "fpga"
+platform_id = 102
+description = "ZCU102 xczu9eg: one D128 slice, PS AXI DDR; build-only candidate"
+
+[arch]
+S = 1
+D = 128
+MCOLS = 2
+ACT_BLOCKS = 128
+ACT_ROWS = 2
+TMEM_WORDS = 65536
+IMEM_WORDS = 32768
+DRAM_BYTES = 1073741824
+LANES = 8
+PAIR = true
+DSTEP = true
+STREAM = true
+SEQ_WC = false
+
+[uarch]
+MXU_IMPL = 2
+MXU_CL = 16
+MXU_E = 2
+VPU_CL = 2
+ULANES = 8
+TMEM_IMPL = 0
+RPB = 0
+WPB = 1
+WIN = 16
+FIFO_DEPTH = 128
+TRACE_DEPTH = 1024
+PQ_WIN = 64
+CHASH = false
+TMEM_STYLE = "block"
+IMEM_STYLE = "block"
+IMEM_WC_STYLE = "block"
+MXU_RF_STYLE = "block"
+MXU_FIFO_STYLE = "block"
+ACT_UCOLS = 0
+TMEM_PMP = 0
+MXU_PUMP = 0
+NAT_RD = 16
+NAT_AD = 8
+NAT_XD = 8
+NAT_WQD = 8
+NAT_APF = 4
+
+[tech]
+family = "xilinxus"
+part = "xczu9eg-ffvb1156-2-e"
+vendor = "xilinx"
+
+[platform]
+board = "zcu102"
+core_mhz = 49.9950025
+mem = "ddr4"
+mem_mts = 0
+mem_ctrl = "ps-ddr4-axi"
+hostcal = false
+channels_per_slice = 2
+channel_bytes = 536870912
+beat_bytes = 64
+host = "ps-axi"
+ddr_physical_base = 536870912
