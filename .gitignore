@@ -1,0 +1,6 @@
+# Local software experiments and Python caches
+output/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
