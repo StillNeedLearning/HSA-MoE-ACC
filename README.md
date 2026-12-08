@@ -26,11 +26,6 @@ HSA-MoE-ACC/
 
 ## 设计文档
 
-- [上下文状态与专家缓存回归](docs/qwen-state-and-cache-regression.md)：分块边界、会话重置、容量溢出和合成专家缓存参考测试。
-
-- [本地软件开发与微型 Qwen 验证](docs/local-development.md)：Windows 环境、无需板卡的运行入口、实际验证结果与下一步任务。
-- [基础算子软件基线](docs/software-baseline.md)：指令、等待机制、MLP 与 attention 的验证范围。
-
 - [HSA-MoE-ACC v1 顶层设计 Spec](docs/HSA-MoE-ACC-v1_顶层设计Spec.md)：PC–PS–PL架构、Qwen部署预算、ISA与模块接口、优化候选及分阶段验证和验收。
 
 # 仓库管理须知
