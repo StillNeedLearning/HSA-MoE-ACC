@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="application-name" content="ZCU102 Autonomous GCS">
+<title>ZCU102 Autonomous Console</title>
+<style>
+:root {
+  color-scheme: light;
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #1a1918;
+  background: #f9f8f6;
+  --page: #f9f8f6; --card: #fff; --ink: #1a1918; --muted: #64625d;
+  --input-line: rgba(15,23,42,.22);
+  --line: rgba(15,23,42,.08); --soft: #f5f6f7; --blue: #2563eb;
+  --mint: #0d9488; --red: #dc2626; --blue-soft: #edf3ff;
+  --green-soft: #edf8f4; --red-soft: #fdf0ee;
+  --shadow: 0 2px 12px rgba(15,23,42,.04);
+  font-variant-numeric: tabular-nums;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  color: #ecebe7; background: #191c20;
+  --page: #191c20; --card: #24282e; --ink: #ecebe7; --muted: #b0b3b8;
+  --input-line: rgba(230,235,245,.22);
+  --line: rgba(230,235,245,.12); --soft: #1d2126; --blue: #8eb3ff;
+  --mint: #80d5c5; --red: #ff9c95; --blue-soft: #29394e;
+  --green-soft: #233d39; --red-soft: #422e32;
+  --shadow: 0 2px 12px rgba(0,0,0,.10);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); }
+button, textarea, select, input { font: inherit; }
+button, summary, select { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+button:disabled { opacity: .5; cursor: wait; }
+button:focus-visible, summary:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 3px solid var(--blue); outline-offset: 4px;
+}
+main { max-width: 1600px; margin: auto; padding: 24px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin: 0 0 20px; }
+h1 { font-size: 24px; line-height: 1.3; font-weight: 600; letter-spacing: -.6px; margin: 4px 0 0; }
+h2 { font-size: 16px; line-height: 1.4; font-weight: 600; margin: 0; }
+small, .muted, .eyebrow { color: var(--muted); font-size: 13px; }
+.eyebrow { font-size: 13px; }
+.header-actions, .panel-title, .stats, .legend, .buttons { display: flex; align-items: center; gap: 12px; }
+.header-actions { flex-wrap: wrap; justify-content: flex-end; }
+.badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; background: var(--green-soft); color: var(--mint); font-size: 13.5px; }
+.badge::before { content: ''; width: 7px; height: 7px; background: currentColor; border-radius: 50%; flex-shrink: 0; }
+.theme-switch { display: flex; gap: 2px; background: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 4px; font-size: 13.5px; color: var(--muted); }
+.theme-switch span { padding: 5px 10px; border-radius: 999px; }
+[data-theme="light"] #lightChoice, [data-theme="dark"] #darkChoice { color: var(--ink); background: var(--card); box-shadow: var(--shadow); }
+.layout { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(380px,1fr); gap: 20px; align-items: start; }
+.layout > section, .layout > aside { display: grid; gap: 20px; min-width: 0; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); padding: 24px; min-width: 0; }
+.panel-title { justify-content: space-between; flex-wrap: wrap; margin-bottom: 20px; }
+.map-card { padding: 22px; }
+.map-card .panel-title { margin-bottom: 12px; }
+.map-card .scope { display: none; }
+.map-card .stats { margin-top: 8px; font-size: 13.5px; }
+.map-card .legend { margin-top: 10px; }
+.map-card .battery { margin-top: 6px; }
+.map-viewport { min-width: 0; overflow-x: auto; border-radius: 18px; }
+.map-card canvas { display: block; min-width: 560px; width: 100%; height: 340px; border: 1px solid var(--line); border-radius: 18px; background: #eef2f6; }
+.stats { flex-wrap: wrap; gap: 12px 18px; margin-top: 16px; font-size: 15px; }
+.stats span + span { color: var(--muted); }
+.stats #motion { color: var(--ink); }
+#mission { font-size: 13px; }
+.battery { height: 4px; background: var(--soft); border-radius: 99px; overflow: hidden; margin-top: 12px; }
+.battery i { display: block; height: 100%; background: var(--mint); border-radius: inherit; transition: width .2s; }
+.legend { flex-wrap: wrap; margin-top: 18px; gap: 10px 16px; font-size: 13px; color: var(--muted); }
+.legend b { color: var(--mint); }
+.legend label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; margin-left: auto; }
+.legend input { width: 15px; height: 15px; margin: 0; accent-color: var(--mint); }
+.scope { display: block; font-size: 13px; line-height: 1.55; color: var(--muted); margin-top: 14px; }
+.command-card { border-radius: 22px; padding: 24px; transition: box-shadow .2s, border-color .2s; }
+.command-card:focus-within { border-color: rgba(37,99,235,.28); box-shadow: 0 0 0 4px rgba(37,99,235,.07), var(--shadow); }
+.command-card .panel-title { margin-bottom: 12px; }
+textarea { display: block; width: 100%; min-height: 64px; resize: vertical; padding: 10px 12px; font-size: 15px; line-height: 1.55; color: var(--ink); background: var(--soft); border: 1px solid var(--input-line); border-radius: 14px; outline: none; }
+textarea::placeholder { color: var(--muted); opacity: .85; }
+.buttons { gap: 8px; flex-wrap: wrap; }
+button { font-size: 14px; line-height: 1.55; padding: 9px 16px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); border-radius: 12px; transition: background .15s; }
+button:hover { background: var(--blue-soft); }
+.primary { background: #2563eb; color: #fff; border-color: transparent; }
+.primary:hover { background: #1d4ed8; }
+.danger { background: var(--red-soft); color: var(--red); border-color: transparent; }
+.danger:hover { background: var(--red-soft); outline: 1px solid var(--red); }
+select { font-size: 13.5px; padding: 9px 7px; background: transparent; color: var(--muted); border: 0; border-radius: 10px; }
+#reset { margin-left: auto; background: transparent; }
+#examples { flex-wrap: nowrap; padding-top: 14px; margin-top: 18px; border-top: 1px solid var(--line); gap: 9px; }
+#examples button { white-space: nowrap; font-size: 13.5px; padding: 7px 13px; border-radius: 999px; background: transparent; color: var(--muted); }
+#examples button:hover { background: var(--soft); color: var(--ink); }
+#status { font-size: 15px; min-height: 24px; margin-top: 18px; }
+#voiceHint { display: block; margin-top: 6px; font-size: 13px; }
+.good { color: var(--mint); }.bad { color: var(--red); }
+#decoding { display: inline-flex; font-size: 13.5px; line-height: 1.55; padding: 5px 10px; margin-bottom: 18px; background: var(--soft); color: var(--muted); border-radius: 999px; }
+#decoding.bad { background: var(--red-soft); color: var(--red); }
+#decisionSummary { display: flex; flex-wrap: wrap; gap: 9px; margin: 0 0 20px; }
+.decision-chip { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; padding: 8px 12px; border-radius: 12px; background: var(--blue-soft); color: var(--blue); }
+.decision-chip.secondary { background: var(--soft); color: var(--muted); }
+#guard { padding: 14px 16px; border-radius: 14px; background: var(--green-soft); font-size: 15px; overflow-wrap: anywhere; }
+#guard.bad { background: var(--red-soft); }
+#guard.muted { background: var(--soft); }
+#planning { display: block; font-size: 13px; margin: 12px 0 20px; color: var(--muted); }
+.details-stack { display: grid; gap: 10px; }
+details { border: 1px solid var(--line); border-radius: 14px; min-width: 0; overflow: visible; }
+summary { font-size: 13.5px; color: var(--muted); cursor: pointer; padding: 12px 14px; }
+details[open] summary { color: var(--ink); border-bottom: 1px solid var(--line); }
+pre { margin: 0; padding: 16px; font: 13px/1.55 ui-monospace, "SFMono-Regular", Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--soft); color: var(--ink); max-height: none; overflow: visible; }
+#rawLabel { display: block; padding: 12px 16px 0; background: var(--soft); }
+#prefillNote { display: block; padding: 0 16px 16px; background: var(--soft); overflow-wrap: anywhere; font-size: 13px; }
+#telemetryLabel { font-size: 13px; font-weight: 400; display: block; margin-bottom: 20px; }
+#backend { font-size: 13px; overflow-wrap: anywhere; }
+.kpis { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px 16px; margin-bottom: 24px; }
+.kpi span { font-size: 13px; color: var(--muted); display: block; }
+.kpi strong { font-size: 28px; line-height: 1.4; font-weight: 600; letter-spacing: -.6px; display: block; margin: 4px 0 0; }
+.kpi small { display: block; font-size: 13px; }
+.meter label { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted); }
+.track { height: 6px; border-radius: 99px; background: var(--soft); overflow: hidden; margin: 8px 0; }
+.track i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--blue); transition: width .3s; }
+#ddrBar { background: var(--mint); }
+.meters { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; margin: 20px 0 10px; }
+.meters label, .meters small { font-size: 13px; }
+.meters .meter:last-child i { background: #b78b56; }
+dl { display: grid; grid-template-columns: 80px minmax(0,1fr); gap: 8px; font-size: 13px; margin: 24px 0 20px; }
+dt { color: var(--muted); }dd { margin: 0; overflow-wrap: anywhere; }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; padding: 24px 0 8px; color: var(--muted); font-size: 13px; }
+@media(min-width:1500px) { .map-card canvas { height: 400px; } }
+@media(max-width:1100px) { main { padding: 24px; }.layout { grid-template-columns: 1fr; }.layout > aside { grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; } }
+@media(max-width:760px) { #examples { flex-wrap: wrap; } main { padding: 20px 14px; }header { align-items: flex-start; flex-direction: column; gap: 16px; }.header-actions { justify-content: flex-start; }.layout > aside { grid-template-columns: 1fr; }.panel { padding: 22px; }.map-card { padding: 22px 14px; }.map-card canvas { height: 480px; }.panel-title { gap: 8px; }.legend label { margin-left: 0; }#reset { margin-left: 0; }.meters { gap: 10px; } }
+@media(prefers-reduced-motion:reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body><main>
+<header>
+  <div><div class="eyebrow">OpenTPU · Flight &amp; rover</div><h1>ZCU102 Autonomous Console</h1></div>
+  <div class="header-actions"><span class="badge" id="evidenceBadge">Connecting</span><button class="theme-switch" id="themeToggle" type="button" aria-label="Toggle light and dark theme" aria-pressed="false"><span id="lightChoice">Light</span><span id="darkChoice">Dark</span></button></div>
+</header>
+<div class="layout"><section>
+  <div class="panel map-card">
+    <div class="panel-title"><h2>Campus overview</h2><small>PC simulation · ±10 units</small></div>
+    <div class="map-viewport"><canvas id="scene" aria-label="Simulated logistics campus with autonomous vehicle; scroll map horizontally on narrow screens"></canvas></div>
+    <div class="stats"><span id="position">x 0.00 / y 0.00</span><span id="heading">Heading 0°</span><span id="flight">Grounded · Altitude 0.00</span><strong id="batteryText">Battery 85%</strong></div>
+    <div class="battery"><i id="batteryBar" style="width:85%"></i></div>
+    <div class="stats"><span id="motion">Position held</span><span id="mission">Standby</span></div>
+    <div class="legend"><span><b>●</b> Executed path</span><span>┄ Planned route</span><span>▨ Restricted</span><span>✓ Inspected</span><label><input type="checkbox" id="keepTrail">Keep Trail</label></div>
+    <small class="scope">Simulated map, vehicle, battery and radar. Model inference is identified separately.</small>
+  </div>
+  <div class="panel command-card">
+    <div class="panel-title"><h2>Where next?</h2><small>English or Chinese</small></div>
+    <form id="commandForm">
+      <textarea id="command" aria-label="Mission command" placeholder="Enter command in English or Chinese..."></textarea>
+      <div class="buttons"><button id="send" class="primary" type="submit">Run</button><button id="voice" type="button">Voice</button><select id="voiceLanguage" aria-label="Voice language"><option value="en-US">English</option><option value="zh-CN">Chinese</option></select><button id="stop" class="danger" type="button">Stop</button><button id="reset" type="button">Reset scene</button></div>
+    </form>
+    <div class="buttons" id="examples"><button data-text="Deliver cargo from DOCK to ZONE_A">Dock → A</button><button data-text="Fly to the charger and recharge">Recharge</button><button data-text="Inspect TOWER and ZONE_A, then return home">Inspect</button><button data-text="Scan surroundings">Scan</button><button data-text="Fly to ZONE_B">Fly to B</button></div>
+    <div id="status" role="status" aria-live="polite">Connecting to local controller...</div><small id="voiceHint">Review voice transcripts before running a command.</small>
+  </div>
+</section><aside>
+  <div class="panel">
+    <div class="panel-title"><h2>Current decision</h2><small>Validate · Plan · Execute</small></div>
+    <div id="decoding" class="muted">Awaiting backend</div>
+    <div id="decisionSummary" aria-live="polite"><span class="decision-chip secondary">Standby</span></div>
+    <div id="guard" role="status">Awaiting validation</div><small id="planning">Landmark, collision and energy checks</small>
+    <div class="details-stack">
+      <details><summary>Model output &amp; structured decision</summary><small id="rawLabel">Raw model output</small><pre id="raw">No model output</pre><small id="prefillNote"></small><pre id="parsed">{"tool":"STOP"}</pre></details>
+      <details><summary>Perception state</summary><pre id="perception">Awaiting state</pre></details>
+      <details><summary>Mission &amp; safety log</summary><pre id="logs">No events</pre></details>
+      <details><summary>Radar data</summary><pre id="scan">No scan</pre></details>
+    </div>
+  </div>
+  <div class="panel telemetry-panel">
+    <div class="panel-title"><h2>FPGA telemetry</h2><small id="backend">Connecting</small></div>
+    <strong id="telemetryLabel">Awaiting backend status</strong>
+    <div class="kpis"><div class="kpi"><span>Decode rate</span><strong id="tokenRate">—</strong><small>tok/s · after first token</small></div><div class="kpi"><span>DDR read</span><strong id="ddrRate">—</strong><small>MB/s · decimal</small></div><div class="kpi"><span>Device time</span><strong id="deviceTime">—</strong><small>ms · request</small></div><div class="kpi"><span>Board host</span><strong id="hostTime">—</strong><small>ms · request</small></div></div>
+    <div class="meter"><label>DDR · 1,750 MB/s reference<span id="ddrPercent">—</span></label><div class="track"><i id="ddrBar"></i></div></div>
+    <div class="meters"><div class="meter"><label>MXU_BUSY</label><div class="track"><i id="busyBar"></i></div><small id="busyPercent">—</small></div><div class="meter"><label>MXU_MAC</label><div class="track"><i id="macBar"></i></div><small id="macPercent">—</small></div><div class="meter"><label>MXU_STARVE</label><div class="track"><i id="starveBar"></i></div><small id="starvePercent">—</small></div></div>
+    <small>MXU values relative to RUNNING cycles. DDR reference is a display scale.</small>
+    <dl><dt>Build</dt><dd id="buildId">—</dd><dt>Boot ID</dt><dd id="bootId">—</dd><dt>Model</dt><dd id="modelId">—</dd></dl>
+    <details><summary>Hardware counters · 13</summary><pre id="counters">Not sampled</pre></details><small class="scope" id="telemetryScope">No hardware measurements available.</small>
+  </div>
+</aside></div>
+<footer><span>OpenTPU · Local console</span><span>PC simulation · FPGA model inference</span><span>Loopback control · No external assets</span></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),canvas=$('scene'),ctx=canvas.getContext('2d');
+let snapshot=null,revision=0,polling=false,disconnected=false,scanKey='',scanStart=0;
+let completionKey='',theme='light';
+let visualHeading=0,lastFrame=null,renderErrors=0,frames=0,snapshotReceivedAt=0;
+const defaultCommand=$('command').defaultValue;
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const flightLabel={taking_off:'Taking off',airborne:'Airborne',landing:'Landing',grounded:'Grounded'};
+const sourceLabels={'board-constrained-tools':'Tools · Constrained JSON (FPGA logits mask)','board-free-actions':'Actions · Free Decode (FPGA)','input-safety-guard':'Pre-Guard Intercept (not sent to FPGA)','local-emergency-stop':'Local Emergency Stop (not sent to FPGA)',mock:'Mock · Deterministic PC Parser','backend-error':'Backend Error · STOP','backend-unverified':'Unverified Backend · STOP',reset:'Controller Standby'};
+function setTheme(value){
+ theme=value==='dark'?'dark':'light';document.documentElement.dataset.theme=theme;
+ $('themeToggle').setAttribute('aria-pressed',String(theme==='dark'));
+ try{localStorage.setItem('opentpu-console-theme',theme);}catch(error){}
+}
+try{setTheme(localStorage.getItem('opentpu-console-theme'));}catch(error){setTheme('light');}
+$('themeToggle').onclick=()=>setTheme(theme==='light'?'dark':'light');
+function holdingText(s,r){
+ if(r.safe&&!s.pending_decision&&!s.moving&&/^Already (airborne|grounded);/.test(r.reason||''))return 'Holding position';
+ return '';
+}
+function completionText(s,r){
+ const held=holdingText(s,r);if(held)return held;
+ if(!r.safe||s.pending_decision||s.moving||s.pending||s.mission.status!=='complete'||['landing','taking_off'].includes(s.flight_state))return '';
+ if(s.status_answer&&s.mission.tool==='STATUS')return r.reason;
+ return s.mission.tool==='DELIVER'&&s.delivery_result?.delivered?'Cargo delivered':'Mission completed';
+}
+function decisionChips(s,r){
+ const d=r.tool,rows=[];
+ if(s.pending_decision)rows.push('Awaiting decision');
+ else if(!r.safe)rows.push('Stopped');
+ else if(d){rows.push(d.tool.replaceAll('_',' '));if(d.target)rows.push(d.target);if(d.targets)rows.push(d.targets.join(' → '));if(d.from)rows.push(`${d.from} → ${d.to}`);if(d.steps)rows.push(`Plan · ${s.plan?.completed?.length||0}/${d.steps.length} steps`);if(d.mode)rows.push(d.mode==='air'?'Air':'Ground');}
+ else rows.push((r.actions||[]).map(a=>a.action).join(' → ')||'Standby');
+ if(r.planning&&!s.pending_decision)rows.push(`A* · ${r.planning.steps} waypoints`);
+ $('decisionSummary').replaceChildren(...rows.map((value,i)=>{const el=document.createElement('span');el.className='decision-chip'+(i?' secondary':'');el.textContent=value;return el;}));
+}
+const shortSources={'board-constrained-tools':'Constrained JSON · FPGA','board-free-actions':'Free Decode · FPGA','input-safety-guard':'Safety Guard','local-emergency-stop':'Local emergency stop',mock:'Mock parser',reset:'Standby','backend-error':'Backend unavailable','backend-unverified':'Unverified backend'};
+function status(message,bad=false){$('status').textContent=message;$('status').className=bad?'bad':message==='Holding position'?'muted':'good';}
+function meter(bar,label,value){$(bar).style.width=value===null?'0%':`${Math.max(0,Math.min(100,value))}%`;$(label).textContent=value===null?'Not sampled':`${value.toFixed(1)}%`;}
+function update(data){
+ if(snapshot&&data.state_serial<snapshot.state_serial)return;
+ snapshot=data;snapshotReceivedAt=performance.now();const s=data.state,t=data.telemetry,r=data.result;
+ $('position').textContent=`x ${s.x.toFixed(2)} / y ${s.y.toFixed(2)}`;
+ $('heading').textContent=`Heading ${s.heading.toFixed(0)}°`;
+ $('flight').textContent=`${flightLabel[s.flight_state]||'Grounded'} · Altitude ${(s.altitude||0).toFixed(2)}`;
+ $('motion').textContent=s.status_text||'Position held';
+ $('mission').textContent=`${s.mission.tool||'MISSION'} / ${s.mission.status.toUpperCase()}${s.carrying_cargo?' · CARGO ATTACHED':s.mission.tool==='DELIVER'&&s.delivery_result?.delivered?' · DELIVERED':''}`;
+ $('batteryText').textContent=`Battery ${s.battery.toFixed(1)}%`;$('batteryBar').style.width=`${s.battery}%`;$('batteryBar').style.background=s.battery<20?'#e5a0a0':'#80c6aa';
+ const p=data.perception;
+ $('perception').textContent=JSON.stringify({current:p,decision_input:data.decision_perception},null,2);
+ const source=r.decision_source;
+ $('raw').textContent=s.pending_decision?'(Inference pending)':source==='input-safety-guard'?'(Blocked by input safety guard — not sent to model)':r.raw_output||(source==='reset'?'No inference since reset':'No model output');
+ $('decoding').textContent=s.pending_decision?(data.backend==='ZCU102AgentBackend'?'FPGA inference in progress':'Mock parser in progress'):shortSources[source]||'Awaiting backend status';$('decoding').title=sourceLabels[source]||'';$('decoding').className=source==='input-safety-guard'?'bad':'muted';
+ $('prefillNote').textContent=source==='board-constrained-tools'?'Prefilled prefix: {"tool":"…"} | Model continuation selects tool and parameters':t.output_envelope_normalization==='legacy-array-envelope'?'Legacy JSON array wrapped as actions; original model text is shown above.':'';
+ $('parsed').textContent=JSON.stringify(r.tool||{actions:r.actions},null,2);decisionChips(s,r);
+ const completed=completionText(s,r);$('guard').textContent=completed||r.reason;$('guard').className=holdingText(s,r)?'muted':r.safe?'good':'bad';
+ $('planning').textContent=s.plan?`Step ${Math.min(s.plan.index,s.plan.steps.length)} of ${s.plan.steps.length} · ${s.plan.active?.tool||s.plan.status}`:r.planning?`${r.planning.algorithm} · ${r.planning.steps} waypoints / ${r.planning.distance} units · ${r.planning.targets.join(' → ')}`:'Schema · Landmark whitelist · Collision · Energy';
+ $('logs').textContent=data.logs.join('\n')||'No events';$('scan').textContent=s.scan_result?JSON.stringify(s.scan_result,null,2):'No scan';
+ const key=s.scan_result?`${s.scan_result.id}:${JSON.stringify(s.scan_result.origin)}`:'';
+ if(key!==scanKey){scanKey=key;scanStart=performance.now();}
+ const board=data.backend_evidence==='board',mock=data.backend_evidence==='mock',online=data.backend_online===true;
+ $('evidenceBadge').textContent=s.pending_decision&&!mock?'ZCU102 · Inference active':board?'ZCU102 · Live FPGA':mock?'Mock · PC simulation':online?'ZCU102 · Connected':'ZCU102 · Disconnected';
+ $('backend').textContent=data.backend;$('telemetryLabel').textContent=s.pending_decision&&!mock?'[ZCU102 Inference In Progress]':mock?'[MOCK — PC Simulation Only]':t.label;if(!mock)$('telemetryLabel').textContent=$('telemetryLabel').textContent.replace(/^\[|\]$/g,'');$('telemetryLabel').className=board||online?'good':'muted';
+ $('rawLabel').textContent=s.pending_decision?' · Awaiting completion':source==='input-safety-guard'?' · Input blocked':source==='local-emergency-stop'?' · Local STOP':board?' · FPGA model output':mock?' · Mock output':' · No current inference';
+ for(const [id,key] of [['tokenRate','tokens_per_second'],['deviceTime','device_ms'],['hostTime','host_ms']])$(id).textContent=board&&Number.isFinite(t[key])?t[key].toFixed(2):'—';
+ $('ddrRate').textContent=board?(t.ddr_bytes_per_second/1e6).toFixed(1):'—';meter('ddrBar','ddrPercent',board?t.ddr_bytes_per_second/1e6/1750*100:null);
+ for(const [key,bar,label] of [['MXU_BUSY','busyBar','busyPercent'],['MXU_MAC','macBar','macPercent'],['MXU_STARVE','starveBar','starvePercent']])meter(bar,label,board&&t.hardware_counters.RUNNING?t.hardware_counters[key]/t.hardware_counters.RUNNING*100:null);
+ $('buildId').textContent=board?'0x'+t.build_id.toString(16).toUpperCase():'—';$('bootId').textContent=board?t.boot_id:'—';$('modelId').textContent=board?t.model_id:'—';
+ $('counters').textContent=board?Object.entries(t.hardware_counters).map(([k,v])=>`${k.padEnd(12)} ${v}`).join('\n'):'Not sampled';
+ $('telemetryScope').textContent=board?'Latest measured request. Device / DDR include suffix prefill + decode; rate excludes first token. Model load and fixed prefix cache excluded.':'No current hardware measurements. '+(s.pending_decision?'Inference in progress.':mock?'Mock intent parser; PC simulation only.':online?'FPGA service connected and standing by.':'FPGA service unavailable.');
+ if(completed){const key=`${s.mission_completed_at}:${s.mission.tool||'actions'}`;if(key!==completionKey){completionKey=key;status(completed);}}
+ if(s.pending_decision){$('parsed').textContent='Awaiting model decision';$('guard').textContent='Awaiting a validated decision';$('guard').className='muted';$('planning').textContent='Motion held until decision validation';$('prefillNote').textContent='';}
+}
+async function api(path,body){const response=await fetch(path,body===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await response.json();if(!response.ok)throw new Error(data.error||data.result?.reason||`HTTP ${response.status}`);return data;}
+async function submit(text,reset=false){
+ const mine=++revision;$('send').disabled=true;status(reset?'Resetting scene...':text==='STOP'?'Stopping...':'Inference pending; STOP remains available.');
+ try{const data=await api(reset?'/api/reset':'/api/command',reset?{}:{text});update(data);if(mine===revision)status(reset?'Scene reset':completionText(data.state,data.result)||data.result.reason,!data.result.safe);disconnected=false;}
+ catch(error){if(mine===revision)status(`Request failed: ${error.message}`,true);}
+ finally{if(mine===revision)$('send').disabled=false;}
+}
+$('commandForm').onsubmit=e=>{e.preventDefault();if(!$('send').disabled)submit($('command').value);};$('stop').onclick=()=>submit('STOP');$('reset').onclick=()=>{$('command').value=defaultCommand;scanKey='';scanStart=0;visualHeading=0;completionKey='';submit('',true);};
+$('examples').onclick=e=>{if(e.target.dataset.text&&!$('send').disabled){$('command').value=e.target.dataset.text;submit($('command').value);}};
+const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!Recognition){$('voice').disabled=true;$('voiceHint').textContent='Web Speech API unavailable. Use text commands.';}
+else{const recognition=new Recognition();recognition.lang='en-US';recognition.interimResults=false;$('voice').onclick=()=>{try{recognition.lang=$('voiceLanguage').value;recognition.start();status('Listening...');}catch(error){status(`Voice unavailable: ${error.message}`,true);}};recognition.onresult=e=>{$('command').value=e.results[0][0].transcript;status('Transcript ready. Review and execute.');};recognition.onerror=e=>status(`Voice unavailable (${e.error}); use text commands.`,true);}
+async function poll(){if(polling)return;polling=true;try{const data=await api('/api/state');const first=!snapshot;update(data);if((first||disconnected)&&!completionText(data.state,data.result))status('Local controller connected');disconnected=false;}catch(error){disconnected=true;status('Local controller disconnected; displaying last state',true);}finally{polling=false;}}
+// Canvas geometry and colors are local simulation, never hardware telemetry.
+function palette(){return theme==='dark'?{
+  background:'#222a32',field:'#2b363c',lawn:'#34483f',paving:'#37434c',road:'#455362',lane:'#aab7c5',grid:'#d4e0e610',fence:'#7b8d93',ink:'#e4eced',muted:'#adbdc3',roof:'#3c4854',side:'#2d3843',front:'#475560',edge:'#81909b',vent:'#71808e',restrict:'#ffb3a5',restrictFill:'#ff8e8715',label:'#25323dec',labelEdge:'#70838c',green:'#7ed7bb',blue:'#a1bbff',shadow:'rgba(0,0,0,.18)',vehicle:'#d4e1e5'
+}:{
+  background:'#eef2f6',field:'#e8eef1',lawn:'#dfece4',paving:'#e0e6e9',road:'#cbd5e1',lane:'#ffffff',grid:'#5673860b',fence:'#a3b4ba',ink:'#273d4b',muted:'#617780',roof:'#f4f6f7',side:'#c1cdd5',front:'#d7dfe5',edge:'#b0bfc9',vent:'#c6d2dc',restrict:'#d9766a',restrictFill:'#df887d12',label:'#ffffffed',labelEdge:'#d3dee4',green:'#0d9488',blue:'#4c7bca',shadow:'rgba(62,83,105,.12)',vehicle:'#f5f8fa'
+};}
+function arc(x,y,r,start=0,end=Math.PI*2){ctx.arc(x,y,Math.max(0,Number.isFinite(r)?r:0),start,end);}
+function circle(x,y,r,fill,stroke=null){ctx.beginPath();arc(x,y,r);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.stroke();}}
+function polygon(points,fill,stroke=null){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.stroke();}}
+function text(label,x,y,color=null,size=13,align='center'){ctx.fillStyle=color||palette().ink;ctx.font=`${Math.max(13,size)}px system-ui`;ctx.textAlign=align;ctx.fillText(label,x,y);}
+function pill(label,x,y,done=false){
+ const c=palette();ctx.font='600 13px system-ui';const width=ctx.measureText(label).width+22;
+ ctx.save();ctx.shadowColor=c.shadow;ctx.shadowBlur=8;ctx.shadowOffsetY=2;
+ ctx.beginPath();ctx.roundRect(x-width/2,y-13,width,26,13);ctx.fillStyle=c.label;ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.strokeStyle=done?c.green:c.labelEdge;ctx.lineWidth=1;ctx.stroke();
+ text(label,x,y+5,done?c.green:c.ink,13);ctx.restore();
+}
+function block(x,y,w,h,z=10,roof=null){
+ const c=palette();ctx.save();ctx.shadowColor=c.shadow;ctx.shadowBlur=14;ctx.shadowOffsetX=7;ctx.shadowOffsetY=10;ctx.fillStyle=c.front;ctx.fillRect(x,y,w,h);ctx.restore();
+ polygon([[x,y+h-z],[x+w,y+h-z],[x+w,y+h],[x,y+h]],c.front);
+ polygon([[x+w,y-z],[x+w+z,y],[x+w+z,y+h],[x+w,y+h-z]],c.side);
+ ctx.fillStyle=roof||c.roof;ctx.fillRect(x,y-z,w,h);ctx.strokeStyle=c.edge;ctx.lineWidth=1;ctx.strokeRect(x,y-z,w,h);
+}
+function terrain(w,h,X,Y,k){
+ const c=palette(),l=X(-10),r=X(10),t=Y(10),b=Y(-10);ctx.fillStyle=c.background;ctx.fillRect(0,0,w,h);ctx.fillStyle=c.field;ctx.fillRect(l,t,r-l,b-t);
+ for(const [a,bb,cc,d] of [[-9.6,4.7,-6,9.5],[4.5,5,9.5,9.5],[-9.5,-9.5,-4.4,-4.8],[5,-9.5,9.5,-5]]){
+  ctx.fillStyle=c.lawn;ctx.beginPath();ctx.roundRect(X(a),Y(d),X(cc)-X(a),Y(bb)-Y(d),10);ctx.fill();
+ }
+ // Reproducible surface grain and low-contrast lawn texture.
+ for(let i=0;i<650;i++){ctx.fillStyle=theme==='dark'?'#ffffff05':'#536e7609';ctx.fillRect(l+(i*137.51)%(r-l),t+(i*73.37)%(b-t),2,1);}
+ ctx.fillStyle=c.road;ctx.fillRect(l,Y(.75),r-l,Y(-.75)-Y(.75));ctx.fillRect(X(-.8),t,X(.8)-X(-.8),b-t);
+ ctx.strokeStyle=c.lane;ctx.lineWidth=1.5;ctx.setLineDash([9,12]);ctx.beginPath();ctx.moveTo(l,Y(0));ctx.lineTo(r,Y(0));ctx.moveTo(X(0),t);ctx.lineTo(X(0),b);ctx.stroke();ctx.setLineDash([]);
+ ctx.strokeStyle=c.grid;ctx.lineWidth=1;for(let n=-10;n<=10;n+=2){ctx.beginPath();ctx.moveTo(X(n),t);ctx.lineTo(X(n),b);ctx.moveTo(l,Y(n));ctx.lineTo(r,Y(n));ctx.stroke();}
+ ctx.strokeStyle=c.fence;ctx.strokeRect(l-7,t-7,r-l+14,b-t+14);
+ for(let n=-10;n<=10;n++){ctx.fillStyle=c.fence;for(const y of [t-9,b+5])ctx.fillRect(X(n)-1,y,2,4);for(const x of [l-9,r+5])ctx.fillRect(x,Y(n)-1,4,2);if(n%5===0){text(String(n),X(n),b+27,c.muted);text(String(n),l-27,Y(n)+4,c.muted);}}
+ text('N ↑',r+27,t+10,c.muted);text('Campus · PC simulation',l,t-23,c.muted,13,'left');
+}
+function buildings(env,X,Y,now){
+ const c=palette();for(const [i,o] of env.obstacles.entries()){
+  const [a,b,cc,d]=o.bounds,x=X(a),y=Y(d),w=X(cc)-x,h=Y(b)-y,z=(10+i*3)*landmarkScale(X,Y);
+  ctx.save();ctx.beginPath();ctx.rect(x-6,y-6,w+12,h+12);ctx.clip();ctx.fillStyle=c.restrictFill;ctx.fillRect(x-6,y-6,w+12,h+12);ctx.strokeStyle=c.restrict+'55';ctx.lineWidth=1;
+  for(let n=-h;n<w+h;n+=10){ctx.beginPath();ctx.moveTo(x+n,y+h+6);ctx.lineTo(x+n+h+12,y-6);ctx.stroke();}ctx.restore();
+  block(x,y,w,h,z);
+  for(let n=0;n<3;n++){const xx=x+10+n*(w-28)/3;ctx.fillStyle=c.vent;ctx.fillRect(xx,y-z+10,14,h*.28);ctx.strokeStyle=c.edge;for(let v=0;v<4;v++){ctx.beginPath();ctx.moveTo(xx+2,y-z+13+v*4);ctx.lineTo(xx+12,y-z+13+v*4);ctx.stroke();}}
+  ctx.strokeStyle=c.restrict;ctx.lineWidth=1;ctx.setLineDash([3,5]);ctx.strokeRect(x-5,y-5,w+10,h+10);ctx.setLineDash([]);text('No fly',x+w/2,y-z+h*.74,c.restrict);
+  const pulse=reduced?.8:.5+.5*(.5+.5*Math.sin(now/350+i));circle(x+w-6,y-z+6,2.5,`rgba(220,100,90,${pulse})`);
+ }
+}
+function landmarks(env,s,X,Y,now,k){
+ const c=palette();for(const [name,p] of Object.entries(env.landmarks)){
+  const done=s.visited_zones.includes(name),scale=landmarkScale(X,Y);
+  ctx.save();ctx.translate(X(p[0]),Y(p[1]));ctx.scale(scale,scale);
+  const x=0,y=0;ctx.lineWidth=1;
+  if(name==='TOWER'){
+   circle(x,y+5,17,c.paving,c.edge);polygon([[x-11,y+3],[x,y-29],[x+11,y+3]],c.front,c.edge);ctx.save();ctx.translate(x,y-29);ctx.rotate(reduced?0:now/1100);ctx.fillStyle=c.side;ctx.fillRect(-18,-3,36,6);ctx.fillStyle=c.roof;ctx.fillRect(-14,-2,28,3);ctx.restore();circle(x,y-33,2,c.restrict);
+  }else if(name==='MEDBAY'){
+   block(x-24,y-18,48,28,7);circle(x,y-13,13,c.roof,c.edge);ctx.fillStyle=c.restrict;ctx.fillRect(x-3,y-22,6,18);ctx.fillRect(x-9,y-16,18,6);
+  }else if(name==='DOCK'){
+   ctx.fillStyle=c.paving;ctx.fillRect(x-30,y-24,60,47);for(let n=0;n<3;n++){const xx=x-26+n*18;block(xx,y-15,14,28,4,theme==='dark'?['#8a7867','#69828c','#808c7b'][n]:['#dbc4ad','#aac8d5','#bed0be'][n]);ctx.strokeStyle=c.edge;for(let j=0;j<4;j++){ctx.beginPath();ctx.moveTo(xx+2,y-17+j*6);ctx.lineTo(xx+12,y-17+j*6);ctx.stroke();}}ctx.strokeStyle=theme==='dark'?'#cbb582':'#bda073';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+27,y+15);ctx.lineTo(x+27,y-32);ctx.lineTo(x-18,y-32);ctx.stroke();
+  }else if(name==='BASE'){
+   circle(x+3,y+4,27,c.shadow);circle(x,y,27,c.paving,c.edge);ctx.lineWidth=3;ctx.setLineDash([4,5]);circle(x,y,23,null,theme==='dark'?'#cebd8a':'#b4a174');ctx.setLineDash([]);circle(x,y,18,c.roof,c.edge);text('H',x,y+7,c.ink,22);for(let n=0;n<12;n++){const a=n*Math.PI/6;circle(x+Math.cos(a)*30,y+Math.sin(a)*30,1.5,c.green);}
+  }else if(name==='CHARGER'){
+   ctx.fillStyle=c.paving;ctx.fillRect(x-29,y-21,58,43);block(x-28,y-16,56,22,7,theme==='dark'?'#476276':'#819fb7');ctx.strokeStyle=theme==='dark'?'#b0c4cf':'#dce8f1';for(let n=1;n<6;n++){ctx.beginPath();ctx.moveTo(x-28+n*9,y-23);ctx.lineTo(x-28+n*9,y-1);ctx.stroke();}ctx.beginPath();ctx.moveTo(x-28,y-12);ctx.lineTo(x+28,y-12);ctx.stroke();ctx.fillStyle=c.roof;ctx.fillRect(x-5,y+2,10,16);ctx.fillStyle=c.green;ctx.fillRect(x-3,y+4,6,5);
+   if(Math.hypot(s.x-p[0],s.y-p[1])<.7){circle(x,y+3,reduced?32:30+3*Math.sin(now/350),null,c.green);}
+  }else{
+   block(x-25,y-18,50,28,7,done?(theme==='dark'?'#8bb8a7':'#d0e6dc'):null);ctx.strokeStyle=c.edge;for(let n=0;n<6;n++){ctx.beginPath();ctx.moveTo(x-21+n*8,y-24);ctx.lineTo(x-21+n*8,y-5);ctx.stroke();}ctx.fillStyle=c.side;ctx.fillRect(x-13,y+1,10,7);ctx.fillRect(x+3,y+1,10,7);if(done)circle(x,y,31,null,c.green);
+  }
+  ctx.restore();
+ }
+}
+function landmarkScale(X,Y){
+ return Math.max(.38,Math.min(1,Math.abs(X(1)-X(0))/21,Math.abs(Y(1)-Y(0))/21));
+}
+function landmarkBox(name,p,X,Y,done=false){
+ const scale=landmarkScale(X,Y),x=X(p[0]),y=Y(p[1]);
+ const shapes={BASE:[-33,-33,33,33],CHARGER:[-30,-24,36,23],TOWER:[-20,-49,20,23],MEDBAY:[-25,-26,32,11],DOCK:[-31,-34,32,24]};
+ const box=shapes[name]||(done?[-33,-33,34,33]:[-26,-26,34,12]);
+ return {name,left:x+box[0]*scale,top:y+box[1]*scale,right:x+box[2]*scale,bottom:y+box[3]*scale};
+}
+function boxesOverlap(a,b,gap=2){
+ return a.left<b.right+gap&&a.right+gap>b.left&&a.top<b.bottom+gap&&a.bottom+gap>b.top;
+}
+function computeLandmarkLayout(env,s,X,Y){
+ const bounds={left:X(-10)+2,right:X(10)-2,top:Y(10)+2,bottom:Y(-10)-2};
+ const scale=landmarkScale(X,Y),labels=[];
+ const buildings=Object.entries(env.landmarks).map(([name,p])=>landmarkBox(name,p,X,Y,s.visited_zones.includes(name)));
+ const restricted=env.obstacles.map((o,i)=>{const [a,b,c,d]=o.bounds,z=(10+i*3)*scale;return {name:o.name,left:X(a)-6,top:Y(d)-z-5,right:X(c)+z+6,bottom:Y(b)+6};});
+ for(const [name,p] of Object.entries(env.landmarks)){
+  const done=s.visited_zones.includes(name),label=(done?'✓ ':'')+name;
+  ctx.font='600 13px system-ui';const width=ctx.measureText(label).width+22,half=width/2,h=13;
+  const box=buildings.find(row=>row.name===name),x=X(p[0]),y=Y(p[1]);
+  const sides=name==='TOWER'?['right','left','bottom','top']:name==='ZONE_A'?['right','top','left','bottom']:['bottom','right','left','top'];
+  const candidates=[];
+  for(const side of sides)for(const offset of [0,-8,8,-16,16,-24,24]){
+   const px=side==='right'?box.right+3+half:side==='left'?box.left-3-half:x+offset;
+   const py=side==='bottom'?box.bottom+3+h:side==='top'?box.top-3-h:y+offset;
+   candidates.push([px,py]);
+  }
+  function fit(px,py){
+   px=Math.max(bounds.left+half,Math.min(bounds.right-half,px));
+   py=Math.max(bounds.top+h,Math.min(bounds.bottom-h,py));
+   const rect={name,label,x:px,y:py,left:px-half,right:px+half,top:py-h,bottom:py+h,anchor:[x,y],done};
+   if(rect.left<bounds.left||rect.right>bounds.right||rect.top<bounds.top||rect.bottom>bounds.bottom)return null;
+   return [...buildings,...restricted,...labels].some(other=>boxesOverlap(rect,other))?null:rect;
+  }
+  let placed=null;
+  for(const [px,py] of candidates){placed=fit(px,py);if(placed)break;}
+  // Narrow layouts get the nearest free slot, still inside the same map.
+  if(!placed){
+   const slots=[];
+   for(let py=bounds.top+h;py<=bounds.bottom-h;py+=6)for(let px=bounds.left+half;px<=bounds.right-half;px+=6){const candidate=fit(px,py);if(candidate)slots.push(candidate);}
+   slots.sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y));placed=slots[0];
+  }
+  if(!placed)throw new Error('Insufficient map space for landmark label: '+name);
+  labels.push(placed);
+ }
+ return {bounds,labels,buildings,restricted,scale};
+}
+let landmarkLayoutCache=null,landmarkLayoutKey='';
+function landmarkLabels(env,s,X,Y){
+ const key=JSON.stringify([X(-10),X(10),Y(10),Y(-10),env.landmarks,env.obstacles,s.visited_zones]);
+ if(key!==landmarkLayoutKey){
+  landmarkLayoutCache=computeLandmarkLayout(env,s,X,Y);landmarkLayoutKey=key;
+  canvas.dataset.landmarkLayout=JSON.stringify(landmarkLayoutCache);
+ }
+ const c=palette();
+ for(const row of landmarkLayoutCache.labels){
+  // Short leader lines keep every capsule visibly associated with its anchor.
+  const ex=Math.max(row.left,Math.min(row.right,row.anchor[0])),ey=Math.max(row.top,Math.min(row.bottom,row.anchor[1]));
+  ctx.strokeStyle=c.labelEdge;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(...row.anchor);ctx.lineTo(ex,ey);ctx.stroke();
+  pill(row.label,row.x,row.y,row.done);
+ }
+}
+function vehicle(s,X,Y,now,dt){
+ const c=palette();
+ const altitude=Math.max(0,Math.min(1,Number.isFinite(s.altitude)?s.altitude:0));
+ const target=Number.isFinite(s.heading)?s.heading:0;
+ const delta=((target-visualHeading+540)%360)-180;
+ visualHeading+=delta*(reduced?1:1-Math.exp(-dt*10));
+ const x=X(s.x),y=Y(s.y),flying=s.airborne||altitude>.01,scale=1+altitude*.18;
+ ctx.save();ctx.translate(x+6+altitude*14,y+6+altitude*12);ctx.rotate(-visualHeading*Math.PI/180);ctx.scale(scale,scale*.6);circle(0,0,flying?23:15,c.shadow);ctx.restore();
+ ctx.save();ctx.translate(x,y-altitude*19);ctx.rotate(-visualHeading*Math.PI/180);ctx.scale(scale,scale);
+ // Camera/headlight field of view faces the actual smoothed body heading.
+ const cone=ctx.createRadialGradient(11,0,0,11,0,flying?100:55);cone.addColorStop(0,flying?'#71daca25':'#f1e3a035');cone.addColorStop(1,'#7ad9ce00');ctx.beginPath();ctx.moveTo(10,0);arc(10,0,flying?100:55,-.4,.4);ctx.closePath();ctx.fillStyle=cone;ctx.fill();
+ if(flying){
+  ctx.strokeStyle='#091219';ctx.lineWidth=6;
+  for(const a of [-1,1])for(const b of [-1,1]){ctx.beginPath();ctx.moveTo(a*3,b*3);ctx.lineTo(a*16,b*15);ctx.stroke();ctx.strokeStyle='#8caaa855';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a*4,b*4);ctx.lineTo(a*16,b*15);ctx.stroke();ctx.strokeStyle='#091219';ctx.lineWidth=6;}
+  polygon([[-13,-7],[8,-8],[15,-4],[15,4],[8,8],[-13,7]],c.vehicle,'#788c9655');
+  ctx.fillStyle='#a6b6b555';for(let n=-9;n<8;n+=4)ctx.fillRect(n,-5,1,10);
+  ctx.fillStyle='#0b151d';ctx.fillRect(11,-5,8,10);circle(18,0,3,'#6c9baf','#a4d5db');
+  for(const a of [-1,1])for(const b of [-1,1]){
+   const rx=a*16,ry=b*15,angle=reduced?0:now/45*a*b;
+   circle(rx,ry,12,theme==='dark'?'#c2e1ed22':'#48667518',theme==='dark'?'#c2e1ed55':'#647c8e45');ctx.save();ctx.translate(rx,ry);ctx.rotate(angle);ctx.fillStyle=theme==='dark'?'#c2e1ed55':'#536e8055';ctx.fillRect(-12,-2,24,4);ctx.rotate(Math.PI/2);ctx.fillRect(-12,-1.5,24,3);ctx.restore();circle(rx,ry,2.5,'#71898c');
+  }
+  // Heading points +X: port/left is local -Y, starboard/right is +Y.
+  ctx.shadowBlur=7;ctx.shadowColor='#ff535f';circle(7,-9,2,'#ff535f');ctx.shadowColor='#5de69a';circle(7,9,2,'#5de69a');ctx.shadowBlur=0;circle(-12,0,1.5,'#f5f0db');
+ }else{
+  ctx.fillStyle='#070e15';for(const a of [-1,1])for(const b of [-1,1])ctx.fillRect(a*8-4,b*11-3,8,6);
+  polygon([[-15,-8],[11,-8],[15,-4],[15,7],[-15,7]],c.vehicle,'#a4bec155');ctx.fillStyle=c.front;ctx.fillRect(-7,-6,12,12);ctx.fillStyle='#192a35';ctx.fillRect(2,-6,4,12);circle(-7,0,3,'#192c37','#769ca9');
+  ctx.fillStyle='#fff0af';ctx.fillRect(13,-6,3,3);ctx.fillRect(13,4,3,3);ctx.fillStyle='#ec736c';ctx.fillRect(-16,-6,2,3);ctx.fillRect(-16,4,2,3);
+ }
+ if(s.carrying_cargo){ctx.strokeStyle='#b3c9c0';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-6,8);ctx.lineTo(-6,17);ctx.moveTo(6,8);ctx.lineTo(6,17);ctx.stroke();ctx.fillStyle='#c79b61';ctx.fillRect(-9,16,18,13);ctx.strokeStyle='#795b39';ctx.strokeRect(-9,16,18,13);ctx.fillStyle='#e1c293';ctx.fillRect(-2,16,4,13);}
+ ctx.restore();
+ if(s.pending_decision){const width=164,bx=x-width/2,by=y-altitude*19-51;ctx.fillStyle=c.label;ctx.strokeStyle=c.labelEdge;ctx.lineWidth=1;ctx.fillRect(bx,by,width,23);ctx.strokeRect(bx,by,width,23);text(`${snapshot.backend_evidence==='mock'?'MOCK PARSE':'FPGA INFERENCE'}${reduced?'…':'.'.repeat(1+Math.floor(now/400)%3)}`,x,by+15,c.ink,13);polygon([[x-4,by+23],[x,by+28],[x+4,by+23]],c.label);}
+}
+function draw(now){
+ const box=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2),w=box.width,h=box.height;
+ const pw=Math.max(1,Math.round(w*dpr)),ph=Math.max(1,Math.round(h*dpr));if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.lineWidth=1;ctx.setLineDash([]);
+ const dt=lastFrame===null?0:Math.max(0,Math.min(.1,(now-lastFrame)/1000));lastFrame=now;
+ const kx=Math.max(1,(w-100)/22),ky=Math.max(1,(h-130)/22),k=ky,cx=w/2,cy=h/2+4,X=x=>cx+x*kx,Y=y=>cy-y*ky;
+ terrain(w,h,X,Y,k);
+ if(snapshot){const s=snapshot.state,env=snapshot.environment;buildings(env,X,Y,now);landmarks(env,s,X,Y,now,k);
+  const completed=s.mission_completed_at;const age=completed===null||completed===undefined?0:Math.max(0,snapshot.simulation_time-completed+(now-snapshotReceivedAt)/1000);const opacity=$('keepTrail').checked?1:Math.max(0,1-age/3);canvas.dataset.trailOpacity=String(opacity);ctx.save();ctx.globalAlpha=opacity;ctx.strokeStyle=palette().green;ctx.lineWidth=1.8;ctx.beginPath();s.trail.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.stroke();ctx.restore();
+  if(s.planned_path.length){ctx.strokeStyle=palette().blue;ctx.lineWidth=1.8;ctx.setLineDash([5,5]);ctx.lineDashOffset=reduced?0:-now/90;ctx.beginPath();ctx.moveTo(X(s.x),Y(s.y));for(const p of s.planned_path)ctx.lineTo(X(p[0]),Y(p[1]));ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0;}
+  if(s.scan_result){const elapsed=(now-scanStart)/1000,p=s.scan_result.origin;if(elapsed>=0&&elapsed<4){ctx.save();ctx.beginPath();ctx.rect(X(-10),Y(10),X(10)-X(-10),Y(-10)-Y(10));ctx.clip();for(let i=0;i<3;i++){const f=reduced?.55:(elapsed/2+i/3)%1;ctx.strokeStyle=`rgba(101,227,189,${(1-f)*.55})`;ctx.lineWidth=1.5;circle(X(p[0]),Y(p[1]),Math.max(0,f*12*k),null,ctx.strokeStyle);}ctx.restore();}}
+  vehicle(s,X,Y,now,dt);landmarkLabels(env,s,X,Y);
+ }
+ canvas.dataset.frames=String(++frames);
+}
+function frame(now){
+ // Queue the next frame first: a single drawing error cannot stop animation.
+ requestAnimationFrame(frame);
+ try{draw(now);}catch(error){canvas.width=canvas.width;lastFrame=null;canvas.dataset.renderErrors=String(++renderErrors);if(renderErrors===1){console.error('Canvas frame recovered:',error);status('Canvas frame recovered; rendering continues',true);}}
+}
+poll();setInterval(poll,100);requestAnimationFrame(frame);
+</script></body></html>
