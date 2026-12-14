@@ -17,6 +17,7 @@ HSA-MoE-ACC/
 ├── rtl/                      # 本项目开发和优化的 SystemVerilog 模块
 ├── host/                     # PC 运行时、板卡后端和对话 API
 ├── web/                      # 浏览器对话界面
+├── campus-sim/               # PC 端园区仿真、双机 MCP 调度与模型派单评测
 ├── configs/                  # 板卡、模型版本、量化和运行配置
 ├── tools/                    # 权重准备、构建入口和性能统计工具
 └── tests/                    # ISA 对照、RTL 回归及实板和网页验收
@@ -25,6 +26,8 @@ HSA-MoE-ACC/
 项目目录中的 `.gitkeep` 用于在 Git 中保留空目录。导入的 [OpenTPU 上游快照](https://github.com/FeSens/openTPU/commit/d84db55712aba0d40811d7762cb052f05d55b7e5) 保留了 [Apache-2.0 许可证](third_party/opentpu/LICENSE)和[第三方许可说明](third_party/opentpu/THIRD_PARTY.md)。
 
 ## 设计文档
+
+- [园区双机仿真 · 当前开发版 Harness V2](campus-sim/README.md) 使用 `campus-sim/campus-v2` 启动。可先在 PC 上通过 Mock 预览小车和无人机路线，无需板卡。原单机控制台仍在 [web/agent](web/agent/)。[版本演进](campus-sim/docs/evolution.md) · [派单评测](campus-sim/benchmarks/README.md)
 
 - [HSA-MoE-ACC v1 顶层设计 Spec](docs/HSA-MoE-ACC-v1_顶层设计Spec.md)：PC–PS–PL架构、Qwen部署预算、ISA与模块接口、优化候选及分阶段验证和验收。
 
