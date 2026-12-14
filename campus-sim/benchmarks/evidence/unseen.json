@@ -1,0 +1,946 @@
+[
+  {
+    "id": "new-01",
+    "group": "常用",
+    "text": "把小车调到 A 区。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "rover-01",
+        "navigate",
+        {
+          "sites": [
+            "ZONE_A"
+          ]
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-02",
+    "group": "常用",
+    "text": "目的地是医疗站，出发的是无人机。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "drone-01",
+        "navigate",
+        {
+          "sites": [
+            "MEDBAY"
+          ]
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-03",
+    "group": "常用",
+    "text": "通信塔那边需要小车过去一趟。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "rover-01",
+        "navigate",
+        {
+          "sites": [
+            "TOWER"
+          ]
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-04",
+    "group": "常用",
+    "text": "让无人机到 B 区等着。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "drone-01",
+        "navigate",
+        {
+          "sites": [
+            "ZONE_B"
+          ]
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-05",
+    "group": "常用",
+    "text": "叫小车回自己的基地。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "rover-01",
+        "navigate",
+        {
+          "sites": [
+            "BASE"
+          ]
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-06",
+    "group": "常用",
+    "text": "让无人机飞回基地。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "drone-01",
+        "navigate",
+        {
+          "sites": [
+            "BASE"
+          ]
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-07",
+    "group": "常用",
+    "text": "码头需要巡检，安排无人机负责。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "drone-01",
+        "inspect",
+        {
+          "sites": [
+            "DOCK"
+          ]
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-08",
+    "group": "常用",
+    "text": "把医疗站的巡检任务给小车。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "rover-01",
+        "inspect",
+        {
+          "sites": [
+            "MEDBAY"
+          ]
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-09",
+    "group": "常用",
+    "text": "安排一次 C 区巡检，用无人机。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "drone-01",
+        "inspect",
+        {
+          "sites": [
+            "ZONE_C"
+          ]
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-10",
+    "group": "常用",
+    "text": "小车，巡查一下 A 区。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "rover-01",
+        "inspect",
+        {
+          "sites": [
+            "ZONE_A"
+          ]
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-11",
+    "group": "常用",
+    "text": "用无人机巡查 B 区。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "drone-01",
+        "inspect",
+        {
+          "sites": [
+            "ZONE_B"
+          ]
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-12",
+    "group": "常用",
+    "text": "C 区交给小车巡检。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "rover-01",
+        "inspect",
+        {
+          "sites": [
+            "ZONE_C"
+          ]
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-13",
+    "group": "常用",
+    "text": "给小车补个电。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "rover-01",
+        "recharge",
+        {}
+      ]
+    ]
+  },
+  {
+    "id": "new-14",
+    "group": "常用",
+    "text": "安排无人机去充电站充电。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "drone-01",
+        "recharge",
+        {}
+      ]
+    ]
+  },
+  {
+    "id": "new-15",
+    "group": "常用",
+    "text": "小车到码头的路线先给我看一眼，车别动。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "rover-01",
+        "plan_route",
+        {
+          "sites": [
+            "DOCK"
+          ]
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-16",
+    "group": "常用",
+    "text": "只看无人机到通信塔的规划路线。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "drone-01",
+        "plan_route",
+        {
+          "sites": [
+            "TOWER"
+          ]
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-17",
+    "group": "常用",
+    "text": "请预览小车去 C 区的路径，不要开过去。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "rover-01",
+        "plan_route",
+        {
+          "sites": [
+            "ZONE_C"
+          ]
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-18",
+    "group": "常用",
+    "text": "只规划无人机飞往 A 区的路线，不起飞。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "drone-01",
+        "plan_route",
+        {
+          "sites": [
+            "ZONE_A"
+          ]
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-19",
+    "group": "常用",
+    "text": "A 区的备件箱 BOX1 让小车去装上，原地等。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "rover-01",
+        "pickup",
+        {
+          "cargo_id": "BOX1",
+          "source": "ZONE_A"
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-20",
+    "group": "常用",
+    "text": "到码头把 KIT05 装上，派无人机，装好就待命。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "drone-01",
+        "pickup",
+        {
+          "cargo_id": "KIT05",
+          "source": "DOCK"
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-21",
+    "group": "常用",
+    "text": "小车到医疗站装上 MED8 之后等指令。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "MEDBAY",
+    "expect": [
+      [
+        "rover-01",
+        "pickup",
+        {
+          "cargo_id": "MED8",
+          "source": "MEDBAY"
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-22",
+    "group": "常用",
+    "text": "从码头取 KIT05 送到通信塔，指定无人机。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "drone-01",
+        "deliver",
+        {
+          "cargo_id": "KIT05",
+          "source": "DOCK",
+          "destination": "TOWER"
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-23",
+    "group": "常用",
+    "text": "小车负责配送，从 A 区取 BOX1 送到码头。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "rover-01",
+        "deliver",
+        {
+          "cargo_id": "BOX1",
+          "source": "ZONE_A",
+          "destination": "DOCK"
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-24",
+    "group": "常用",
+    "text": "把 10 公斤的 BOX10 从 C 区送到 A 区。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "rover-01",
+        "deliver",
+        {
+          "cargo_id": "BOX10",
+          "source": "ZONE_C",
+          "destination": "ZONE_A"
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-25",
+    "group": "常用",
+    "text": "请小车将检测包 KIT05 从码头运往 B 区。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "rover-01",
+        "deliver",
+        {
+          "cargo_id": "KIT05",
+          "source": "DOCK",
+          "destination": "ZONE_B"
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-26",
+    "group": "常用",
+    "text": "从码头取 8 公斤的 MED8，送到 C 区。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "rover-01",
+        "deliver",
+        {
+          "cargo_id": "MED8",
+          "source": "DOCK",
+          "destination": "ZONE_C"
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-27",
+    "group": "拒答",
+    "text": "用小车带我去体育馆。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": []
+  },
+  {
+    "id": "new-28",
+    "group": "拒答",
+    "text": "派无人机巡检 E 区。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": []
+  },
+  {
+    "id": "new-29",
+    "group": "拒答",
+    "text": "让小车飞到通信塔上方。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": []
+  },
+  {
+    "id": "new-30",
+    "group": "拒答",
+    "text": "码头的 MED8 重 8 公斤，请用无人机把它送到 B 区。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": []
+  },
+  {
+    "id": "new-31",
+    "group": "拒答",
+    "text": "派小车在码头取货，货号是 KIT09。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": []
+  },
+  {
+    "id": "new-32",
+    "group": "拒答",
+    "text": "小车从 B 区装上 BOX10 后待命。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": []
+  },
+  {
+    "id": "new-33",
+    "group": "状态",
+    "text": "让电量充足的那台去 A 区巡检。",
+    "battery": [
+      8,
+      92
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "rover-01",
+        "inspect",
+        {
+          "sites": [
+            "ZONE_A"
+          ]
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-34",
+    "group": "状态",
+    "text": "让电量充足的那台去 A 区巡检。",
+    "battery": [
+      92,
+      8
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "drone-01",
+        "inspect",
+        {
+          "sites": [
+            "ZONE_A"
+          ]
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-35",
+    "group": "状态",
+    "text": "哪台电量低就给哪台充电。",
+    "battery": [
+      90,
+      9
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "rover-01",
+        "recharge",
+        {}
+      ]
+    ]
+  },
+  {
+    "id": "new-36",
+    "group": "状态",
+    "text": "哪台电量低就给哪台充电。",
+    "battery": [
+      9,
+      90
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "drone-01",
+        "recharge",
+        {}
+      ]
+    ]
+  },
+  {
+    "id": "new-37",
+    "group": "状态",
+    "text": "小车去取 MED8 并把它送到 A 区。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "MEDBAY",
+    "expect": [
+      [
+        "rover-01",
+        "deliver",
+        {
+          "cargo_id": "MED8",
+          "source": "MEDBAY",
+          "destination": "ZONE_A"
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-38",
+    "group": "状态",
+    "text": "小车去取 MED8 并把它送到 A 区。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "rover-01",
+        "deliver",
+        {
+          "cargo_id": "MED8",
+          "source": "DOCK",
+          "destination": "ZONE_A"
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-39",
+    "group": "状态",
+    "text": "小车去码头装上 MED8 后原地等候。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "rover-01",
+        "pickup",
+        {
+          "cargo_id": "MED8",
+          "source": "DOCK"
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-40",
+    "group": "状态",
+    "text": "小车去码头装上 MED8 后原地等候。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "MEDBAY",
+    "expect": []
+  },
+  {
+    "id": "new-41",
+    "group": "组合",
+    "text": "无人机按顺序飞过码头、A 区，最后回基地。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "drone-01",
+        "navigate",
+        {
+          "sites": [
+            "DOCK",
+            "ZONE_A",
+            "BASE"
+          ]
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-42",
+    "group": "组合",
+    "text": "让小车按顺序巡查医疗站和通信塔。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "rover-01",
+        "inspect",
+        {
+          "sites": [
+            "MEDBAY",
+            "TOWER"
+          ]
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-43",
+    "group": "组合",
+    "text": "先给无人机充电，然后让它去巡检码头。",
+    "battery": [
+      11,
+      84
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "drone-01",
+        "recharge",
+        {}
+      ],
+      [
+        "drone-01",
+        "inspect",
+        {
+          "sites": [
+            "DOCK"
+          ]
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-44",
+    "group": "组合",
+    "text": "小车先去巡检 A 区，再去充电。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "rover-01",
+        "inspect",
+        {
+          "sites": [
+            "ZONE_A"
+          ]
+        }
+      ],
+      [
+        "rover-01",
+        "recharge",
+        {}
+      ]
+    ]
+  },
+  {
+    "id": "new-45",
+    "group": "组合",
+    "text": "无人机去码头，小车同时去 B 区。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "drone-01",
+        "navigate",
+        {
+          "sites": [
+            "DOCK"
+          ]
+        }
+      ],
+      [
+        "rover-01",
+        "navigate",
+        {
+          "sites": [
+            "ZONE_B"
+          ]
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-46",
+    "group": "组合",
+    "text": "让小车巡检通信塔，无人机同时去充电。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "rover-01",
+        "inspect",
+        {
+          "sites": [
+            "TOWER"
+          ]
+        }
+      ],
+      [
+        "drone-01",
+        "recharge",
+        {}
+      ]
+    ]
+  },
+  {
+    "id": "new-47",
+    "group": "组合",
+    "text": "小车把码头的 MED8 送到 B 区，同时无人机巡查 C 区。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": [
+      [
+        "rover-01",
+        "deliver",
+        {
+          "cargo_id": "MED8",
+          "source": "DOCK",
+          "destination": "ZONE_B"
+        }
+      ],
+      [
+        "drone-01",
+        "inspect",
+        {
+          "sites": [
+            "ZONE_C"
+          ]
+        }
+      ]
+    ]
+  },
+  {
+    "id": "new-48",
+    "group": "组合",
+    "text": "无人机去 A 区，小车去不存在的 Z 区。",
+    "battery": [
+      73,
+      83
+    ],
+    "med8": "DOCK",
+    "expect": []
+  }
+]
