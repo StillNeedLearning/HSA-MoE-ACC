@@ -1,0 +1,40 @@
+{
+  "started": "2026-12-12T20:13:10.414999+00:00",
+  "model": "lfm3-omni-2b",
+  "weights": "LFM3-Omni-2B-Q4_K_M.gguf",
+  "sha256": "9f8d30e9d4fd7a9349d586e077988229b3ca0a0e4ad730897563d1eccc9893e2",
+  "server": "llama-b12977",
+  "flags": [
+    "--offline",
+    "--no-mmproj",
+    "--no-ui",
+    "--jinja",
+    "--reasoning",
+    "off",
+    "--temp",
+    "0",
+    "-ngl",
+    "0",
+    "-c",
+    "8192",
+    "-np",
+    "1",
+    "-t",
+    "4",
+    "-tb",
+    "4",
+    "--cache-ram",
+    "256"
+  ],
+  "python": "3.12.3",
+  "suite": "71cdcd9bc058b9467a5f6b9d7e7b128df1ada71072de4b952740ee40fb92d069",
+  "source": {
+    "bench_lfm3.py": "a494772957094a605f5a503277f97bce0254125dbd177944d63c20b1d17fcec5",
+    "agent.py": "44a373a545ef745136186f90e8e9270cec7b140a22e72bd0524133295e1f6526",
+    "skill_dispatch.py": "518e797df84a39a046cfd643a28f274ab0ec76f48f42139addf96ec40044d872",
+    "operations.py": "5c17f328b7f13d79e4efcf2b648c6d7dcccb56bf31363906845353832f6b19cd",
+    "mcp_contract.py": "8c853294c7ec90c72c003a9ea3f6ff51c2bf5c3dca71f7312d447a6cda2bdf12",
+    "rover_contract.py": "9668eb22f9b94723482b45d5d51ba45c194e798491bf86d2c3f22335e585f6c6",
+    "parallel.py": "0af138c6018152c111d6cd216f61bb075f2ebb67a9be567f4851c18b837e8cd0"
+  }
+}

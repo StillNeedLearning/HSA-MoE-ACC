@@ -1,0 +1,16 @@
+# Local binaries, credentials, simulation state and logs
+/.runtime/
+.env
+.env.*
+*.log
+*.gguf
+*.lock
+__pycache__/
+*.py[cod]
+.venv/
+# Only the small reference run used for FPGA workload calibration is shared.
+/benchmarks/runs/*
+!/benchmarks/runs/20261212T201310Z/
+/benchmarks/overnight/
+/benchmarks/harness-v2/
+/benchmarks/fpga/recheck/

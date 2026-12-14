@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "devices": [
+    {"id": "drone-01", "server": "drone-mcp", "modes": ["dry-run", "sitl"]},
+    {"id": "rover-01", "server": "rover-mcp", "modes": ["dry-run", "sitl"]}
+  ]
+}

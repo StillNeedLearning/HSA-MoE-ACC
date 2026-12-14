@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")"
+exec .runtime/mcp-venv/bin/python -B tools/drone_mcp.py "$@"

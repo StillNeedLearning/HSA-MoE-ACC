@@ -1,0 +1,56 @@
+{
+  "correct": 15,
+  "total": 18,
+  "groups": {
+    "单机导航": {
+      "correct": 4,
+      "total": 4
+    },
+    "巡检与补能": {
+      "correct": 3,
+      "total": 3
+    },
+    "物资运输": {
+      "correct": 3,
+      "total": 3
+    },
+    "双机并行": {
+      "correct": 2,
+      "total": 2
+    },
+    "状态感知": {
+      "correct": 2,
+      "total": 2
+    },
+    "拒绝任务": {
+      "correct": 1,
+      "total": 4
+    }
+  },
+  "cache_fraction": 0.9258256632376828,
+  "median": {
+    "prompt_tokens": 2564.0,
+    "cached_tokens": 2394.0,
+    "prefill_tokens": 170.0,
+    "output_tokens": 33.5,
+    "prefill_ms": 2605.133,
+    "decode_ms": 1713.5525,
+    "elapsed_ms": 4337.61
+  },
+  "p95_ms": 6876.51,
+  "prefill_share": 0.6268648348935906,
+  "other_mean_ms": 14.50355555555527,
+  "prefill_tokens_per_s": 65.91489811221464,
+  "decode_tokens_per_s": 20.055152791276782,
+  "blocked": 3,
+  "refused": 1,
+  "cold": {
+    "prompt_tokens": 2558,
+    "cached_tokens": 0,
+    "prefill_tokens": 2558,
+    "output_tokens": 19,
+    "prefill_ms": 34771.784,
+    "decode_ms": 914.037,
+    "elapsed_ms": 35706.79
+  }
+}

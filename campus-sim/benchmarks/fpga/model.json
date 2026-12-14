@@ -1,0 +1,85 @@
+{
+  "weights": "LFM3-Omni-2B-Q4_K_M.gguf",
+  "sha256": "9f8d30e9d4fd7a9349d586e077988229b3ca0a0e4ad730897563d1eccc9893e2",
+  "server": "llama-b12977",
+  "context_limit": 8192,
+  "commands": {
+    "single": "无人机去B区",
+    "multi": "无人机先去A区，再去通信塔，最后去B区",
+    "parallel": "小车去医疗站，同时让无人机去通信塔"
+  },
+  "geometry": {
+    "full": [
+      2,
+      6,
+      10,
+      14,
+      18,
+      22
+    ],
+    "sliding": [
+      4,
+      8,
+      12,
+      16,
+      20
+    ],
+    "shortconv": [
+      0,
+      1,
+      3,
+      5,
+      7,
+      9,
+      11,
+      13,
+      15,
+      17,
+      19,
+      21,
+      23
+    ],
+    "window": 256,
+    "kv_heads": [
+      0,
+      0,
+      4,
+      0,
+      4,
+      0,
+      4,
+      0,
+      4,
+      0,
+      4,
+      0,
+      4,
+      0,
+      4,
+      0,
+      4,
+      0,
+      4,
+      0,
+      4,
+      0,
+      4,
+      0
+    ],
+    "head_count": 16,
+    "key_dim": 128,
+    "value_dim": 128,
+    "conv_len": 7,
+    "width": 2048,
+    "block_mac": 1466456064,
+    "vocab_mac": 262144000
+  },
+  "calibration_rows": 19,
+  "source": {
+    "agent.py": "44a373a545ef745136186f90e8e9270cec7b140a22e72bd0524133295e1f6526",
+    "skill_dispatch.py": "518e797df84a39a046cfd643a28f274ab0ec76f48f42139addf96ec40044d872",
+    "mcp_contract.py": "8c853294c7ec90c72c003a9ea3f6ff51c2bf5c3dca71f7312d447a6cda2bdf12",
+    "rover_contract.py": "9668eb22f9b94723482b45d5d51ba45c194e798491bf86d2c3f22335e585f6c6"
+  },
+  "reserved_output": 256
+}

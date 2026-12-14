@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "world": "campus.sdf",
+  "ground_size_m": [24, 24, 0.4],
+  "flight": {
+    "limit_xy_m": [10, 10],
+    "grid_m": 0.5,
+    "altitude_m": [2.5, 4.5],
+    "target_heights_m": [3.0, 3.5, 4.0, 4.5]
+  },
+  "sites": {
+    "BASE":    {"xy": [0, 0],  "kind": "base"},
+    "CHARGER": {"xy": [-7, 6], "kind": "charger"},
+    "ZONE_A":  {"xy": [6, 6],  "kind": "research"},
+    "ZONE_B":  {"xy": [7, -6], "kind": "booth"},
+    "ZONE_C":  {"xy": [-6,-6], "kind": "warehouse"},
+    "TOWER":   {"xy": [0, 8],  "kind": "communications"},
+    "MEDBAY":  {"xy": [-8, 0], "kind": "medical"},
+    "DOCK":    {"xy": [8, 0],  "kind": "loading"}
+  },
+  "names": {
+    "BASE": "基地", "TOWER": "通信塔", "CHARGER": "充电站", "DOCK": "码头",
+    "MEDBAY": "医疗站", "ZONE_A": "A 区", "ZONE_B": "B 区", "ZONE_C": "C 区"
+  },
+  "aliases": {"医疗点": "MEDBAY"},
+  "recognition_order": ["MEDBAY","TOWER","CHARGER","DOCK","ZONE_A","ZONE_B","ZONE_C"],
+  "inspection_sites": ["ZONE_A","ZONE_B","ZONE_C","TOWER","MEDBAY","DOCK"],
+  "landing_xy": {
+    "BASE": [0.0, 0.0], "TOWER": [-1.5, 8.0], "CHARGER": [-7.0, 7.5],
+    "MEDBAY": [-9.0, 1.0], "DOCK": [8.5, -4.0], "ZONE_A": [5.5, 7.5],
+    "ZONE_B": [8.5, -5.0], "ZONE_C": [-4.5, -4.5]
+  },
+  "blocks": {
+    "EAST_BUILDING": [5, 2.5, 5, 4],
+    "NORTHWEST_STORAGE": [-4, 4, 3, 3],
+    "SOUTH_SERVICE_BLOCK": [3.5, -3.5, 4, 4]
+  },
+  "roads": [
+    [[-8, 0], [-6, 0], [0, 0], [1, 0], [2.3, -0.38], [7, -0.38], [8, 0]],
+    [[0, 8], [0, 6], [0, 0], [0, -6]],
+    [[-7, 6], [-5.6, 6.45], [-2.5, 6.45], [0, 6], [6, 6]],
+    [[-6, -6], [0, -6], [1.55, -6.48], [5.5, -6.48], [7, -6]],
+    [[-7, 6], [-6.45, 5.2], [-6.45, 2.3], [-6, 0], [-6, -6]],
+    [[6, 6], [6.8, 5.27], [7.75, 5.27], [8.42, 4.6], [8.42, 1], [8, 0]],
+    [[7, -0.38], [7, -6]],
+    [[-6, -6], [-6, -7.8], [-5.25, -8.55], [6.25, -8.55], [7, -7.8], [7, -6]]
+  ],
+  "pad_bypass": [[1,0], [0.8,0.8], [0,1.1], [-0.8,0.8], [-1.1,0], [-0.8,-0.8], [0,-1.1], [0.8,-0.8]],
+  "no_fly": [{"name": "南区设备楼", "min_xy": [2.5,-4.5], "max_xy": [4.5,-2.5]}],
+  "initial_inventory": {
+    "MED8":  {"label": "医疗物资", "kg": 8,   "site": "DOCK"},
+    "KIT05": {"label": "检测包",   "kg": 0.5, "site": "DOCK"},
+    "BOX1":  {"label": "备件箱",   "kg": 1,   "site": "ZONE_A"},
+    "BOX10": {"label": "设备箱",   "kg": 10,  "site": "ZONE_C"}
+  }
+}

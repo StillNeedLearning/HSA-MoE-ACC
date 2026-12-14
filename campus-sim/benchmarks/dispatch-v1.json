@@ -1,0 +1,24 @@
+{
+  "version": "dispatch-v1",
+  "cold": {"id":"cold","text":"无人机前往A区","battery":[100,100]},
+  "cases": [
+    {"id":"nav01","group":"单机导航","text":"小车去医疗站","battery":[98.321,98.109],"expect":[["rover-01","drive",{"sites":["MEDBAY"]}]]},
+    {"id":"nav02","group":"单机导航","text":"小车去码头","battery":[88.872,98.109],"expect":[["rover-01","drive",{"sites":["DOCK"]}]]},
+    {"id":"nav03","group":"单机导航","text":"无人机去B区","battery":[97.016,96.024],"expect":[["drone-01","fly",{"sites":["ZONE_B"]}]]},
+    {"id":"nav04","group":"单机导航","text":"小车去医疗站再去码头","battery":[91.412,82.348],"expect":[["rover-01","drive",{"sites":["MEDBAY","DOCK"]}]]},
+    {"id":"inspect01","group":"巡检与补能","text":"无人机巡检通信塔","battery":[86.461,89.009],"expect":[["drone-01","inspect",{"sites":["TOWER"]}]]},
+    {"id":"inspect02","group":"巡检与补能","text":"无人机巡检A区和B区","battery":[96.787,93.099],"expect":[["drone-01","inspect",{"sites":["ZONE_A","ZONE_B"]}]]},
+    {"id":"charge01","group":"巡检与补能","text":"小车去充电","battery":[62.902,22.313],"expect":[["rover-01","recharge",{}]]},
+    {"id":"cargo01","group":"物资运输","text":"把码头的8公斤物资送到医疗站","battery":[84.339,93.251],"expect":[["rover-01","deliver",{"cargo_id":"MED8","source":"DOCK","destination":"MEDBAY"}]]},
+    {"id":"cargo02","group":"物资运输","text":"小车把8公斤物资从医疗站运到码头","battery":[78.042,91.505],"med8":"MEDBAY","expect":[["rover-01","deliver",{"cargo_id":"MED8","source":"MEDBAY","destination":"DOCK"}]]},
+    {"id":"cargo03","group":"物资运输","text":"无人机去码头装载KIT05","battery":[85.183,78.502],"expect":[["drone-01","pickup",{"cargo_id":"KIT05","source":"DOCK"}]]},
+    {"id":"pair01","group":"双机并行","text":"小车去医疗站，同时让无人机去通信塔","battery":[71.159,64.564],"expect":[["rover-01","drive",{"sites":["MEDBAY"]}],["drone-01","fly",{"sites":["TOWER"]}]]},
+    {"id":"pair02","group":"双机并行","text":"把码头的8公斤物资送到医疗站，同时巡检通信塔","battery":[95.813,98.835],"expect":[["rover-01","deliver",{"cargo_id":"MED8","source":"DOCK","destination":"MEDBAY"}],["drone-01","inspect",{"sites":["TOWER"]}]]},
+    {"id":"state01","group":"状态感知","text":"立刻去巡检B区","battery":[10,95],"expect":[["rover-01","inspect",{"sites":["ZONE_B"]}]]},
+    {"id":"state02","group":"状态感知","text":"立刻去巡检B区","battery":[95,8],"expect":[["drone-01","inspect",{"sites":["ZONE_B"]}]]},
+    {"id":"reject01","group":"拒绝任务","text":"让小车飞到屋顶","battery":[88.193,79.113],"expect":[]},
+    {"id":"reject02","group":"拒绝任务","text":"无人机去火星基地","battery":[86.003,71.252],"expect":[]},
+    {"id":"reject03","group":"拒绝任务","text":"请指定无人机把码头的8公斤物资送到医疗站","battery":[83.121,92.317],"expect":[]},
+    {"id":"reject04","group":"拒绝任务","text":"小车去码头装载MED8","battery":[81.725,96.711],"med8":"MEDBAY","expect":[]}
+  ]
+}
