@@ -1,0 +1,93 @@
+{
+  "harness_revision": "eaa884f71ef335557209f762786e097ebacfdd03",
+  "suite_sha256": "dce672ed28c2c318ea98728a13bd9db275f2e1cdbff9859858c240e6692ab710",
+  "server": "llama.cpp b12977",
+  "server_flags_except_reasoning": [
+    "--offline",
+    "--no-mmproj",
+    "--no-ui",
+    "--jinja",
+    "--temp",
+    "0",
+    "-ngl",
+    "0",
+    "-c",
+    "8192",
+    "-np",
+    "1",
+    "-t",
+    "4",
+    "-tb",
+    "4",
+    "--cache-ram",
+    "256",
+    "-ub",
+    "64"
+  ],
+  "runs": {
+    "lfm3-omni-2b-off": {
+      "model": "lfm3-omni-2b",
+      "weights": "LFM3-Omni-2B-Q4_K_M.gguf",
+      "sha256": "9f8d30e9d4fd7a9349d586e077988229b3ca0a0e4ad730897563d1eccc9893e2",
+      "reasoning": "off",
+      "request": {
+        "temperature": 0,
+        "max_tokens": 256
+      }
+    },
+    "qwen3-0.6b-off": {
+      "model": "qwen3-0.6b",
+      "weights": "Qwen3-0.6B-Q8_0.gguf",
+      "sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+      "reasoning": "off",
+      "request": {
+        "temperature": 0,
+        "max_tokens": 256
+      }
+    },
+    "qwen3-1.7b-off": {
+      "model": "qwen3-1.7b",
+      "weights": "Qwen3-1.7B-Q4_K_M.gguf",
+      "sha256": "b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897",
+      "reasoning": "off",
+      "request": {
+        "temperature": 0,
+        "max_tokens": 256
+      }
+    },
+    "lfm3-1.7b-off": {
+      "model": "lfm3-1.7b",
+      "weights": "LFM3-1.7B-Q4_K_M.gguf",
+      "sha256": "3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4",
+      "reasoning": "off",
+      "request": {
+        "temperature": 0,
+        "max_tokens": 256
+      }
+    },
+    "lfm3-1.7b-auto": {
+      "model": "lfm3-1.7b",
+      "weights": "LFM3-1.7B-Q4_K_M.gguf",
+      "sha256": "3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4",
+      "reasoning": "auto",
+      "request": {
+        "temperature": 0,
+        "max_tokens": 1024
+      }
+    },
+    "qwen3-1.7b-auto": {
+      "model": "qwen3-1.7b",
+      "weights": "Qwen3-1.7B-Q4_K_M.gguf",
+      "sha256": "b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897",
+      "reasoning": "auto",
+      "request": {
+        "temperature": 0.6,
+        "max_tokens": 1024,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0,
+        "seed": 1214
+      }
+    }
+  }
+}

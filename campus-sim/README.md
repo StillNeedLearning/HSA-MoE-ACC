@@ -2,7 +2,7 @@
 
 **当前开发版 · Harness V2 · 2026-12-14**　启动 [`./campus-v2`](campus-v2)，打开 [127.0.0.1:8782](http://127.0.0.1:8782/)。本地 LFM3-Omni-2B 使用原生工具调用。[`./console`](console) 和 [`./agent`](agent) 保留 V1，供历史对照。
 
-[版本演进](docs/evolution.md) · [派单评测与复现](benchmarks/README.md) · [设备协议草案](docs/if-mcp-v1.md) · [本地模型和物理仿真](docs/runtime.md)
+[版本演进](docs/evolution.md) · [派单评测与复现](benchmarks/README.md) · [六组模型对照与本机速度](benchmarks/model-comparison/README.md) · [设备协议草案](docs/if-mcp-v1.md) · [本地模型和物理仿真](docs/runtime.md)
 
 输入「小车去医疗站，同时让无人机去通信塔」，调度台可以分别展示两条路线、设备状态、模型选择和任务回执。默认设备是四轮小车和 X500 四旋翼。支持 PC 离线演练和 Gazebo 仿真，尚未完成 ZCU102 多机推理联调、第三类设备或真机验收。
 
