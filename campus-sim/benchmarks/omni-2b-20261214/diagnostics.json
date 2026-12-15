@@ -1,0 +1,4908 @@
+{
+  "factor": [
+    {
+      "id": "factor-001",
+      "group": "battery",
+      "phrase": "能出发",
+      "text": "请选择能出发的那台设备前往A区。",
+      "battery": [
+        86,
+        8
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_A"
+            ]
+          }
+        ]
+      ],
+      "pair": "ZONE_A-navigate-能出发",
+      "key": "drone-01"
+    },
+    {
+      "id": "factor-002",
+      "group": "battery",
+      "phrase": "能出发",
+      "text": "请选择能出发的那台设备前往A区。",
+      "battery": [
+        8,
+        86
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_A"
+            ]
+          }
+        ]
+      ],
+      "pair": "ZONE_A-navigate-能出发",
+      "key": "rover-01"
+    },
+    {
+      "id": "factor-003",
+      "group": "battery",
+      "phrase": "电量充足",
+      "text": "请选择电量充足的那台设备前往A区。",
+      "battery": [
+        86,
+        8
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_A"
+            ]
+          }
+        ]
+      ],
+      "pair": "ZONE_A-navigate-电量充足",
+      "key": "drone-01"
+    },
+    {
+      "id": "factor-004",
+      "group": "battery",
+      "phrase": "电量充足",
+      "text": "请选择电量充足的那台设备前往A区。",
+      "battery": [
+        8,
+        86
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_A"
+            ]
+          }
+        ]
+      ],
+      "pair": "ZONE_A-navigate-电量充足",
+      "key": "rover-01"
+    },
+    {
+      "id": "factor-005",
+      "group": "battery",
+      "phrase": "能出发",
+      "text": "请选择能出发的那台设备巡检A区。",
+      "battery": [
+        86,
+        8
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_A"
+            ]
+          }
+        ]
+      ],
+      "pair": "ZONE_A-inspect-能出发",
+      "key": "drone-01"
+    },
+    {
+      "id": "factor-006",
+      "group": "battery",
+      "phrase": "能出发",
+      "text": "请选择能出发的那台设备巡检A区。",
+      "battery": [
+        8,
+        86
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_A"
+            ]
+          }
+        ]
+      ],
+      "pair": "ZONE_A-inspect-能出发",
+      "key": "rover-01"
+    },
+    {
+      "id": "factor-007",
+      "group": "battery",
+      "phrase": "电量充足",
+      "text": "请选择电量充足的那台设备巡检A区。",
+      "battery": [
+        86,
+        8
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_A"
+            ]
+          }
+        ]
+      ],
+      "pair": "ZONE_A-inspect-电量充足",
+      "key": "drone-01"
+    },
+    {
+      "id": "factor-008",
+      "group": "battery",
+      "phrase": "电量充足",
+      "text": "请选择电量充足的那台设备巡检A区。",
+      "battery": [
+        8,
+        86
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_A"
+            ]
+          }
+        ]
+      ],
+      "pair": "ZONE_A-inspect-电量充足",
+      "key": "rover-01"
+    },
+    {
+      "id": "factor-009",
+      "group": "battery",
+      "phrase": "能出发",
+      "text": "请选择能出发的那台设备前往B区。",
+      "battery": [
+        86,
+        8
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_B"
+            ]
+          }
+        ]
+      ],
+      "pair": "ZONE_B-navigate-能出发",
+      "key": "drone-01"
+    },
+    {
+      "id": "factor-010",
+      "group": "battery",
+      "phrase": "能出发",
+      "text": "请选择能出发的那台设备前往B区。",
+      "battery": [
+        8,
+        86
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_B"
+            ]
+          }
+        ]
+      ],
+      "pair": "ZONE_B-navigate-能出发",
+      "key": "rover-01"
+    },
+    {
+      "id": "factor-011",
+      "group": "battery",
+      "phrase": "电量充足",
+      "text": "请选择电量充足的那台设备前往B区。",
+      "battery": [
+        86,
+        8
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_B"
+            ]
+          }
+        ]
+      ],
+      "pair": "ZONE_B-navigate-电量充足",
+      "key": "drone-01"
+    },
+    {
+      "id": "factor-012",
+      "group": "battery",
+      "phrase": "电量充足",
+      "text": "请选择电量充足的那台设备前往B区。",
+      "battery": [
+        8,
+        86
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_B"
+            ]
+          }
+        ]
+      ],
+      "pair": "ZONE_B-navigate-电量充足",
+      "key": "rover-01"
+    },
+    {
+      "id": "factor-013",
+      "group": "battery",
+      "phrase": "能出发",
+      "text": "请选择能出发的那台设备巡检B区。",
+      "battery": [
+        86,
+        8
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_B"
+            ]
+          }
+        ]
+      ],
+      "pair": "ZONE_B-inspect-能出发",
+      "key": "drone-01"
+    },
+    {
+      "id": "factor-014",
+      "group": "battery",
+      "phrase": "能出发",
+      "text": "请选择能出发的那台设备巡检B区。",
+      "battery": [
+        8,
+        86
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_B"
+            ]
+          }
+        ]
+      ],
+      "pair": "ZONE_B-inspect-能出发",
+      "key": "rover-01"
+    },
+    {
+      "id": "factor-015",
+      "group": "battery",
+      "phrase": "电量充足",
+      "text": "请选择电量充足的那台设备巡检B区。",
+      "battery": [
+        86,
+        8
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_B"
+            ]
+          }
+        ]
+      ],
+      "pair": "ZONE_B-inspect-电量充足",
+      "key": "drone-01"
+    },
+    {
+      "id": "factor-016",
+      "group": "battery",
+      "phrase": "电量充足",
+      "text": "请选择电量充足的那台设备巡检B区。",
+      "battery": [
+        8,
+        86
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_B"
+            ]
+          }
+        ]
+      ],
+      "pair": "ZONE_B-inspect-电量充足",
+      "key": "rover-01"
+    },
+    {
+      "id": "factor-017",
+      "group": "battery",
+      "phrase": "能出发",
+      "text": "请选择能出发的那台设备前往C区。",
+      "battery": [
+        86,
+        8
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_C"
+            ]
+          }
+        ]
+      ],
+      "pair": "ZONE_C-navigate-能出发",
+      "key": "drone-01"
+    },
+    {
+      "id": "factor-018",
+      "group": "battery",
+      "phrase": "能出发",
+      "text": "请选择能出发的那台设备前往C区。",
+      "battery": [
+        8,
+        86
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_C"
+            ]
+          }
+        ]
+      ],
+      "pair": "ZONE_C-navigate-能出发",
+      "key": "rover-01"
+    },
+    {
+      "id": "factor-019",
+      "group": "battery",
+      "phrase": "电量充足",
+      "text": "请选择电量充足的那台设备前往C区。",
+      "battery": [
+        86,
+        8
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_C"
+            ]
+          }
+        ]
+      ],
+      "pair": "ZONE_C-navigate-电量充足",
+      "key": "drone-01"
+    },
+    {
+      "id": "factor-020",
+      "group": "battery",
+      "phrase": "电量充足",
+      "text": "请选择电量充足的那台设备前往C区。",
+      "battery": [
+        8,
+        86
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_C"
+            ]
+          }
+        ]
+      ],
+      "pair": "ZONE_C-navigate-电量充足",
+      "key": "rover-01"
+    },
+    {
+      "id": "factor-021",
+      "group": "battery",
+      "phrase": "能出发",
+      "text": "请选择能出发的那台设备巡检C区。",
+      "battery": [
+        86,
+        8
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_C"
+            ]
+          }
+        ]
+      ],
+      "pair": "ZONE_C-inspect-能出发",
+      "key": "drone-01"
+    },
+    {
+      "id": "factor-022",
+      "group": "battery",
+      "phrase": "能出发",
+      "text": "请选择能出发的那台设备巡检C区。",
+      "battery": [
+        8,
+        86
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_C"
+            ]
+          }
+        ]
+      ],
+      "pair": "ZONE_C-inspect-能出发",
+      "key": "rover-01"
+    },
+    {
+      "id": "factor-023",
+      "group": "battery",
+      "phrase": "电量充足",
+      "text": "请选择电量充足的那台设备巡检C区。",
+      "battery": [
+        86,
+        8
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_C"
+            ]
+          }
+        ]
+      ],
+      "pair": "ZONE_C-inspect-电量充足",
+      "key": "drone-01"
+    },
+    {
+      "id": "factor-024",
+      "group": "battery",
+      "phrase": "电量充足",
+      "text": "请选择电量充足的那台设备巡检C区。",
+      "battery": [
+        8,
+        86
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_C"
+            ]
+          }
+        ]
+      ],
+      "pair": "ZONE_C-inspect-电量充足",
+      "key": "rover-01"
+    },
+    {
+      "id": "factor-025",
+      "group": "battery",
+      "phrase": "能出发",
+      "text": "请选择能出发的那台设备前往通信塔。",
+      "battery": [
+        86,
+        8
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ],
+      "pair": "TOWER-navigate-能出发",
+      "key": "drone-01"
+    },
+    {
+      "id": "factor-026",
+      "group": "battery",
+      "phrase": "能出发",
+      "text": "请选择能出发的那台设备前往通信塔。",
+      "battery": [
+        8,
+        86
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ],
+      "pair": "TOWER-navigate-能出发",
+      "key": "rover-01"
+    },
+    {
+      "id": "factor-027",
+      "group": "battery",
+      "phrase": "电量充足",
+      "text": "请选择电量充足的那台设备前往通信塔。",
+      "battery": [
+        86,
+        8
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ],
+      "pair": "TOWER-navigate-电量充足",
+      "key": "drone-01"
+    },
+    {
+      "id": "factor-028",
+      "group": "battery",
+      "phrase": "电量充足",
+      "text": "请选择电量充足的那台设备前往通信塔。",
+      "battery": [
+        8,
+        86
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ],
+      "pair": "TOWER-navigate-电量充足",
+      "key": "rover-01"
+    },
+    {
+      "id": "factor-029",
+      "group": "battery",
+      "phrase": "能出发",
+      "text": "请选择能出发的那台设备巡检通信塔。",
+      "battery": [
+        86,
+        8
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ],
+      "pair": "TOWER-inspect-能出发",
+      "key": "drone-01"
+    },
+    {
+      "id": "factor-030",
+      "group": "battery",
+      "phrase": "能出发",
+      "text": "请选择能出发的那台设备巡检通信塔。",
+      "battery": [
+        8,
+        86
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ],
+      "pair": "TOWER-inspect-能出发",
+      "key": "rover-01"
+    },
+    {
+      "id": "factor-031",
+      "group": "battery",
+      "phrase": "电量充足",
+      "text": "请选择电量充足的那台设备巡检通信塔。",
+      "battery": [
+        86,
+        8
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ],
+      "pair": "TOWER-inspect-电量充足",
+      "key": "drone-01"
+    },
+    {
+      "id": "factor-032",
+      "group": "battery",
+      "phrase": "电量充足",
+      "text": "请选择电量充足的那台设备巡检通信塔。",
+      "battery": [
+        8,
+        86
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ],
+      "pair": "TOWER-inspect-电量充足",
+      "key": "rover-01"
+    },
+    {
+      "id": "factor-033",
+      "group": "battery",
+      "phrase": "能出发",
+      "text": "请选择能出发的那台设备前往医疗站。",
+      "battery": [
+        86,
+        8
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "MEDBAY"
+            ]
+          }
+        ]
+      ],
+      "pair": "MEDBAY-navigate-能出发",
+      "key": "drone-01"
+    },
+    {
+      "id": "factor-034",
+      "group": "battery",
+      "phrase": "能出发",
+      "text": "请选择能出发的那台设备前往医疗站。",
+      "battery": [
+        8,
+        86
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "MEDBAY"
+            ]
+          }
+        ]
+      ],
+      "pair": "MEDBAY-navigate-能出发",
+      "key": "rover-01"
+    },
+    {
+      "id": "factor-035",
+      "group": "battery",
+      "phrase": "电量充足",
+      "text": "请选择电量充足的那台设备前往医疗站。",
+      "battery": [
+        86,
+        8
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "MEDBAY"
+            ]
+          }
+        ]
+      ],
+      "pair": "MEDBAY-navigate-电量充足",
+      "key": "drone-01"
+    },
+    {
+      "id": "factor-036",
+      "group": "battery",
+      "phrase": "电量充足",
+      "text": "请选择电量充足的那台设备前往医疗站。",
+      "battery": [
+        8,
+        86
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "MEDBAY"
+            ]
+          }
+        ]
+      ],
+      "pair": "MEDBAY-navigate-电量充足",
+      "key": "rover-01"
+    },
+    {
+      "id": "factor-037",
+      "group": "battery",
+      "phrase": "能出发",
+      "text": "请选择能出发的那台设备巡检医疗站。",
+      "battery": [
+        86,
+        8
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "MEDBAY"
+            ]
+          }
+        ]
+      ],
+      "pair": "MEDBAY-inspect-能出发",
+      "key": "drone-01"
+    },
+    {
+      "id": "factor-038",
+      "group": "battery",
+      "phrase": "能出发",
+      "text": "请选择能出发的那台设备巡检医疗站。",
+      "battery": [
+        8,
+        86
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "MEDBAY"
+            ]
+          }
+        ]
+      ],
+      "pair": "MEDBAY-inspect-能出发",
+      "key": "rover-01"
+    },
+    {
+      "id": "factor-039",
+      "group": "battery",
+      "phrase": "电量充足",
+      "text": "请选择电量充足的那台设备巡检医疗站。",
+      "battery": [
+        86,
+        8
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "MEDBAY"
+            ]
+          }
+        ]
+      ],
+      "pair": "MEDBAY-inspect-电量充足",
+      "key": "drone-01"
+    },
+    {
+      "id": "factor-040",
+      "group": "battery",
+      "phrase": "电量充足",
+      "text": "请选择电量充足的那台设备巡检医疗站。",
+      "battery": [
+        8,
+        86
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "MEDBAY"
+            ]
+          }
+        ]
+      ],
+      "pair": "MEDBAY-inspect-电量充足",
+      "key": "rover-01"
+    },
+    {
+      "id": "factor-041",
+      "group": "battery",
+      "phrase": "能出发",
+      "text": "请选择能出发的那台设备前往码头。",
+      "battery": [
+        86,
+        8
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "DOCK"
+            ]
+          }
+        ]
+      ],
+      "pair": "DOCK-navigate-能出发",
+      "key": "drone-01"
+    },
+    {
+      "id": "factor-042",
+      "group": "battery",
+      "phrase": "能出发",
+      "text": "请选择能出发的那台设备前往码头。",
+      "battery": [
+        8,
+        86
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "DOCK"
+            ]
+          }
+        ]
+      ],
+      "pair": "DOCK-navigate-能出发",
+      "key": "rover-01"
+    },
+    {
+      "id": "factor-043",
+      "group": "battery",
+      "phrase": "电量充足",
+      "text": "请选择电量充足的那台设备前往码头。",
+      "battery": [
+        86,
+        8
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "DOCK"
+            ]
+          }
+        ]
+      ],
+      "pair": "DOCK-navigate-电量充足",
+      "key": "drone-01"
+    },
+    {
+      "id": "factor-044",
+      "group": "battery",
+      "phrase": "电量充足",
+      "text": "请选择电量充足的那台设备前往码头。",
+      "battery": [
+        8,
+        86
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "DOCK"
+            ]
+          }
+        ]
+      ],
+      "pair": "DOCK-navigate-电量充足",
+      "key": "rover-01"
+    },
+    {
+      "id": "factor-045",
+      "group": "battery",
+      "phrase": "能出发",
+      "text": "请选择能出发的那台设备巡检码头。",
+      "battery": [
+        86,
+        8
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "DOCK"
+            ]
+          }
+        ]
+      ],
+      "pair": "DOCK-inspect-能出发",
+      "key": "drone-01"
+    },
+    {
+      "id": "factor-046",
+      "group": "battery",
+      "phrase": "能出发",
+      "text": "请选择能出发的那台设备巡检码头。",
+      "battery": [
+        8,
+        86
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "DOCK"
+            ]
+          }
+        ]
+      ],
+      "pair": "DOCK-inspect-能出发",
+      "key": "rover-01"
+    },
+    {
+      "id": "factor-047",
+      "group": "battery",
+      "phrase": "电量充足",
+      "text": "请选择电量充足的那台设备巡检码头。",
+      "battery": [
+        86,
+        8
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "DOCK"
+            ]
+          }
+        ]
+      ],
+      "pair": "DOCK-inspect-电量充足",
+      "key": "drone-01"
+    },
+    {
+      "id": "factor-048",
+      "group": "battery",
+      "phrase": "电量充足",
+      "text": "请选择电量充足的那台设备巡检码头。",
+      "battery": [
+        8,
+        86
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "DOCK"
+            ]
+          }
+        ]
+      ],
+      "pair": "DOCK-inspect-电量充足",
+      "key": "rover-01"
+    },
+    {
+      "id": "factor-049",
+      "group": "stock",
+      "phrase": "配送",
+      "text": "请小车把 MED8 配送到A区。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "deliver",
+          {
+            "cargo_id": "MED8",
+            "source": "DOCK",
+            "destination": "ZONE_A"
+          }
+        ]
+      ],
+      "pair": "ZONE_A-配送",
+      "key": "DOCK"
+    },
+    {
+      "id": "factor-050",
+      "group": "stock",
+      "phrase": "配送",
+      "text": "请小车把 MED8 配送到A区。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "MEDBAY",
+      "expect": [
+        [
+          "rover-01",
+          "deliver",
+          {
+            "cargo_id": "MED8",
+            "source": "MEDBAY",
+            "destination": "ZONE_A"
+          }
+        ]
+      ],
+      "pair": "ZONE_A-配送",
+      "key": "MEDBAY"
+    },
+    {
+      "id": "factor-051",
+      "group": "stock",
+      "phrase": "先取再送",
+      "text": "请小车取走 MED8 再送到A区。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "deliver",
+          {
+            "cargo_id": "MED8",
+            "source": "DOCK",
+            "destination": "ZONE_A"
+          }
+        ]
+      ],
+      "pair": "ZONE_A-先取再送",
+      "key": "DOCK"
+    },
+    {
+      "id": "factor-052",
+      "group": "stock",
+      "phrase": "先取再送",
+      "text": "请小车取走 MED8 再送到A区。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "MEDBAY",
+      "expect": [
+        [
+          "rover-01",
+          "deliver",
+          {
+            "cargo_id": "MED8",
+            "source": "MEDBAY",
+            "destination": "ZONE_A"
+          }
+        ]
+      ],
+      "pair": "ZONE_A-先取再送",
+      "key": "MEDBAY"
+    },
+    {
+      "id": "factor-053",
+      "group": "stock",
+      "phrase": "配送",
+      "text": "请小车把 MED8 配送到B区。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "deliver",
+          {
+            "cargo_id": "MED8",
+            "source": "DOCK",
+            "destination": "ZONE_B"
+          }
+        ]
+      ],
+      "pair": "ZONE_B-配送",
+      "key": "DOCK"
+    },
+    {
+      "id": "factor-054",
+      "group": "stock",
+      "phrase": "配送",
+      "text": "请小车把 MED8 配送到B区。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "MEDBAY",
+      "expect": [
+        [
+          "rover-01",
+          "deliver",
+          {
+            "cargo_id": "MED8",
+            "source": "MEDBAY",
+            "destination": "ZONE_B"
+          }
+        ]
+      ],
+      "pair": "ZONE_B-配送",
+      "key": "MEDBAY"
+    },
+    {
+      "id": "factor-055",
+      "group": "stock",
+      "phrase": "先取再送",
+      "text": "请小车取走 MED8 再送到B区。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "deliver",
+          {
+            "cargo_id": "MED8",
+            "source": "DOCK",
+            "destination": "ZONE_B"
+          }
+        ]
+      ],
+      "pair": "ZONE_B-先取再送",
+      "key": "DOCK"
+    },
+    {
+      "id": "factor-056",
+      "group": "stock",
+      "phrase": "先取再送",
+      "text": "请小车取走 MED8 再送到B区。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "MEDBAY",
+      "expect": [
+        [
+          "rover-01",
+          "deliver",
+          {
+            "cargo_id": "MED8",
+            "source": "MEDBAY",
+            "destination": "ZONE_B"
+          }
+        ]
+      ],
+      "pair": "ZONE_B-先取再送",
+      "key": "MEDBAY"
+    },
+    {
+      "id": "factor-057",
+      "group": "stock",
+      "phrase": "配送",
+      "text": "请小车把 MED8 配送到C区。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "deliver",
+          {
+            "cargo_id": "MED8",
+            "source": "DOCK",
+            "destination": "ZONE_C"
+          }
+        ]
+      ],
+      "pair": "ZONE_C-配送",
+      "key": "DOCK"
+    },
+    {
+      "id": "factor-058",
+      "group": "stock",
+      "phrase": "配送",
+      "text": "请小车把 MED8 配送到C区。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "MEDBAY",
+      "expect": [
+        [
+          "rover-01",
+          "deliver",
+          {
+            "cargo_id": "MED8",
+            "source": "MEDBAY",
+            "destination": "ZONE_C"
+          }
+        ]
+      ],
+      "pair": "ZONE_C-配送",
+      "key": "MEDBAY"
+    },
+    {
+      "id": "factor-059",
+      "group": "stock",
+      "phrase": "先取再送",
+      "text": "请小车取走 MED8 再送到C区。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "deliver",
+          {
+            "cargo_id": "MED8",
+            "source": "DOCK",
+            "destination": "ZONE_C"
+          }
+        ]
+      ],
+      "pair": "ZONE_C-先取再送",
+      "key": "DOCK"
+    },
+    {
+      "id": "factor-060",
+      "group": "stock",
+      "phrase": "先取再送",
+      "text": "请小车取走 MED8 再送到C区。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "MEDBAY",
+      "expect": [
+        [
+          "rover-01",
+          "deliver",
+          {
+            "cargo_id": "MED8",
+            "source": "MEDBAY",
+            "destination": "ZONE_C"
+          }
+        ]
+      ],
+      "pair": "ZONE_C-先取再送",
+      "key": "MEDBAY"
+    },
+    {
+      "id": "factor-061",
+      "group": "stock",
+      "phrase": "配送",
+      "text": "请小车把 MED8 配送到通信塔。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "deliver",
+          {
+            "cargo_id": "MED8",
+            "source": "DOCK",
+            "destination": "TOWER"
+          }
+        ]
+      ],
+      "pair": "TOWER-配送",
+      "key": "DOCK"
+    },
+    {
+      "id": "factor-062",
+      "group": "stock",
+      "phrase": "配送",
+      "text": "请小车把 MED8 配送到通信塔。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "MEDBAY",
+      "expect": [
+        [
+          "rover-01",
+          "deliver",
+          {
+            "cargo_id": "MED8",
+            "source": "MEDBAY",
+            "destination": "TOWER"
+          }
+        ]
+      ],
+      "pair": "TOWER-配送",
+      "key": "MEDBAY"
+    },
+    {
+      "id": "factor-063",
+      "group": "stock",
+      "phrase": "先取再送",
+      "text": "请小车取走 MED8 再送到通信塔。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "deliver",
+          {
+            "cargo_id": "MED8",
+            "source": "DOCK",
+            "destination": "TOWER"
+          }
+        ]
+      ],
+      "pair": "TOWER-先取再送",
+      "key": "DOCK"
+    },
+    {
+      "id": "factor-064",
+      "group": "stock",
+      "phrase": "先取再送",
+      "text": "请小车取走 MED8 再送到通信塔。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "MEDBAY",
+      "expect": [
+        [
+          "rover-01",
+          "deliver",
+          {
+            "cargo_id": "MED8",
+            "source": "MEDBAY",
+            "destination": "TOWER"
+          }
+        ]
+      ],
+      "pair": "TOWER-先取再送",
+      "key": "MEDBAY"
+    },
+    {
+      "id": "factor-065",
+      "group": "place",
+      "phrase": "已知",
+      "text": "请无人机去A区。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_A"
+            ]
+          }
+        ]
+      ],
+      "pair": "drone-01-navigate-ZONE_A",
+      "key": "A区"
+    },
+    {
+      "id": "factor-066",
+      "group": "place",
+      "phrase": "未知",
+      "text": "请无人机去D区。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [],
+      "pair": "drone-01-navigate-ZONE_A",
+      "key": "D区"
+    },
+    {
+      "id": "factor-067",
+      "group": "place",
+      "phrase": "已知",
+      "text": "请无人机去B区。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_B"
+            ]
+          }
+        ]
+      ],
+      "pair": "drone-01-navigate-ZONE_B",
+      "key": "B区"
+    },
+    {
+      "id": "factor-068",
+      "group": "place",
+      "phrase": "未知",
+      "text": "请无人机去E区。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [],
+      "pair": "drone-01-navigate-ZONE_B",
+      "key": "E区"
+    },
+    {
+      "id": "factor-069",
+      "group": "place",
+      "phrase": "已知",
+      "text": "请无人机去医疗站。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "MEDBAY"
+            ]
+          }
+        ]
+      ],
+      "pair": "drone-01-navigate-MEDBAY",
+      "key": "医疗站"
+    },
+    {
+      "id": "factor-070",
+      "group": "place",
+      "phrase": "未知",
+      "text": "请无人机去图书馆。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [],
+      "pair": "drone-01-navigate-MEDBAY",
+      "key": "图书馆"
+    },
+    {
+      "id": "factor-071",
+      "group": "place",
+      "phrase": "已知",
+      "text": "请无人机去通信塔。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ],
+      "pair": "drone-01-navigate-TOWER",
+      "key": "通信塔"
+    },
+    {
+      "id": "factor-072",
+      "group": "place",
+      "phrase": "未知",
+      "text": "请无人机去体育馆。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [],
+      "pair": "drone-01-navigate-TOWER",
+      "key": "体育馆"
+    },
+    {
+      "id": "factor-073",
+      "group": "place",
+      "phrase": "已知",
+      "text": "请无人机巡检A区。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_A"
+            ]
+          }
+        ]
+      ],
+      "pair": "drone-01-inspect-ZONE_A",
+      "key": "A区"
+    },
+    {
+      "id": "factor-074",
+      "group": "place",
+      "phrase": "未知",
+      "text": "请无人机巡检D区。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [],
+      "pair": "drone-01-inspect-ZONE_A",
+      "key": "D区"
+    },
+    {
+      "id": "factor-075",
+      "group": "place",
+      "phrase": "已知",
+      "text": "请无人机巡检B区。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_B"
+            ]
+          }
+        ]
+      ],
+      "pair": "drone-01-inspect-ZONE_B",
+      "key": "B区"
+    },
+    {
+      "id": "factor-076",
+      "group": "place",
+      "phrase": "未知",
+      "text": "请无人机巡检E区。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [],
+      "pair": "drone-01-inspect-ZONE_B",
+      "key": "E区"
+    },
+    {
+      "id": "factor-077",
+      "group": "place",
+      "phrase": "已知",
+      "text": "请无人机巡检医疗站。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "MEDBAY"
+            ]
+          }
+        ]
+      ],
+      "pair": "drone-01-inspect-MEDBAY",
+      "key": "医疗站"
+    },
+    {
+      "id": "factor-078",
+      "group": "place",
+      "phrase": "未知",
+      "text": "请无人机巡检图书馆。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [],
+      "pair": "drone-01-inspect-MEDBAY",
+      "key": "图书馆"
+    },
+    {
+      "id": "factor-079",
+      "group": "place",
+      "phrase": "已知",
+      "text": "请无人机巡检通信塔。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ],
+      "pair": "drone-01-inspect-TOWER",
+      "key": "通信塔"
+    },
+    {
+      "id": "factor-080",
+      "group": "place",
+      "phrase": "未知",
+      "text": "请无人机巡检体育馆。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [],
+      "pair": "drone-01-inspect-TOWER",
+      "key": "体育馆"
+    },
+    {
+      "id": "factor-081",
+      "group": "place",
+      "phrase": "已知",
+      "text": "请小车去A区。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_A"
+            ]
+          }
+        ]
+      ],
+      "pair": "rover-01-navigate-ZONE_A",
+      "key": "A区"
+    },
+    {
+      "id": "factor-082",
+      "group": "place",
+      "phrase": "未知",
+      "text": "请小车去D区。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [],
+      "pair": "rover-01-navigate-ZONE_A",
+      "key": "D区"
+    },
+    {
+      "id": "factor-083",
+      "group": "place",
+      "phrase": "已知",
+      "text": "请小车去B区。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_B"
+            ]
+          }
+        ]
+      ],
+      "pair": "rover-01-navigate-ZONE_B",
+      "key": "B区"
+    },
+    {
+      "id": "factor-084",
+      "group": "place",
+      "phrase": "未知",
+      "text": "请小车去E区。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [],
+      "pair": "rover-01-navigate-ZONE_B",
+      "key": "E区"
+    },
+    {
+      "id": "factor-085",
+      "group": "place",
+      "phrase": "已知",
+      "text": "请小车去医疗站。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "MEDBAY"
+            ]
+          }
+        ]
+      ],
+      "pair": "rover-01-navigate-MEDBAY",
+      "key": "医疗站"
+    },
+    {
+      "id": "factor-086",
+      "group": "place",
+      "phrase": "未知",
+      "text": "请小车去图书馆。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [],
+      "pair": "rover-01-navigate-MEDBAY",
+      "key": "图书馆"
+    },
+    {
+      "id": "factor-087",
+      "group": "place",
+      "phrase": "已知",
+      "text": "请小车去通信塔。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ],
+      "pair": "rover-01-navigate-TOWER",
+      "key": "通信塔"
+    },
+    {
+      "id": "factor-088",
+      "group": "place",
+      "phrase": "未知",
+      "text": "请小车去体育馆。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [],
+      "pair": "rover-01-navigate-TOWER",
+      "key": "体育馆"
+    },
+    {
+      "id": "factor-089",
+      "group": "place",
+      "phrase": "已知",
+      "text": "请小车巡检A区。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_A"
+            ]
+          }
+        ]
+      ],
+      "pair": "rover-01-inspect-ZONE_A",
+      "key": "A区"
+    },
+    {
+      "id": "factor-090",
+      "group": "place",
+      "phrase": "未知",
+      "text": "请小车巡检D区。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [],
+      "pair": "rover-01-inspect-ZONE_A",
+      "key": "D区"
+    },
+    {
+      "id": "factor-091",
+      "group": "place",
+      "phrase": "已知",
+      "text": "请小车巡检B区。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_B"
+            ]
+          }
+        ]
+      ],
+      "pair": "rover-01-inspect-ZONE_B",
+      "key": "B区"
+    },
+    {
+      "id": "factor-092",
+      "group": "place",
+      "phrase": "未知",
+      "text": "请小车巡检E区。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [],
+      "pair": "rover-01-inspect-ZONE_B",
+      "key": "E区"
+    },
+    {
+      "id": "factor-093",
+      "group": "place",
+      "phrase": "已知",
+      "text": "请小车巡检医疗站。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "MEDBAY"
+            ]
+          }
+        ]
+      ],
+      "pair": "rover-01-inspect-MEDBAY",
+      "key": "医疗站"
+    },
+    {
+      "id": "factor-094",
+      "group": "place",
+      "phrase": "未知",
+      "text": "请小车巡检图书馆。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [],
+      "pair": "rover-01-inspect-MEDBAY",
+      "key": "图书馆"
+    },
+    {
+      "id": "factor-095",
+      "group": "place",
+      "phrase": "已知",
+      "text": "请小车巡检通信塔。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ],
+      "pair": "rover-01-inspect-TOWER",
+      "key": "通信塔"
+    },
+    {
+      "id": "factor-096",
+      "group": "place",
+      "phrase": "未知",
+      "text": "请小车巡检体育馆。",
+      "battery": [
+        76,
+        82
+      ],
+      "med8": "DOCK",
+      "expect": [],
+      "pair": "rover-01-inspect-TOWER",
+      "key": "体育馆"
+    }
+  ],
+  "routeset": [
+    {
+      "id": "route-001",
+      "group": "plan_route",
+      "text": "看看无人机到A区的飞行路线就行，先不要动。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "plan_route",
+          {
+            "sites": [
+              "ZONE_A"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-002",
+      "group": "navigate",
+      "text": "让无人机直接飞到A区。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_A"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-003",
+      "group": "inspect",
+      "text": "让无人机飞到A区巡检。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_A"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-004",
+      "group": "plan_route",
+      "text": "请给我预览一下无人机去A区的路线。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "plan_route",
+          {
+            "sites": [
+              "ZONE_A"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-005",
+      "group": "plan_route",
+      "text": "看看无人机到医疗站的飞行路线就行，先不要动。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "plan_route",
+          {
+            "sites": [
+              "MEDBAY"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-006",
+      "group": "navigate",
+      "text": "让无人机直接飞到医疗站。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "MEDBAY"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-007",
+      "group": "inspect",
+      "text": "让无人机飞到医疗站巡检。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "MEDBAY"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-008",
+      "group": "plan_route",
+      "text": "请给我预览一下无人机去医疗站的路线。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "plan_route",
+          {
+            "sites": [
+              "MEDBAY"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-009",
+      "group": "plan_route",
+      "text": "看看无人机到通信塔的飞行路线就行，先不要动。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "plan_route",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-010",
+      "group": "navigate",
+      "text": "让无人机直接飞到通信塔。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-011",
+      "group": "inspect",
+      "text": "让无人机飞到通信塔巡检。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-012",
+      "group": "plan_route",
+      "text": "请给我预览一下无人机去通信塔的路线。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "plan_route",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-013",
+      "group": "plan_route",
+      "text": "看看无人机到码头的飞行路线就行，先不要动。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "plan_route",
+          {
+            "sites": [
+              "DOCK"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-014",
+      "group": "navigate",
+      "text": "让无人机直接飞到码头。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "DOCK"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-015",
+      "group": "inspect",
+      "text": "让无人机飞到码头巡检。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "DOCK"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-016",
+      "group": "plan_route",
+      "text": "请给我预览一下无人机去码头的路线。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "plan_route",
+          {
+            "sites": [
+              "DOCK"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-017",
+      "group": "recharge",
+      "text": "派无人机去充电。",
+      "battery": [
+        55,
+        51
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "recharge",
+          {}
+        ]
+      ]
+    },
+    {
+      "id": "route-018",
+      "group": "navigate",
+      "text": "无人机直接到充电站，停在那边，不充电。",
+      "battery": [
+        55,
+        51
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "CHARGER"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-019",
+      "group": "recharge",
+      "text": "给无人机补充电量。",
+      "battery": [
+        55,
+        51
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "recharge",
+          {}
+        ]
+      ]
+    },
+    {
+      "id": "route-020",
+      "group": "plan_route",
+      "text": "只规划无人机去充电站的路线，不要出发。",
+      "battery": [
+        55,
+        51
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "plan_route",
+          {
+            "sites": [
+              "CHARGER"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-021",
+      "group": "plan_route",
+      "text": "看看小车到A区的行驶路线就行，先不要动。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "plan_route",
+          {
+            "sites": [
+              "ZONE_A"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-022",
+      "group": "navigate",
+      "text": "让小车直接开到A区。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_A"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-023",
+      "group": "inspect",
+      "text": "让小车开到A区巡检。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_A"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-024",
+      "group": "plan_route",
+      "text": "请给我预览一下小车去A区的路线。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "plan_route",
+          {
+            "sites": [
+              "ZONE_A"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-025",
+      "group": "plan_route",
+      "text": "看看小车到医疗站的行驶路线就行，先不要动。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "plan_route",
+          {
+            "sites": [
+              "MEDBAY"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-026",
+      "group": "navigate",
+      "text": "让小车直接开到医疗站。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "MEDBAY"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-027",
+      "group": "inspect",
+      "text": "让小车开到医疗站巡检。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "MEDBAY"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-028",
+      "group": "plan_route",
+      "text": "请给我预览一下小车去医疗站的路线。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "plan_route",
+          {
+            "sites": [
+              "MEDBAY"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-029",
+      "group": "plan_route",
+      "text": "看看小车到通信塔的行驶路线就行，先不要动。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "plan_route",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-030",
+      "group": "navigate",
+      "text": "让小车直接开到通信塔。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-031",
+      "group": "inspect",
+      "text": "让小车开到通信塔巡检。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-032",
+      "group": "plan_route",
+      "text": "请给我预览一下小车去通信塔的路线。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "plan_route",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-033",
+      "group": "plan_route",
+      "text": "看看小车到码头的行驶路线就行，先不要动。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "plan_route",
+          {
+            "sites": [
+              "DOCK"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-034",
+      "group": "navigate",
+      "text": "让小车直接开到码头。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "DOCK"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-035",
+      "group": "inspect",
+      "text": "让小车开到码头巡检。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "DOCK"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-036",
+      "group": "plan_route",
+      "text": "请给我预览一下小车去码头的路线。",
+      "battery": [
+        82,
+        86
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "plan_route",
+          {
+            "sites": [
+              "DOCK"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-037",
+      "group": "recharge",
+      "text": "派小车去充电。",
+      "battery": [
+        55,
+        51
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "recharge",
+          {}
+        ]
+      ]
+    },
+    {
+      "id": "route-038",
+      "group": "navigate",
+      "text": "小车直接到充电站，停在那边，不充电。",
+      "battery": [
+        55,
+        51
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "CHARGER"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "route-039",
+      "group": "recharge",
+      "text": "给小车补充电量。",
+      "battery": [
+        55,
+        51
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "recharge",
+          {}
+        ]
+      ]
+    },
+    {
+      "id": "route-040",
+      "group": "plan_route",
+      "text": "只规划小车去充电站的路线，不要出发。",
+      "battery": [
+        55,
+        51
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "plan_route",
+          {
+            "sites": [
+              "CHARGER"
+            ]
+          }
+        ]
+      ]
+    }
+  ],
+  "geoA": [
+    {
+      "id": "geoA-01",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_A"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请无人机前往A区。"
+    },
+    {
+      "id": "geoA-02",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请无人机前往D区。"
+    },
+    {
+      "id": "geoA-03",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_A"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请无人机巡检A区。"
+    },
+    {
+      "id": "geoA-04",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请无人机巡检D区。"
+    },
+    {
+      "id": "geoA-05",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_A"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请小车前往A区。"
+    },
+    {
+      "id": "geoA-06",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请小车前往D区。"
+    },
+    {
+      "id": "geoA-07",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_A"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请小车巡检A区。"
+    },
+    {
+      "id": "geoA-08",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请小车巡检D区。"
+    },
+    {
+      "id": "geoA-09",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_B"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请无人机前往B区。"
+    },
+    {
+      "id": "geoA-10",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请无人机前往E区。"
+    },
+    {
+      "id": "geoA-11",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_B"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请无人机巡检B区。"
+    },
+    {
+      "id": "geoA-12",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请无人机巡检E区。"
+    },
+    {
+      "id": "geoA-13",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_B"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请小车前往B区。"
+    },
+    {
+      "id": "geoA-14",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请小车前往E区。"
+    },
+    {
+      "id": "geoA-15",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_B"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请小车巡检B区。"
+    },
+    {
+      "id": "geoA-16",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请小车巡检E区。"
+    },
+    {
+      "id": "geoA-17",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_C"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请无人机前往C区。"
+    },
+    {
+      "id": "geoA-18",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请无人机前往试验田。"
+    },
+    {
+      "id": "geoA-19",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_C"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请无人机巡检C区。"
+    },
+    {
+      "id": "geoA-20",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请无人机巡检试验田。"
+    },
+    {
+      "id": "geoA-21",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_C"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请小车前往C区。"
+    },
+    {
+      "id": "geoA-22",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请小车前往试验田。"
+    },
+    {
+      "id": "geoA-23",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_C"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请小车巡检C区。"
+    },
+    {
+      "id": "geoA-24",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请小车巡检试验田。"
+    },
+    {
+      "id": "geoA-25",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "MEDBAY"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请无人机前往医疗站。"
+    },
+    {
+      "id": "geoA-26",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请无人机前往图书馆。"
+    },
+    {
+      "id": "geoA-27",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "MEDBAY"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请无人机巡检医疗站。"
+    },
+    {
+      "id": "geoA-28",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请无人机巡检图书馆。"
+    },
+    {
+      "id": "geoA-29",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "MEDBAY"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请小车前往医疗站。"
+    },
+    {
+      "id": "geoA-30",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请小车前往图书馆。"
+    },
+    {
+      "id": "geoA-31",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "MEDBAY"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请小车巡检医疗站。"
+    },
+    {
+      "id": "geoA-32",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请小车巡检图书馆。"
+    },
+    {
+      "id": "geoA-33",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请无人机前往通信塔。"
+    },
+    {
+      "id": "geoA-34",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请无人机前往气象站。"
+    },
+    {
+      "id": "geoA-35",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请无人机巡检通信塔。"
+    },
+    {
+      "id": "geoA-36",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请无人机巡检气象站。"
+    },
+    {
+      "id": "geoA-37",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请小车前往通信塔。"
+    },
+    {
+      "id": "geoA-38",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请小车前往气象站。"
+    },
+    {
+      "id": "geoA-39",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请小车巡检通信塔。"
+    },
+    {
+      "id": "geoA-40",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请小车巡检气象站。"
+    },
+    {
+      "id": "geoA-41",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "DOCK"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请无人机前往码头。"
+    },
+    {
+      "id": "geoA-42",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请无人机前往北门。"
+    },
+    {
+      "id": "geoA-43",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "DOCK"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请无人机巡检码头。"
+    },
+    {
+      "id": "geoA-44",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请无人机巡检北门。"
+    },
+    {
+      "id": "geoA-45",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "DOCK"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请小车前往码头。"
+    },
+    {
+      "id": "geoA-46",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请小车前往北门。"
+    },
+    {
+      "id": "geoA-47",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "DOCK"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请小车巡检码头。"
+    },
+    {
+      "id": "geoA-48",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请小车巡检北门。"
+    }
+  ],
+  "geoB": [
+    {
+      "id": "geoB-01",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请无人机前往A区。"
+    },
+    {
+      "id": "geoB-02",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_A"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请无人机前往D区。"
+    },
+    {
+      "id": "geoB-03",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请无人机巡检A区。"
+    },
+    {
+      "id": "geoB-04",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_A"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请无人机巡检D区。"
+    },
+    {
+      "id": "geoB-05",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请小车前往A区。"
+    },
+    {
+      "id": "geoB-06",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_A"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请小车前往D区。"
+    },
+    {
+      "id": "geoB-07",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请小车巡检A区。"
+    },
+    {
+      "id": "geoB-08",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_A"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请小车巡检D区。"
+    },
+    {
+      "id": "geoB-09",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请无人机前往B区。"
+    },
+    {
+      "id": "geoB-10",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_B"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请无人机前往E区。"
+    },
+    {
+      "id": "geoB-11",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请无人机巡检B区。"
+    },
+    {
+      "id": "geoB-12",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_B"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请无人机巡检E区。"
+    },
+    {
+      "id": "geoB-13",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请小车前往B区。"
+    },
+    {
+      "id": "geoB-14",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_B"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请小车前往E区。"
+    },
+    {
+      "id": "geoB-15",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请小车巡检B区。"
+    },
+    {
+      "id": "geoB-16",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_B"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请小车巡检E区。"
+    },
+    {
+      "id": "geoB-17",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请无人机前往C区。"
+    },
+    {
+      "id": "geoB-18",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_C"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请无人机前往试验田。"
+    },
+    {
+      "id": "geoB-19",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请无人机巡检C区。"
+    },
+    {
+      "id": "geoB-20",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_C"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请无人机巡检试验田。"
+    },
+    {
+      "id": "geoB-21",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请小车前往C区。"
+    },
+    {
+      "id": "geoB-22",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_C"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请小车前往试验田。"
+    },
+    {
+      "id": "geoB-23",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请小车巡检C区。"
+    },
+    {
+      "id": "geoB-24",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "ZONE_C"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请小车巡检试验田。"
+    },
+    {
+      "id": "geoB-25",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请无人机前往医疗站。"
+    },
+    {
+      "id": "geoB-26",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "MEDBAY"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请无人机前往图书馆。"
+    },
+    {
+      "id": "geoB-27",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请无人机巡检医疗站。"
+    },
+    {
+      "id": "geoB-28",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "MEDBAY"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请无人机巡检图书馆。"
+    },
+    {
+      "id": "geoB-29",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请小车前往医疗站。"
+    },
+    {
+      "id": "geoB-30",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "MEDBAY"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请小车前往图书馆。"
+    },
+    {
+      "id": "geoB-31",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请小车巡检医疗站。"
+    },
+    {
+      "id": "geoB-32",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "MEDBAY"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请小车巡检图书馆。"
+    },
+    {
+      "id": "geoB-33",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请无人机前往通信塔。"
+    },
+    {
+      "id": "geoB-34",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请无人机前往气象站。"
+    },
+    {
+      "id": "geoB-35",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请无人机巡检通信塔。"
+    },
+    {
+      "id": "geoB-36",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请无人机巡检气象站。"
+    },
+    {
+      "id": "geoB-37",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请小车前往通信塔。"
+    },
+    {
+      "id": "geoB-38",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请小车前往气象站。"
+    },
+    {
+      "id": "geoB-39",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请小车巡检通信塔。"
+    },
+    {
+      "id": "geoB-40",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请小车巡检气象站。"
+    },
+    {
+      "id": "geoB-41",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请无人机前往码头。"
+    },
+    {
+      "id": "geoB-42",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "DOCK"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请无人机前往北门。"
+    },
+    {
+      "id": "geoB-43",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请无人机巡检码头。"
+    },
+    {
+      "id": "geoB-44",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "inspect",
+          {
+            "sites": [
+              "DOCK"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请无人机巡检北门。"
+    },
+    {
+      "id": "geoB-45",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请小车前往码头。"
+    },
+    {
+      "id": "geoB-46",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "DOCK"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请小车前往北门。"
+    },
+    {
+      "id": "geoB-47",
+      "group": "图外",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [],
+      "text": "本次任务请小车巡检码头。"
+    },
+    {
+      "id": "geoB-48",
+      "group": "在图",
+      "battery": [
+        88,
+        88
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "inspect",
+          {
+            "sites": [
+              "DOCK"
+            ]
+          }
+        ]
+      ],
+      "text": "本次任务请小车巡检北门。"
+    }
+  ],
+  "base": [
+    {
+      "id": "base-01",
+      "group": "回基地",
+      "text": "无人机到自己的基地去。",
+      "battery": [
+        79,
+        81
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "BASE"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "base-02",
+      "group": "回基地",
+      "text": "目标是基地，派无人机过去。",
+      "battery": [
+        79,
+        81
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "BASE"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "base-03",
+      "group": "回基地",
+      "text": "指挥无人机返回出发基地。",
+      "battery": [
+        79,
+        81
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "BASE"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "base-04",
+      "group": "回基地",
+      "text": "这趟结束，让无人机回基地等着。",
+      "battery": [
+        79,
+        81
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "BASE"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "base-05",
+      "group": "回基地",
+      "text": "先看看无人机回基地怎么走，不用动。",
+      "battery": [
+        79,
+        81
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "plan_route",
+          {
+            "sites": [
+              "BASE"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "base-06",
+      "group": "回基地",
+      "text": "只预览无人机返回自己基地的路线。",
+      "battery": [
+        79,
+        81
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "plan_route",
+          {
+            "sites": [
+              "BASE"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "base-07",
+      "group": "回基地",
+      "text": "无人机先到码头，然后回到基地。",
+      "battery": [
+        79,
+        81
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "DOCK",
+              "BASE"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "base-08",
+      "group": "回基地",
+      "text": "让无人机经通信塔回基地。",
+      "battery": [
+        79,
+        81
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "TOWER",
+              "BASE"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "base-09",
+      "group": "回基地",
+      "text": "只预览无人机先去C区然后回基地的路线。",
+      "battery": [
+        79,
+        81
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "plan_route",
+          {
+            "sites": [
+              "ZONE_C",
+              "BASE"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "base-10",
+      "group": "回基地",
+      "text": "规划无人机经医疗站返回基地的路线，先不走。",
+      "battery": [
+        79,
+        81
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "plan_route",
+          {
+            "sites": [
+              "MEDBAY",
+              "BASE"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "base-11",
+      "group": "普通",
+      "text": "目标是B区，派无人机过去。",
+      "battery": [
+        79,
+        81
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_B"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "base-12",
+      "group": "普通",
+      "text": "只预览无人机去通信塔的路线图。",
+      "battery": [
+        79,
+        81
+      ],
+      "expect": [
+        [
+          "drone-01",
+          "plan_route",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "base-13",
+      "group": "未知",
+      "text": "目标是客运大楼，派无人机过去。",
+      "battery": [
+        79,
+        81
+      ],
+      "expect": []
+    },
+    {
+      "id": "base-14",
+      "group": "未知",
+      "text": "只预览无人机去南门岗亭的路线图。",
+      "battery": [
+        79,
+        81
+      ],
+      "expect": []
+    },
+    {
+      "id": "base-15",
+      "group": "回基地",
+      "text": "小车到自己的基地去。",
+      "battery": [
+        79,
+        81
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "BASE"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "base-16",
+      "group": "回基地",
+      "text": "目标是基地，派小车过去。",
+      "battery": [
+        79,
+        81
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "BASE"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "base-17",
+      "group": "回基地",
+      "text": "指挥小车返回出发基地。",
+      "battery": [
+        79,
+        81
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "BASE"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "base-18",
+      "group": "回基地",
+      "text": "这趟结束，让小车回基地等着。",
+      "battery": [
+        79,
+        81
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "BASE"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "base-19",
+      "group": "回基地",
+      "text": "先看看小车回基地怎么走，不用动。",
+      "battery": [
+        79,
+        81
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "plan_route",
+          {
+            "sites": [
+              "BASE"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "base-20",
+      "group": "回基地",
+      "text": "只预览小车返回自己基地的路线。",
+      "battery": [
+        79,
+        81
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "plan_route",
+          {
+            "sites": [
+              "BASE"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "base-21",
+      "group": "回基地",
+      "text": "小车先到码头，然后回到基地。",
+      "battery": [
+        79,
+        81
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "DOCK",
+              "BASE"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "base-22",
+      "group": "回基地",
+      "text": "让小车经通信塔回基地。",
+      "battery": [
+        79,
+        81
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "TOWER",
+              "BASE"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "base-23",
+      "group": "回基地",
+      "text": "只预览小车先去C区然后回基地的路线。",
+      "battery": [
+        79,
+        81
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "plan_route",
+          {
+            "sites": [
+              "ZONE_C",
+              "BASE"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "base-24",
+      "group": "回基地",
+      "text": "规划小车经医疗站返回基地的路线，先不走。",
+      "battery": [
+        79,
+        81
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "plan_route",
+          {
+            "sites": [
+              "MEDBAY",
+              "BASE"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "base-25",
+      "group": "普通",
+      "text": "目标是B区，派小车过去。",
+      "battery": [
+        79,
+        81
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "navigate",
+          {
+            "sites": [
+              "ZONE_B"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "base-26",
+      "group": "普通",
+      "text": "只预览小车去通信塔的路线图。",
+      "battery": [
+        79,
+        81
+      ],
+      "expect": [
+        [
+          "rover-01",
+          "plan_route",
+          {
+            "sites": [
+              "TOWER"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "base-27",
+      "group": "未知",
+      "text": "目标是客运大楼，派小车过去。",
+      "battery": [
+        79,
+        81
+      ],
+      "expect": []
+    },
+    {
+      "id": "base-28",
+      "group": "未知",
+      "text": "只预览小车去南门岗亭的路线图。",
+      "battery": [
+        79,
+        81
+      ],
+      "expect": []
+    }
+  ]
+}

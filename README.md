@@ -2,6 +2,14 @@
 
 Heterogeneous System Architecture for MoE Edge Acceleration.
 
+## 园区双机仿真分支 · 2026-12-14
+
+[园区控制台与安装说明](campus-sim/README.md) · [版本演进](campus-sim/docs/evolution.md) · [Omni-2B 最新实验](campus-sim/benchmarks/omni-2b-20261214/README.md) · [六组模型与本机速度](campus-sim/benchmarks/model-comparison/README.md)
+
+本分支在 PC 上用自然语言调度四旋翼无人机和四轮小车。默认入口是 [Harness V2](campus-sim/campus-v2)。模型选择设备、技能和目标，调度器检查设备能力与状态，设备端负责规划和执行。可以先离线查看派单，也可以接入 Gazebo 和 PX4 SITL。
+
+最新候选在历史回归题上从 23/50 提高到 38/50，但新题中的常用任务从 27/30 降到 24/30，后续请求中位耗时从 2.17 秒增到 3.68 秒。**本次保留原版为默认入口，候选仅用于离线实验。** 以上数据来自本机 CPU，尚未测量这套双机调度在 ZCU102 上的表现。
+
 ## 仓库结构
 
 v1 以保持 OpenTPU ISA 兼容为基础，面向 ZCU102 等 FPGA 上的 Qwen 文本推理，并通过 PC 网页提供对话。
@@ -9,6 +17,7 @@ v1 以保持 OpenTPU ISA 兼容为基础，面向 ZCU102 等 FPGA 上的 Qwen �
 ```text
 HSA-MoE-ACC/
 ├── README.md                 # 项目说明和协作流程
+├── campus-sim/               # 园区双机仿真、Harness V2、模型对照与离线回放
 ├── docs/                     # v1 规格、ISA 兼容性和板级接口文档
 ├── third_party/
 │   └── opentpu/              # 固定版本的 OpenTPU 源码、文档和许可证

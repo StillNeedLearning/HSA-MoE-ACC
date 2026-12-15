@@ -1,0 +1,70 @@
+{
+  "at": "2026-12-14T23:06:31+00:00",
+  "source": "dictionary+routes+manifest+ids+late",
+  "holdout": "fb6744eaa9f41532348bfbf69078a36f106fe6aabfce3cf274b40bef9b5d92c7",
+  "candidate": "eeb708c0faf33a26c2aac6e6890520ad4c094e694d99278ab44aced80d83f767",
+  "interface": "0a941bd1702ad60131c18ab6aeffdf28795b889c2ec2f41c228918596a4ef871",
+  "runner": "622ab6015470beb2fb1cfd9f75cd94c0c9a4e7dba8baa45a8690af037940b4a5",
+  "weights": "9f8d30e9d4fd7a9349d586e077988229b3ca0a0e4ad730897563d1eccc9893e2",
+  "tested_packets": 374,
+  "evaluation": "one native and one candidate, forward and reverse. Regression: basic/test/probes/unseen.",
+  "flags": [
+    "--offline",
+    "--no-mmproj",
+    "--no-ui",
+    "--jinja",
+    "--reasoning",
+    "off",
+    "--temp",
+    "0",
+    "-ngl",
+    "0",
+    "-c",
+    "8192",
+    "-np",
+    "1",
+    "-t",
+    "4",
+    "-tb",
+    "4",
+    "--cache-ram",
+    "256",
+    "-ub",
+    "64"
+  ],
+  "model": "LFM3-Omni-2B-Q4_K_M.gguf",
+  "server": "llama.cpp b12977",
+  "maps": {
+    "geoA": {
+      "BASE": "基地",
+      "CHARGER": "充电站",
+      "ZONE_A": "A区",
+      "ZONE_B": "B区",
+      "ZONE_C": "C区",
+      "TOWER": "通信塔",
+      "MEDBAY": "医疗站",
+      "DOCK": "码头"
+    },
+    "geoB": {
+      "BASE": "基地",
+      "CHARGER": "充电站",
+      "ZONE_A": "D区",
+      "ZONE_B": "E区",
+      "ZONE_C": "试验田",
+      "TOWER": "气象站",
+      "MEDBAY": "图书馆",
+      "DOCK": "北门"
+    }
+  },
+  "counts": {
+    "screen-1": 716,
+    "screen-2": 1067,
+    "screen-3": 995,
+    "screen-4": 512,
+    "grid": 1024,
+    "confirm": 1072,
+    "comparison": 856,
+    "base": 112
+  },
+  "reference": "aa3df00dcb8396b7bba199a32c19baa71a76475d"
+}
