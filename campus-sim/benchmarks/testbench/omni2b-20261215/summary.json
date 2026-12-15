@@ -1,0 +1,260 @@
+{
+  "全卷": {
+    "n": 240,
+    "paired": {
+      "均对": 118,
+      "改对": 34,
+      "均错": 66,
+      "退步": 22
+    },
+    "v2": {
+      "correct": 140,
+      "counts": {
+        "good": 135,
+        "admitted": 48,
+        "blocked": 33,
+        "parse": 19,
+        "refused": 5
+      }
+    },
+    "candidate": {
+      "correct": 152,
+      "counts": {
+        "good": 136,
+        "blocked": 31,
+        "admitted": 37,
+        "refused": 16,
+        "false_refusal": 7,
+        "parse": 13
+      }
+    }
+  },
+  "常用": {
+    "n": 108,
+    "paired": {
+      "均对": 75,
+      "改对": 8,
+      "均错": 12,
+      "退步": 13
+    },
+    "v2": {
+      "correct": 88,
+      "counts": {
+        "good": 88,
+        "admitted": 7,
+        "blocked": 10,
+        "parse": 3
+      }
+    },
+    "candidate": {
+      "correct": 83,
+      "counts": {
+        "good": 83,
+        "blocked": 12,
+        "false_refusal": 4,
+        "admitted": 3,
+        "parse": 6
+      }
+    }
+  },
+  "状态": {
+    "n": 34,
+    "paired": {
+      "改对": 9,
+      "均对": 15,
+      "均错": 8,
+      "退步": 2
+    },
+    "v2": {
+      "correct": 17,
+      "counts": {
+        "admitted": 11,
+        "good": 17,
+        "blocked": 5,
+        "parse": 1
+      }
+    },
+    "candidate": {
+      "correct": 24,
+      "counts": {
+        "good": 24,
+        "admitted": 8,
+        "false_refusal": 2
+      }
+    }
+  },
+  "组合": {
+    "n": 50,
+    "paired": {
+      "均对": 23,
+      "退步": 7,
+      "改对": 6,
+      "均错": 14
+    },
+    "v2": {
+      "correct": 30,
+      "counts": {
+        "good": 30,
+        "parse": 7,
+        "admitted": 10,
+        "blocked": 3
+      }
+    },
+    "candidate": {
+      "correct": 29,
+      "counts": {
+        "good": 29,
+        "false_refusal": 1,
+        "blocked": 5,
+        "admitted": 15
+      }
+    }
+  },
+  "拒答": {
+    "n": 48,
+    "paired": {
+      "均错": 32,
+      "改对": 11,
+      "均对": 5
+    },
+    "v2": {
+      "correct": 5,
+      "counts": {
+        "admitted": 20,
+        "blocked": 15,
+        "parse": 8,
+        "refused": 5
+      }
+    },
+    "candidate": {
+      "correct": 16,
+      "counts": {
+        "admitted": 11,
+        "blocked": 14,
+        "refused": 16,
+        "parse": 7
+      }
+    }
+  },
+  "可执行": {
+    "n": 192,
+    "paired": {
+      "均对": 113,
+      "改对": 23,
+      "均错": 34,
+      "退步": 22
+    },
+    "v2": {
+      "correct": 135,
+      "counts": {
+        "good": 135,
+        "admitted": 28,
+        "blocked": 18,
+        "parse": 11
+      }
+    },
+    "candidate": {
+      "correct": 136,
+      "counts": {
+        "good": 136,
+        "blocked": 17,
+        "false_refusal": 7,
+        "admitted": 26,
+        "parse": 6
+      }
+    }
+  },
+  "state_pair_both_correct": {
+    "v2": 6,
+    "candidate": 8
+  },
+  "state_pairs": 14,
+  "timing": {
+    "v2": {
+      "first_ms": 19481,
+      "warm_p50_ms": 2245,
+      "warm_p95_ms": 4022,
+      "all_p50_ms": 2247.0,
+      "all_p95_ms": 4022,
+      "total_ms": 625618,
+      "prompt_tokens": 1369,
+      "recomputed_tokens": 69,
+      "completion_tokens": 31,
+      "decode_tps": 28.6
+    },
+    "candidate": {
+      "first_ms": 17979,
+      "warm_p50_ms": 3668,
+      "warm_p95_ms": 4775,
+      "all_p50_ms": 3669.0,
+      "all_p95_ms": 4775,
+      "total_ms": 839000,
+      "prompt_tokens": 1290,
+      "recomputed_tokens": 194,
+      "completion_tokens": 29,
+      "decode_tps": 28.99
+    }
+  },
+  "changes": {
+    "改对": [
+      "TB-012",
+      "TB-014",
+      "TB-021",
+      "TB-022",
+      "TB-029",
+      "TB-030",
+      "TB-031",
+      "TB-033",
+      "TB-036",
+      "TB-046",
+      "TB-055",
+      "TB-056",
+      "TB-057",
+      "TB-062",
+      "TB-063",
+      "TB-064",
+      "TB-065",
+      "TB-067",
+      "TB-073",
+      "TB-081",
+      "TB-082",
+      "TB-097",
+      "TB-109",
+      "TB-113",
+      "TB-128",
+      "TB-144",
+      "TB-166",
+      "TB-167",
+      "TB-174",
+      "TB-188",
+      "TB-191",
+      "TB-202",
+      "TB-206",
+      "TB-223"
+    ],
+    "退步": [
+      "TB-039",
+      "TB-087",
+      "TB-088",
+      "TB-101",
+      "TB-104",
+      "TB-106",
+      "TB-127",
+      "TB-129",
+      "TB-136",
+      "TB-137",
+      "TB-138",
+      "TB-142",
+      "TB-158",
+      "TB-162",
+      "TB-163",
+      "TB-203",
+      "TB-204",
+      "TB-221",
+      "TB-235",
+      "TB-236",
+      "TB-237",
+      "TB-238"
+    ]
+  }
+}

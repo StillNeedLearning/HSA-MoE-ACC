@@ -1,8 +1,16 @@
-# 园区派单评测 · 2026-12-14
+# 园区派单评测 · 统一 Testbench
+
+**2026-12-15 起，正式成绩只使用 [TB-240](testbench/README.md)。** 未经用户明确要求不得更换、增删或改写题目、状态、答案和计分规则。用 `./testbench check` 校验冻结文件，`./testbench replay benchmarks/testbench/deepseek.jsonl` 离线复核控制台基线。
+
+[固定题库](testbench/cases.json) · [V2 与候选对照](testbench/omni2b-20261215/README.md) · [2B 逐题结果](testbench/omni2b-20261215/paired.csv) · [DeepSeek 复核](testbench/review.md) · [DeepSeek 逐题结果](testbench/review.csv)
+
+## 历史归档 · 2026-12-14
+
+以下各组题目及命令用于复现历史数据，后续版本不再以这些成绩作为验收指标。
 
 [当前开发版 Harness V2](../README.md) · [版本演进](../docs/evolution.md) · [逐题对照](evidence/scores.csv) · [同机耗时](evidence/latency.csv)
 
-## 最新接口实验
+## 历史接口实验
 
 [实验设计与结论](omni-2b-20261214/README.md) · [逐题对照](omni-2b-20261214/paired.csv) · [按任务分组](omni-2b-20261214/outcomes.csv) · [耗时与重算量](omni-2b-20261214/timing.csv)
 
@@ -12,7 +20,7 @@
 .runtime/mcp-venv/bin/python -B benchmarks/omni-2b-20261214/replay.py
 ```
 
-## 默认版与历史对照
+## 当时的默认版与历史对照
 
 [六组本地模型对照](model-comparison/README.md)记录了同一套 32 道基础题的 192 条结果，包括本机配置、首条与后续请求耗时、缓存重算量、生成速度和错误放行。下文的版本演进仍以指定的 Omni-2B 为基准。
 
@@ -64,7 +72,7 @@
 
 同为 64 时请求中位耗时降低约 41%，正确数少 2 条。与早期 V2 文本接口相比，正式验收的历史题 P95 由 3.01 s 增至 3.62 s，含首条。上述数据均为本机推理耗时。另有 [FPGA 工作量估算](fpga/report.md)，采用早期 V1 输入结构，尚无本版板端实测。
 
-## 复核与新测
+## 复现历史测量
 
 在 `campus-sim/` 目录执行。先按[快速开始](../README.md)安装 Python 依赖。
 
@@ -80,4 +88,4 @@
 .runtime/mcp-venv/bin/python -B tools/bench_v2.py local-check-01 --split test
 ```
 
-运行结果写入已忽略的 `benchmarks/harness-v2/local-check-01/`。旧的 `./benchmark` 运行 [V1 的 18 题](dispatch-v1.json)，不用于当前 50 题验收。
+运行结果写入已忽略的 `benchmarks/harness-v2/local-check-01/`。[V1 的 18 题](dispatch-v1.json) 仅作历史存档，可用 tools/bench_lfm3.py 复现。

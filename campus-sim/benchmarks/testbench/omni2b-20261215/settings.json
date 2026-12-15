@@ -1,0 +1,38 @@
+{
+  "suite": "99019641425963436142d99a129d11e02ea41a3e60db92313e442316f32b890d",
+  "sha256": {
+    "candidate.py": "eeb708c0faf33a26c2aac6e6890520ad4c094e694d99278ab44aced80d83f767",
+    "native.py": "1096d9346b5d3f7509a7799086f78ac51cab32403d061987c0dfdeb72f054dde",
+    "inference.py": "c1128463bedfa945cd5f464dd46886d70333fa35f7a89dbc740754586aab8bb2",
+    "testbench.py": "c62769b1986bbbf2d4718560a22028ad9b9056e23d5d6a67918c3488274e87b0",
+    "run.py": "601c52abbddbca42691079a20b87f0643e516d657d638ccb17eb9935a58548ab"
+  },
+  "weights": "9f8d30e9d4fd7a9349d586e077988229b3ca0a0e4ad730897563d1eccc9893e2",
+  "server": "fda6b60b616156b6a8c8b1c151de6388121932b241bbd18f47e2fcfdbd9de141",
+  "flags": [
+    "--offline",
+    "--no-mmproj",
+    "--no-ui",
+    "--jinja",
+    "--reasoning",
+    "off",
+    "--temp",
+    "0",
+    "-ngl",
+    "0",
+    "-c",
+    "8192",
+    "-np",
+    "1",
+    "-t",
+    "4",
+    "-tb",
+    "4",
+    "--cache-ram",
+    "256",
+    "-ub",
+    "64"
+  ],
+  "order": "TB-001..TB-240",
+  "warmup": false
+}

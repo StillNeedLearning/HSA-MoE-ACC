@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
 set -eu
 cd -- "$(dirname -- "$0")"
-exec .runtime/mcp-venv/bin/python -B -u tools/bench_lfm3.py "$@"
+# Keep archived V1 report generation available, never launch the old suite by default.
+if [[ "${1:-}" == "--report" ]]; then
+    exec .runtime/mcp-venv/bin/python -B -u tools/bench_lfm3.py "$@"
+fi
+if [[ "${1:-}" == "--check" ]]; then
+    shift
+    set -- check "$@"
+fi
+exec ./testbench "$@"
