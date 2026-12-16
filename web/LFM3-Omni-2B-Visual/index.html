@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LFM3-Omni-2B Accelerator Visualizer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23594cdb' rx='8'/%3E%3Cpath d='M6 10 16 5 26 10 16 15Z M6 16 16 21 26 16 M6 22 16 27 26 22' stroke='white' fill='none' stroke-width='2.2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="public/vendor/katex.min.css"><link rel="stylesheet" href="src/lab.css"><link rel="stylesheet" href="src/decode.css"><link rel="stylesheet" href="src/app.css">
+<script defer src="public/vendor/katex.min.js"></script><script defer src="public/vendor/lucide.min.js"></script>
+<script type="module" src="src/app.js"></script></head>
+<body>
+<header><div class="brand"><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#5849d6"/><path d="M6 12 18 6 30 12 18 18Z" fill="white"/><path d="m7 18 11 5.5L29 18M7 24l11 5.5L29 24" stroke="white" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.4" fill="none"/></svg><div>LFM3-Omni-2B<small>Accelerator Visualizer</small></div></div>
+<nav><button class="on" id="work"><i data-lucide="panels-top-left"></i>联动视图</button><button id="network"><i data-lucide="network"></i>模型结构</button><button id="stats"><i data-lucide="chart-no-axes-column"></i>执行统计</button><button id="bench"><i data-lucide="git-compare-arrows"></i>优化分析</button></nav>
+<div class="grow"></div><button id="about" title="数据来源与边界"><span class="led"></span><b>ZCU102</b><span class="sub">ISA 逻辑回放</span><i data-lucide="info"></i></button><div class="vsep"></div><button id="theme" title="切换深浅模式"><i data-lucide="moon"></i></button><button id="full" title="全屏"><i data-lucide="maximize"></i></button></header>
+<section id="transport">
+<div class="seg" id="mode"><button id="pf">Prefill</button><button id="dc">Decode</button></div>
+<label>位置<select id="pos" aria-label="Token 位置"></select></label>
+<select id="variant" aria-label="ISA 与权重格式"><option value="original">W8 · 原始 ISA</option><option value="reduced">W8 · 精简 ISA</option><option value="fp4">混合 W4F</option></select>
+<div class="vsep"></div>
+<div class="tools"><button id="reset" title="回到程序起点"><i data-lucide="rotate-ccw"></i></button><button id="prev" title="上一步 ←"><i data-lucide="step-back"></i></button><button id="play" class="primary" title="播放 / 暂停（空格）"><i data-lucide="play"></i></button><button id="next" title="下一步 →"><i data-lucide="step-forward"></i></button><button id="nextop" title="跳到下一算子"><i data-lucide="skip-forward"></i></button><button id="nextlayer" title="跳到下一层"><i data-lucide="list-end"></i></button></div>
+<select id="grain" aria-label="播放粒度"><option>ISA 指令</option><option>算子</option><option>网络层</option><option>指令内数据流</option></select>
+<select id="speed" aria-label="播放速度"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option></select>
+<input id="seek" aria-label="指令进度" type="range" min="0" value="0"><output id="step"></output></section>
+<main id="layout">
+<section id="left" class="panel">
+<div class="cap"><i data-lucide="layers-3"></i>模型层级 <small>24 层</small><span class="grow"></span><button id="closeLeft" title="收起模型树"><i data-lucide="panel-left-close"></i></button></div>
+<div class="find"><i data-lucide="search"></i><input placeholder="搜索层或算子" id="q"><button id="clear" title="清除搜索">×</button></div>
+<div id="tree"></div>
+<button id="cases" class="wide"><i data-lucide="flask-conical"></i>六个算子实验 <i data-lucide="arrow-up-right"></i></button>
+</section>
+<div class="grip" data-drag="l"></div>
+<section id="center" class="panel">
+<div class="cap"><button hidden id="showLeft" title="显示模型树"><i data-lucide="panel-left-open"></i></button><i data-lucide="cpu"></i>硬件数据流 <div class="grow"></div><div id="levels" class="seg"><button id="sys">系统</button><button id="pl" class="on">PL 内核</button></div><div class="vsep"></div><button id="focus" title="自动聚焦当前执行单元"><i data-lucide="scan"></i></button><button id="expand" title="放大硬件视图"><i data-lucide="expand"></i></button><button id="showRight" title="显示详情" hidden><i data-lucide="panel-right-open"></i></button></div>
+<div id="canvas"><div id="svg"></div>
+<div class="zoom"><button id="out" title="缩小">−</button><button id="fit" title="适应窗口">100%</button><button id="in" title="放大">+</button></div></div>
+<div id="route"></div>
+</section>
+<div class="grip" data-drag="r"></div>
+<section id="right" class="panel"><div class="cap"><i data-lucide="scan-search"></i><span id="detailTitle">算子详情</span><div class="grow"></div><button id="back" hidden>返回算子</button><button id="closeRight" title="收起详情"><i data-lucide="panel-right-close"></i></button></div><div id="details"></div></section>
+<div class="grip" data-drag="b"></div>
+<section class="panel" id="dock">
+<div class="cap"><div class="tabs" id="tabs"><button class="on"><i data-lucide="list-ordered"></i>ISA 指令</button><button><i data-lucide="binary"></i>指令解析</button><button><i data-lucide="git-fork"></i>依赖时序</button><button><i data-lucide="database"></i>存储访问</button></div><div class="grow"></div><span id="count" class="sub"></span><button id="maxDock" title="放大指令面板"><i data-lucide="chevrons-up"></i></button><button id="closeDock" title="折叠指令面板"><i data-lucide="chevron-down"></i></button></div>
+<div id="filters"><div class="seg"><button id="dynamic" class="on">动态</button><button id="static" title="折叠 LOOP，按静态 PC 查看">静态</button></div>
+<select id="fl" aria-label="筛选层"></select><select id="fk" aria-label="筛选算子"></select><select id="fu" aria-label="执行单元"></select><select id="fo" aria-label="Opcode"></select><select id="fs" aria-label="VOP 子功能"></select>
+<input id="addr" placeholder="地址 / 0x…" aria-label="地址搜索"><button id="unfilter" title="清空筛选"><i data-lucide="filter-x"></i></button>
+<span class="grow"></span><input type="search" id="jump" placeholder="序号 / PC:248 ↵" aria-label="跳转到序号或 PC"></div>
+<div id="table"><div class="columns" id="th"></div><div id="scroll"><div id="spacer"></div></div></div><div id="inspect" hidden></div></section>
+</main>
+<footer><span id="source">正在装载本地编译数据…</span><div class="grow"></div><span id="evidence"></span><div class="vsep"></div><button id="compare">原始 / 精简 ISA <i data-lucide="arrow-up-right"></i></button></footer>
+<dialog id="pop"><div class="cap"><span id="pt"></span><div class="grow"></div><button id="close" title="关闭"><i data-lucide="x"></i></button></div><div id="body"></div></dialog>
+<div id="toast" hidden></div>
+</body></html>

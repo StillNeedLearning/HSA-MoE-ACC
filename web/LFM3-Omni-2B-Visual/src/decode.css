@@ -1,0 +1,78 @@
+:is(.decode,.bench) {
+  --dim:color-mix(in srgb,var(--accent) 8%,var(--panel));
+  --edge:color-mix(in srgb,var(--accent) 42%,var(--line));
+  --fixed:'Cascadia Code',Consolas,monospace;
+  color:var(--ink);font:14px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;
+  min-width:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere
+}
+:is(.decode,.bench) :is(button,select) {
+  color:var(--ink);font:inherit;line-height:1.35;cursor:pointer;background:var(--panel);
+  border:1px solid var(--line);border-radius:7px;padding:7px 12px;min-height:32px;
+  transition:background-color .14s,color .14s,border-color .14s
+}
+:is(.decode,.bench) button:is(:hover,[aria-pressed=true]),.bench select:hover {
+  border-color:var(--edge);color:var(--accent);background:var(--dim)
+}
+:is(.decode,.bench) button[aria-pressed=true] {font-weight:650}
+:is(.decode,.bench) button:focus-visible,.bench select:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+:is(.decode,.bench) :is(b,strong){font-weight:650}
+:is(.decode,.bench) :is(p,h3){margin:12px 0;color:var(--ink)}
+:is(.decode,.bench) code {font:13px/1.6 var(--fixed);background:none;color:var(--accent);padding:0;white-space:nowrap}
+:is(.decode,.bench) table {width:100%;border-collapse:collapse;font-size:13px;text-align:left;color:var(--ink)}
+:is(.decode,.bench) :is(th,td) {padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:middle;text-align:left;background:transparent}
+:is(.decode,.bench) th {background:var(--bg);font-weight:550;color:var(--muted)}
+:is(.decode,.bench) tbody tr:hover {background:var(--dim)}
+.decode .dc-bar,.bench .be-pick {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.decode .dc-bar strong {font-size:16px}
+.decode .dc-note,.bench .be-caption {font-size:12px;color:var(--muted);line-height:1.7}
+.decode .dc-overflow,.bench .be-overflow {overflow:auto;border:1px solid var(--line);border-radius:8px;margin:12px 0 17px}
+.decode .dc-bits,.decode .dc-counts,.bench .be-metrics {
+  display:grid;grid-template-columns:1.5fr repeat(4,1fr) 1.5fr;margin:12px 0 8px;
+  border:1px solid var(--line);border-radius:8px;overflow:hidden
+}
+.decode :is(.dc-bits,.dc-counts)>div,.bench .be-metrics>div {
+  display:grid;align-content:center;justify-items:center;background:var(--bg);
+  padding:6px 3px;text-align:center;box-shadow:1px 0 var(--line);min-width:0
+}
+.decode :is(.dc-bits,.dc-counts)>div:not(:first-child),.bench .be-metrics>div+div {border-left:1px solid var(--line)}
+.decode .dc-counts {grid-template-columns:repeat(5,1fr) repeat(2,1.5fr)}
+.decode :is(.dc-bits,.dc-counts) b {font:600 16px/1.4 var(--fixed)}
+.decode .dc-bits div:is(:first-child,:last-child),.decode .dc-counts .dc-lit {background:var(--dim);color:var(--accent)}
+.decode small,.bench small {color:var(--muted);font-size:12px}
+.decode td:first-child {font:13px var(--fixed);color:var(--muted);width:48px}
+.decode td:last-child {min-width:250px}
+.decode .dc-note:last-child {padding-top:8px;margin-top:12px;border-top:1px solid var(--line)}
+.bench .be-tabs,.bench .be-variants,.bench .be-foot {display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.bench .be-tabs {border-bottom:1px solid var(--line);padding-bottom:12px;margin:0 0 14px}
+.bench .be-tabs button {font-size:15px;padding:8px 16px}
+.bench .be-grid {display:grid;grid-template-columns:156px minmax(0,1fr);gap:20px;margin-bottom:16px}
+.bench nav {display:flex;flex-direction:column;gap:5px;border-right:1px solid var(--line);padding-right:12px}
+.bench nav button {display:flex;align-items:center;gap:8px;padding:10px 8px;white-space:nowrap;border-color:transparent}
+.bench nav code {width:21px;font-weight:600;text-align:left}
+.bench article {min-width:0}
+.bench h3 {font-size:19px;line-height:1.5;margin:6px 0 12px}
+.bench .be-flow {display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:15px 0}
+.bench .be-flow b {background:var(--dim);border:1px solid var(--edge);color:var(--accent);border-radius:6px;padding:7px 10px;font:600 13px/1.4 var(--fixed),"Microsoft YaHei",sans-serif}
+.bench .be-flow i {font-style:normal;color:var(--muted)}
+.bench .be-badge {display:inline-block;border-radius:4px;border:1px solid var(--edge);color:var(--accent);padding:0 6px;margin-right:8px;font-size:12px}
+.bench .be-candidate b,.bench .be-dash {border-style:dashed}
+.bench .be-metrics {grid-template-columns:repeat(3,minmax(0,1fr))}
+.bench .be-metrics>div {padding:11px 5px}
+.bench .be-metrics b {font:600 clamp(14px,1.3vw,18px)/1.5 var(--fixed),"Microsoft YaHei",sans-serif}
+.bench .be-foot {margin:14px 0 0}
+.bench .be-foot button {color:var(--accent);font-size:13px}
+.bench td:not(:first-child) {font-family:var(--fixed),"Microsoft YaHei",sans-serif}
+.bench td.be-em {background:var(--dim);color:var(--accent);font-weight:600}
+.bench details {padding:9px 12px;border-radius:7px;border:1px solid var(--line);margin:10px 0}
+.bench summary {cursor:pointer;color:var(--accent)}
+.bench .be-hash {font:12px/1.7 var(--fixed);color:var(--muted)}
+@media(max-width:720px) {
+  .bench .be-grid {grid-template-columns:1fr;gap:12px}
+  .bench nav {flex-direction:row;overflow:auto;padding:0 0 7px;border:0}
+  .decode .dc-bits {grid-template-columns:repeat(3,1fr)}
+  .decode .dc-counts {grid-template-columns:repeat(4,1fr)}
+  .bench .be-metrics {grid-template-columns:1fr}
+  .bench .be-metrics>div+div {border-top:1px solid var(--line)}
+  .bench .be-metrics>div {padding:5px}
+}
+
