@@ -2,6 +2,8 @@
 
 当前入口为 [Harness V2](../README.md)。使用调度台前按主说明安装 MCP 环境。只看 3D 场景可直接跳到[安装 Gazebo Harmonic](#安装-gazebo-harmonic)。后续命令均从 `campus-sim/` 目录执行。推理后端决定由谁选工具，设备后端决定在哪里执行，二者单独选择。
 
+从干净 Ubuntu 开始准备仓库外依赖、PX4 SITL、QGroundControl 和验收流程，请看[双机仿真复现手册](reproduce.md)。
+
 | 目标 | 推理后端 | 设备后端 | 额外依赖 |
 |---|---|---|---|
 | 熟悉页面和任务回执 | Mock | dry-run | 无 |

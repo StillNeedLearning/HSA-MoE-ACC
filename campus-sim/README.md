@@ -4,6 +4,8 @@
 
 [版本演进](docs/evolution.md) · [派单评测与复现](benchmarks/README.md) · [六组模型对照与本机速度](benchmarks/model-comparison/README.md) · [设备协议草案](docs/if-mcp-v1.md) · [本地模型和物理仿真](docs/runtime.md)
 
+**从干净 Ubuntu 复现**　按[双机 Gazebo 仿真复现手册](docs/reproduce.md)依次准备控制台、Gazebo、PX4 SITL 和可选本地模型。手册标明外部下载项、版本、启动命令和验收步骤。尚未在干净机器从零验收。
+
 **统一 Testbench · 2026-12-15**　[TB-240 题库与评分规则](benchmarks/testbench/README.md)已冻结。以下成绩只衡量单次派单和静态校验，不含 Gazebo 执行。
 
 - [LFM3-Omni-2B 同题对照](benchmarks/testbench/omni2b-20261215/README.md)中，默认 V2 答对 140/240（58.3%），[实验候选](benchmarks/omni-2b-20261214/candidate.py)答对 152/240（63.3%）。净增的 12 题中有 11 题来自正确拒答，常用题少答对 5 题。控制台继续使用 V2。
