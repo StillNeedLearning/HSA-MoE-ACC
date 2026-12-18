@@ -1,0 +1,60 @@
+# Harness V2 实验源码索引
+
+[实验记录与结论](progress-20261218.md) · [冻结题库](../README.md) · [评分逻辑](../protocol.py#L40)
+
+控制台继续调用 [V2 的 Catalog](../../../tools/harness_v2/native.py#L38)。实验复用同一套任务结构、设备校验和判分。下表的“基于”表示对照关系，实验编号不代表依次叠加。点击函数名看具体实现，点击提交号看这一组引入的源码。
+
+## E7 与 E8
+
+E7 和 E8 都让模型在七个独立技能与 `UNKNOWN` 之间选择。E8 四组共享 E7 的输出语法和解析器，区别在于提供给模型的工具说明。E8-B 的 JSON 指**输入中的工具说明**，输出仍为受限的原生工具标签。
+
+| 版本 | 基于 | 代码改动 |
+|---|---|---|
+| V2 | 控制台默认 | [Catalog.packet / decode](../../../tools/harness_v2/native.py#L95) 发送完整工具定义和 `tool_choice=auto`，从原生调用还原计划。 |
+| E7 | V2 | [StrictCatalog.grammar](e7.py#L15) 从工具定义生成 GBNF。[packet](e7.py#L37) 把完整声明放回模板，保持可见输入一致。[decode](e7.py#L73) 解析标签后调用 V2 校验，保留文本和工具两种拒答。 |
+| E8-A | E2 + E7 | [prepare](e8.py#L39) 取 E2 的函数签名和精简状态，去掉 API 的自动工具解析，传入 E7 的语法。 |
+| E8-B | E2J + E7 | [短 JSON 分支](e8.py#L43) 复用 [E2J](signature_json.py#L14)，每个工具只列名称与参数名数组。 |
+| E8-C | E8-A | [common_values](e8.py#L13) 从工具契约提取设备、货号、地标，在签名前只列一次。 |
+| E8-M | E8-C | [medium_view](e8.py#L21) 保留公共表，改用带简介、参数类型、设备枚举和必填列表的 JSON 声明。 |
+
+提交记录　[E7 · f395bf3](https://github.com/StillNeedLearning/HSA-MoE-ACC/commit/f395bf3b3478416eca0258ad25a5d1b89f1e4ebd) · [E8 · 489b19c](https://github.com/StillNeedLearning/HSA-MoE-ACC/commit/489b19cfdcb1b20b551f61a1fb0817f42801fa37)
+
+## 早期实验
+
+| 版本 | 基于 | 代码改动 |
+|---|---|---|
+| AA / AB / BA / BB | 初版紧凑接口 | [Compact](../../../tools/harness_v2/compact.py#L32) 第一位选 JSON 或英文短指令，第二位选载重上限或按重量匹配的设备。[grammar / decode](../../../tools/harness_v2/compact.py#L92) 限制动作字段并还原任务。 |
+| BB-system | BB | [Separate.messages](state_role.py#L13) 将库存和设备状态从用户消息移入系统消息。 |
+| E1 | V2 | [Lean._context](ablation.py#L21) 合并重复状态与载重信息，简写坐标，保留完整工具声明。 |
+| E2 | E1 | [prepare](ablation.py#L52) 用 `defer_loading` 隐藏长声明，显式写入函数签名。 |
+| E2J | E2 | [prepare](signature_json.py#L14) 将签名改为短 JSON，保留原生调用。 |
+| E3 | AB | [prepare](ablation.py#L44) 仅移除请求中的 GBNF。 |
+| E4 | E2 | [prepare](ablation.py#L62) 将 `tool_choice` 调为 `required`。 |
+| E5 系列 | V2 | [reduce_view](native_screen.py#L28) 只裁剪可见声明。0 为原样对照，1 去简介，2 去地标枚举，3 去货号枚举，4 去字段类型，R 去必填标记，D 去设备枚举。[E5-5-14R](native_screen.py#L107) 组合 1、4、R，并精简状态和空白。 |
+| E6-CN / E6-EN | E1 | [Dispatch](native_screen.py#L45) 将业务动作合为 `dispatch`，保留独立拒答。两组分别输出中文设备与地名、英文代号。 |
+| E6G-CN / E6G-EN | 对应的 E6 | [Constrained](dispatch_grammar.py#L31) 按动作限定字段与取值，解析工具标签后复用 E6 的映射。 |
+
+提交记录　[初版 · 1b791f7](https://github.com/StillNeedLearning/HSA-MoE-ACC/commit/1b791f71a0ca930ab2e0dd833622fcf9d2a0a385) · [E1–E4 · 2ca6d14](https://github.com/StillNeedLearning/HSA-MoE-ACC/commit/2ca6d140cb62afbd74d9b086de1a596dd610641d) · [E5–E6 · 2ed21cf](https://github.com/StillNeedLearning/HSA-MoE-ACC/commit/2ed21cf4fb60e43f5226436bd0f87f8adfc5bf6f)
+
+独立的 [IF-01 适配器](../../../tools/harness_v2/if01.py#L16) 接收外部后端和 `GenerateRequest` 类，仅接入初版 AA / AB 的 JSON Schema。E7、E8 的 GBNF 路径尚未通过该接口验证。[适配器提交 · 3c4d892](https://github.com/StillNeedLearning/HSA-MoE-ACC/commit/3c4d892ce925ecb20938da9870c21987d2e3761e)
+
+## 同一道题的请求改了什么
+
+从此分支的 `campus-sim/` 目录运行，使用装有 [MCP 依赖](../../../requirements-mcp.txt) 的 Python 环境。[离线对比脚本](diff_requests.py) 直接调用上面的请求构造函数，读取仓库里的 [地图](../../../maps/campus_small/map.json) 和 [小车出生点](../../../worlds/campus.sdf)，无需安装模型或 Gazebo，也无需板卡。
+
+```bash
+python_bin=.runtime/mcp-venv/bin/python
+compare=benchmarks/testbench/compact/diff_requests.py
+"$python_bin" -B "$compare" E8-A E8-B TB-129
+"$python_bin" -B "$compare" E8-A E8-C TB-129
+"$python_bin" -B "$compare" E8-B E8-M TB-213
+```
+
+第一条命令中，配送工具对应的变化如下。
+
+```diff
+-deliver(agent_id,cargo_id,source,destination)
++{"name":"deliver","parameters":["agent_id","cargo_id","source","destination"]}
+```
+
+脚本比较发给后端的消息、工具和语法字段。服务端还会渲染聊天模板，所以请求结构不同的两组也可能得到相同的模型输入。V2 与 E7 的最终模板已在实验中逐题核对。此处只收录各版实现和检查请求所需的源码，原始答卷与机器专用运行脚本保留在本地。

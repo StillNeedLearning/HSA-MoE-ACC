@@ -4,6 +4,8 @@
 
 [冻结清单](freeze.json) · [评分实现](protocol.py) · [运行器](../../tools/testbench.py) · [DeepSeek 逐题对照](review.csv) · [首轮复核](review.md)
 
+**2026-12-18**　[受限解码和输入压缩实验记录](compact/progress-20261218.md) · [初版至 E8 的源码索引与请求对比](compact/versions.md)。本轮比较使用 RTX 4070 Laptop 的同机基线，12 月 15 日的 CPU 成绩单独保留。
+
 [LFM3-Omni-2B 的 V2 与候选对照](omni2b-20261215/README.md)包含两版原始答卷、[逐题结果](omni2b-20261215/paired.csv)、本机耗时与离线复核步骤。
 
 ## 组成
