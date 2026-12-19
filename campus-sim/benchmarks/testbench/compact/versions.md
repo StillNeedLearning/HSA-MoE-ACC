@@ -1,8 +1,40 @@
 # Harness V2 实验源码索引
 
-[实验记录与结论](progress-20261218.md) · [冻结题库](../README.md) · [评分逻辑](../protocol.py#L40)
+[状态表达与窗口实验](progress-20261219.md) · [输入压缩实验](progress-20261218.md) · [冻结题库](../README.md) · [评分逻辑](../protocol.py#L40)
 
 控制台继续调用 [V2 的 Catalog](../../../tools/harness_v2/native.py#L38)。实验复用同一套任务结构、设备校验和判分。下表的“基于”表示对照关系，实验编号不代表依次叠加。点击函数名看具体实现，点击提交号看这一组引入的源码。
+
+## 状态清单与短窗口候选
+
+五个候选和一个中间对照共用 [Candidate](candidates.py#L68)。它继承 E7 的受限解码，保持七个技能和独立拒答。各版本按固定配置构造请求。设备、库存与电量来自快照，原句只进入用户消息。
+
+| 版本名 | 基于 | 代码差异 |
+|---|---|---|
+| `M-work` | E8-M | 保留 [中等长度工具表](e8.py#L21) 和 Lean 快照，把状态移至系统消息末尾，附工作清单。 |
+| `E7-neutral` | E7 | 保留完整 Schema、遥测和设备 ID 对照，移动状态并附中性清单。 |
+| `B-loaders` | E8-B | [可装设备按货号列出](candidates.py#L35)，[取货和配送改为先货号后设备](candidates.py#L92)，集中列出设备与工具签名。 |
+| `B-work` | B-loaders | [低电量时增加工作清单](candidates.py#L25)，说明可执行巡检、运输或普通移动的设备。 |
+| `B-neutral` | B-loaders | [中性清单](candidates.py#L25)只列可出发设备与低电量设备，快照中保留电量百分比。 |
+| `short512` | B-neutral | 缩短说明和坐标，同一设备在基地时简写位置。[按实测输入长度分配生成额度](candidates.py#L113)。 |
+
+## 候选请求复核
+
+从 `campus-sim/` 运行，使用安装了 [MCP 依赖](../../../requirements-mcp.txt) 的 Python 环境。以下命令仅检查请求，无需模型、Gazebo 或板卡。
+
+```bash
+python_bin=.runtime/mcp-venv/bin/python
+dir=benchmarks/testbench/compact
+"$python_bin" -B "$dir/test_candidates.py" -v
+"$python_bin" -B "$dir/diff_requests.py" E8-M M-work TB-021
+"$python_bin" -B "$dir/diff_requests.py" E7 E7-neutral TB-021
+"$python_bin" -B "$dir/diff_requests.py" E8-B B-loaders TB-221
+"$python_bin" -B "$dir/diff_requests.py" B-work B-neutral TB-021
+"$python_bin" -B "$dir/diff_requests.py" B-neutral short512 TB-221
+```
+
+[校验文件](candidate_checks.json)保存每版的整批摘要和 short512 的 240 个已测输入长度。按 TB-240 原序，将每条紧凑 UTF-8 请求的 SHA-256 原始字节串联后再次求 SHA-256。测试覆盖消息、语法、参数顺序和生成额度。模型原始回执另行归档，以上命令不重算得分。
+
+自行构造请求时，先用 `codec = Candidate(view, 'B-neutral')` 绑定快照，再用 `codec.packet(text)` 生成 llama.cpp 请求。short512 要对 `codec.messages(text)` 套用实际模型模板并计数，将结果传给 `codec.packet(text, prompt_tokens=n)`。服务端总窗口另行配置。将单次返回的 `choices[0]` 交给 `codec.decode`，后续仍需执行原静态校验。
 
 ## E7 与 E8
 

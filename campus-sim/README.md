@@ -6,7 +6,7 @@
 
 **从干净 Ubuntu 复现**　按[双机 Gazebo 仿真复现手册](docs/reproduce.md)依次准备控制台、Gazebo、PX4 SITL 和可选本地模型。手册标明外部下载项、版本、启动命令和验收步骤。尚未在干净机器从零验收。
 
-**派单实验 · 2026-12-18**　[实验记录与结论](benchmarks/testbench/compact/progress-20261218.md) · [各版本源码和离线对比方法](benchmarks/testbench/compact/versions.md)。本轮在 RTX 4070 Laptop 上重测 V2 得到 136/240，E7 得到 146/240，输入不超过 512 token 的 E8-B 得到 121/240。控制台仍使用 V2。
+**派单实验 · 2026-12-19**　[候选对比、结论与后续路线](benchmarks/testbench/compact/progress-20261219.md) · [版本源码与离线复核](benchmarks/testbench/compact/versions.md)。短输入候选 B-neutral 在 768 总窗口下答对 153/240，输入中位数 445 token。长输入对照最高 155/240。控制台仍使用 V2。
 
 **统一 Testbench · 2026-12-15**　[TB-240 题库与评分规则](benchmarks/testbench/README.md)已冻结。以下成绩只衡量单次派单和静态校验，不含 Gazebo 执行。
 

@@ -2,8 +2,10 @@
 import argparse
 from difflib import unified_diff
 import json
+from pathlib import Path
 
 import ablation
+import candidates
 import dispatch_grammar
 import e7
 import e8
@@ -14,6 +16,13 @@ import state_role
 
 
 def request(case, name):
+    if name in candidates.WINDOWS:
+        # Only for offline diffs on verified TB-240, never for a live instruction.
+        count = None
+        if name == 'short512':
+            counts = json.loads(Path(__file__).with_name('candidate_checks.json').read_bytes())
+            count = counts['short512_prompt_tokens'][int(case['id'].removeprefix('TB-')) - 1]
+        return candidates.Candidate(run.tb.scene(case), name).packet(case['text'], prompt_tokens=count)
     if name == 'BB-system':
         codec = state_role.Separate(run.tb.scene(case), 'BB')
         packet = run.prepare(case, 'BB')[1]
