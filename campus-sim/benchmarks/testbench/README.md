@@ -4,6 +4,8 @@
 
 [冻结清单](freeze.json) · [评分实现](protocol.py) · [运行器](../../tools/testbench.py) · [DeepSeek 逐题对照](review.csv) · [首轮复核](review.md)
 
+**2026-12-20**　[carrier-source 基线与实验结论](compact/progress-20261220.md) · [最小实现](compact/carrier_source.py) · [离线核验](compact/test_carrier_source.py)。基线 156/240，PC 运行对照 158/240。冲突拦截单独统计。
+
 **2026-12-19**　[状态清单、受限解码与总窗口](compact/progress-20261219.md) · [初版至短窗口候选的源码索引与请求对比](compact/versions.md)。五个候选与 B-loaders 对照均沿用冻结评分。
 
 **2026-12-18**　[受限解码和输入压缩实验记录](compact/progress-20261218.md)。本轮比较使用 RTX 4070 Laptop 的同机基线，12 月 15 日的 CPU 成绩单独保留。

@@ -2,13 +2,13 @@
 
 Heterogeneous System Architecture for MoE Edge Acceleration.
 
-## 园区双机仿真分支 · 2026-12-14
+## 园区双机仿真分支 · 2026-12-20
 
-[园区控制台与安装说明](campus-sim/README.md) · [版本演进](campus-sim/docs/evolution.md) · [Omni-2B 最新实验](campus-sim/benchmarks/omni-2b-20261214/README.md) · [六组模型与本机速度](campus-sim/benchmarks/model-comparison/README.md)
+[园区控制台与安装说明](campus-sim/README.md) · [版本演进](campus-sim/docs/evolution.md) · [Omni-2B 实验基线与结论](campus-sim/benchmarks/testbench/compact/progress-20261220.md) · [六组模型与本机速度](campus-sim/benchmarks/model-comparison/README.md)
 
 本分支在 PC 上用自然语言调度四旋翼无人机和四轮小车。默认入口是 [Harness V2](campus-sim/campus-v2)。模型选择设备、技能和目标，调度器检查设备能力与状态，设备端负责规划和执行。可以先离线查看派单，也可以接入 Gazebo 和 PX4 SITL。
 
-最新候选在历史回归题上从 23/50 提高到 38/50，但新题中的常用任务从 27/30 降到 24/30，后续请求中位耗时从 2.17 秒增到 3.68 秒。**本次保留原版为默认入口，候选仅用于离线实验。** 以上数据来自本机 CPU，尚未测量这套双机调度在 ZCU102 上的表现。
+冻结 TB-240 上，当前离线接口基线 [carrier-source](campus-sim/benchmarks/testbench/compact/carrier_source.py) 答对 156/240，调整 PC 分块与缓存后答对 158/240。两组均使用 RTX 4070 Laptop，尚未上板。控制台仍用 V2。[早期 CPU 对照](campus-sim/benchmarks/omni-2b-20261214/README.md)单独归档。
 
 ## 仓库结构
 

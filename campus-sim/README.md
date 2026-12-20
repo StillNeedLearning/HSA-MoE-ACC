@@ -6,7 +6,7 @@
 
 **从干净 Ubuntu 复现**　按[双机 Gazebo 仿真复现手册](docs/reproduce.md)依次准备控制台、Gazebo、PX4 SITL 和可选本地模型。手册标明外部下载项、版本、启动命令和验收步骤。尚未在干净机器从零验收。
 
-**派单实验 · 2026-12-19**　[候选对比、结论与后续路线](benchmarks/testbench/compact/progress-20261219.md) · [版本源码与离线复核](benchmarks/testbench/compact/versions.md)。短输入候选 B-neutral 在 768 总窗口下答对 153/240，输入中位数 445 token。长输入对照最高 155/240。控制台仍使用 V2。
+**派单实验 · 2026-12-20**　[carrier-source 基线、研究结论与复现](benchmarks/testbench/compact/progress-20261220.md) · [版本源码](benchmarks/testbench/compact/versions.md)。1024 总窗口下，接口基线答对 156/240，PC 运行对照答对 158/240。两组输入中位数均为 445 token。控制台仍使用 V2。
 
 **统一 Testbench · 2026-12-15**　[TB-240 题库与评分规则](benchmarks/testbench/README.md)已冻结。以下成绩只衡量单次派单和静态校验，不含 Gazebo 执行。
 

@@ -1,8 +1,13 @@
 # Harness V2 实验源码索引
 
-[状态表达与窗口实验](progress-20261219.md) · [输入压缩实验](progress-20261218.md) · [冻结题库](../README.md) · [评分逻辑](../protocol.py#L40)
+[当前基线与复现](progress-20261220.md) · [状态表达与窗口实验](progress-20261219.md) · [输入压缩实验](progress-20261218.md) · [冻结题库](../README.md) · [评分逻辑](../protocol.py#L40)
 
 控制台继续调用 [V2 的 Catalog](../../../tools/harness_v2/native.py#L38)。实验复用同一套任务结构、设备校验和判分。下表的“基于”表示对照关系，实验编号不代表依次叠加。点击函数名看具体实现，点击提交号看这一组引入的源码。
+
+## 当前接口基线 · 1024 总窗口
+
+- **`carrier-source`** 在 B-work 消息上沿用 A1 的参数处整单拒答，允许用同一载货设备作配送来源。[CarrierSource](carrier_source.py) 负责构造请求、检查终止条件并还原卸货动作。实测使用[固定 ID 语法](carrier-source.gbnf)。[离线测试](test_carrier_source.py) 核对两组请求摘要和解码。
+- **`carrier-cold512`** 复用相同实现，设置 `cache_prompt=false` 并将服务端 `-ub` 从 64 改为 512。[研究记录](progress-20261220.md) 区分接口得分、运行参数与额外冲突拦截。
 
 ## 状态清单与短窗口候选
 

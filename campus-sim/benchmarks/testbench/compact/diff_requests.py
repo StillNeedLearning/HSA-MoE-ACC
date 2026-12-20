@@ -6,6 +6,7 @@ from pathlib import Path
 
 import ablation
 import candidates
+import carrier_source
 import dispatch_grammar
 import e7
 import e8
@@ -16,6 +17,9 @@ import state_role
 
 
 def request(case, name):
+    if name in ("carrier-source", "carrier-cold512"):
+        codec = carrier_source.CarrierSource(run.tb.scene(case))
+        return codec.packet(case["text"], cold=name == "carrier-cold512")
     if name in candidates.WINDOWS:
         # Only for offline diffs on verified TB-240, never for a live instruction.
         count = None
