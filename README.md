@@ -8,7 +8,7 @@ Heterogeneous System Architecture for MoE Edge Acceleration.
 
 本分支在 PC 上用自然语言调度四旋翼无人机和四轮小车。默认入口是 [Harness V2](campus-sim/campus-v2)。模型选择设备、技能和目标，调度器检查设备能力与状态，设备端负责规划和执行。可以先离线查看派单，也可以接入 Gazebo 和 PX4 SITL。
 
-冻结 TB-240 上，当前离线接口基线 [carrier-source](campus-sim/benchmarks/testbench/compact/carrier_source.py) 答对 156/240，调整 PC 分块与缓存后答对 158/240。两组均使用 RTX 4070 Laptop，尚未上板。控制台仍用 V2。[早期 CPU 对照](campus-sim/benchmarks/omni-2b-20261214/README.md)单独归档。
+冻结 TB-240 上，当前离线接口基线 [carrier-source](campus-sim/benchmarks/testbench/compact/carrier_source.py) 答对 156/240，调整 PC 分块与缓存后答对 158/240。两组均使用 RTX 4070 Laptop，尚未上板。[IF-01 可选接入](campus-sim/docs/if-01.md)支持 carrier-source，控制台默认仍用原生 V2。[早期 CPU 对照](campus-sim/benchmarks/omni-2b-20261214/README.md)单独归档。
 
 ## 仓库结构
 

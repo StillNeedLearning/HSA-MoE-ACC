@@ -1,17 +1,13 @@
 """E7. Force the existing LFM3 tool format while keeping V2's visible prompt."""
 import json
-import re
-
 from run import tb
 from harness_v2.native import Catalog
 from harness_v2.devices import MAX_STEPS
-from parallel import Rejected, require
-from dispatch_grammar import literal, alternatives, CLOSE, PARAM, UNKNOWN, END
-
-HEADER = re.compile(r'<tool_call>\n<function=([a-z_]+)>\n')
+from harness_v2.carrier import XmlCatalog, CLOSE, UNKNOWN, END, literal
+from dispatch_grammar import alternatives
 
 
-class StrictCatalog(Catalog):
+class StrictCatalog(XmlCatalog):
     def grammar(self):
         # Only constrain what each V2 tool advertises. Do not derive a plan
         # from a request, exclude low batteries, or silently select a payload.
@@ -43,43 +39,6 @@ class StrictCatalog(Catalog):
         p['messages'][0]['content'] += '\n\n<tools>\n'+'\n'.join(lines)+'\n</tools>'
         p['grammar'] = self.grammar()
         return p
-
-    def parse_call(self, raw):
-        if raw == UNKNOWN:
-            return dict(name='UNKNOWN',arguments='{}')
-        header = HEADER.match(raw)
-        require(header is not None and raw.endswith(CLOSE), '工具标签不完整')
-        name = header.group(1)
-        require(name in self.schemas, '未声明的工具')
-        fields = self.schemas[name]['properties']
-        args = {}
-        pos = header.end()
-        for key in fields:
-            match = PARAM.match(raw, pos)
-            require(match is not None and match.group(1)==key, '缺参或字段顺序不符')
-            value = match.group(2)
-            if key == 'sites':
-                try:
-                    arr = json.loads(value)
-                except (ValueError, RecursionError) as exc:
-                    raise Rejected('地标数组无效') from exc
-                require(isinstance(arr,list) and literal(arr)==value, '地标格式无效')
-                value = arr
-            args[key] = value
-            pos = match.end()
-        require(raw[pos:]==CLOSE, '多余字段或内容')
-        return dict(name=name, arguments=literal(args))
-
-    def decode(self, choice):
-        msg = choice['message']
-        raw = msg.get('content')
-        require(choice.get('finish_reason')=='stop' and not msg.get('tool_calls')
-                and not msg.get('reasoning_content') and isinstance(raw,str)
-                and 0<len(raw)<=16384, '回复缺失、截断或含混杂内容')
-        if raw == 'UNKNOWN':
-            return super().decode(choice)
-        calls = [dict(type='function',function=self.parse_call(part)) for part in raw.split('\n\n')]
-        return super().decode(dict(finish_reason='tool_calls',message=dict(content='',tool_calls=calls)))
 
 
 def prepare(case, variant):

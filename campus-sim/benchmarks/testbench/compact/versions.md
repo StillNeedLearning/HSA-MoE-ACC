@@ -6,21 +6,21 @@
 
 ## 当前接口基线 · 1024 总窗口
 
-- **`carrier-source`** 在 B-work 消息上沿用 A1 的参数处整单拒答，允许用同一载货设备作配送来源。[CarrierSource](carrier_source.py) 负责构造请求、检查终止条件并还原卸货动作。实测使用[固定 ID 语法](carrier-source.gbnf)。[离线测试](test_carrier_source.py) 核对两组请求摘要和解码。
+- **`carrier-source`** 在 B-work 消息上沿用 A1 的参数处整单拒答，允许用同一载货设备作配送来源。[CarrierSource](../../../tools/harness_v2/carrier.py) 负责构造请求、检查终止条件并还原卸货动作。实测使用[固定 ID 语法](carrier-source.gbnf)。[离线测试](test_carrier_source.py) 核对两组请求摘要和解码。
 - **`carrier-cold512`** 复用相同实现，设置 `cache_prompt=false` 并将服务端 `-ub` 从 64 改为 512。[研究记录](progress-20261220.md) 区分接口得分、运行参数与额外冲突拦截。
 
 ## 状态清单与短窗口候选
 
-五个候选和一个中间对照共用 [Candidate](candidates.py#L68)。它继承 E7 的受限解码，保持七个技能和独立拒答。各版本按固定配置构造请求。设备、库存与电量来自快照，原句只进入用户消息。
+五个候选和一个中间对照共用 [Candidate](candidates.py#L14)。它继承 E7 的受限解码，保持七个技能和独立拒答。各版本按固定配置构造请求。设备、库存与电量来自快照，原句只进入用户消息。
 
 | 版本名 | 基于 | 代码差异 |
 |---|---|---|
 | `M-work` | E8-M | 保留 [中等长度工具表](e8.py#L21) 和 Lean 快照，把状态移至系统消息末尾，附工作清单。 |
 | `E7-neutral` | E7 | 保留完整 Schema、遥测和设备 ID 对照，移动状态并附中性清单。 |
-| `B-loaders` | E8-B | [可装设备按货号列出](candidates.py#L35)，[取货和配送改为先货号后设备](candidates.py#L92)，集中列出设备与工具签名。 |
-| `B-work` | B-loaders | [低电量时增加工作清单](candidates.py#L25)，说明可执行巡检、运输或普通移动的设备。 |
-| `B-neutral` | B-loaders | [中性清单](candidates.py#L25)只列可出发设备与低电量设备，快照中保留电量百分比。 |
-| `short512` | B-neutral | 缩短说明和坐标，同一设备在基地时简写位置。[按实测输入长度分配生成额度](candidates.py#L113)。 |
+| `B-loaders` | E8-B | [可装设备按货号列出](../../../tools/harness_v2/carrier.py#L93)，[取货和配送改为先货号后设备](../../../tools/harness_v2/carrier.py#L126)，集中列出设备与工具签名。 |
+| `B-work` | B-loaders | [低电量时增加工作清单](../../../tools/harness_v2/carrier.py#L83)，说明可执行巡检、运输或普通移动的设备。 |
+| `B-neutral` | B-loaders | [中性清单](../../../tools/harness_v2/carrier.py#L83)只列可出发设备与低电量设备，快照中保留电量百分比。 |
+| `short512` | B-neutral | 缩短说明和坐标，同一设备在基地时简写位置。[按实测输入长度分配生成额度](candidates.py#L41)。 |
 
 ## 候选请求复核
 
@@ -48,7 +48,7 @@ E7 和 E8 都让模型在七个独立技能与 `UNKNOWN` 之间选择。E8 四�
 | 版本 | 基于 | 代码改动 |
 |---|---|---|
 | V2 | 控制台默认 | [Catalog.packet / decode](../../../tools/harness_v2/native.py#L95) 发送完整工具定义和 `tool_choice=auto`，从原生调用还原计划。 |
-| E7 | V2 | [StrictCatalog.grammar](e7.py#L15) 从工具定义生成 GBNF。[packet](e7.py#L37) 把完整声明放回模板，保持可见输入一致。[decode](e7.py#L73) 解析标签后调用 V2 校验，保留文本和工具两种拒答。 |
+| E7 | V2 | [StrictCatalog.grammar](e7.py#L11) 从工具定义生成 GBNF。[packet](e7.py#L33) 把完整声明放回模板，保持可见输入一致。[decode](../../../tools/harness_v2/carrier.py#L61) 解析标签后调用 V2 校验，保留文本和工具两种拒答。 |
 | E8-A | E2 + E7 | [prepare](e8.py#L39) 取 E2 的函数签名和精简状态，去掉 API 的自动工具解析，传入 E7 的语法。 |
 | E8-B | E2J + E7 | [短 JSON 分支](e8.py#L43) 复用 [E2J](signature_json.py#L14)，每个工具只列名称与参数名数组。 |
 | E8-C | E8-A | [common_values](e8.py#L13) 从工具契约提取设备、货号、地标，在签名前只列一次。 |
@@ -73,7 +73,7 @@ E7 和 E8 都让模型在七个独立技能与 `UNKNOWN` 之间选择。E8 四�
 
 提交记录　[初版 · 1b791f7](https://github.com/StillNeedLearning/HSA-MoE-ACC/commit/1b791f71a0ca930ab2e0dd833622fcf9d2a0a385) · [E1–E4 · 2ca6d14](https://github.com/StillNeedLearning/HSA-MoE-ACC/commit/2ca6d140cb62afbd74d9b086de1a596dd610641d) · [E5–E6 · 2ed21cf](https://github.com/StillNeedLearning/HSA-MoE-ACC/commit/2ed21cf4fb60e43f5226436bd0f87f8adfc5bf6f)
 
-独立的 [IF-01 适配器](../../../tools/harness_v2/if01.py#L16) 接收外部后端和 `GenerateRequest` 类，仅接入初版 AA / AB 的 JSON Schema。E7、E8 的 GBNF 路径尚未通过该接口验证。[适配器提交 · 3c4d892](https://github.com/StillNeedLearning/HSA-MoE-ACC/commit/3c4d892ce925ecb20938da9870c21987d2e3761e)
+[IF-01 适配器](../../../tools/harness_v2/if01.py) 保留 AA / AB JSON，并可选用 [carrier-source 固定语法后端](../../../tools/harness_v2/if01_llama.py)。[接入方法与板端待核对项](../../../docs/if-01.md)。
 
 ## 同一道题的请求改了什么
 
