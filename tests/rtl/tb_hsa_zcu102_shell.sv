@@ -4,6 +4,9 @@ module tb_hsa_zcu102_shell;
   import hsa_config_pkg::*;
   import hsa_types_pkg::*;
   parameter int PROFILE = PROFILE_A;
+  parameter int VARIANT = 1;
+  parameter bit BENCH = 0;
+  parameter int MEM_LATENCY = 30;
   localparam config_t C = preset(PROFILE);
   logic clk;
   logic rst;
@@ -146,7 +149,7 @@ module tb_hsa_zcu102_shell;
   logic [6-1:0] m_hp1_bid;
   logic [6-1:0] m_hp1_rid;
   logic m_hp1_rlast;
-  hsa_zcu102_shell #(.PROFILE(PROFILE), .HSA_SCAFFOLD(0), .VARIANT(1)) dut (.*);
+  hsa_zcu102_shell #(.PROFILE(PROFILE), .HSA_SCAFFOLD(0), .VARIANT(VARIANT)) dut (.*);
   assign ctrl_clk = clk;
   assign hp_clk = clk;
   initial clk = 0;
@@ -159,11 +162,37 @@ module tb_hsa_zcu102_shell;
   logic [1:0][15:0] wstrb;
   logic [1:0][1:0] bresp, rresp;
   logic [1:0] hold_b = 0, hold_r = 0, bad_b = 0, bad_r = 0;
+  logic [1:0] hold_w = 0;
   logic [31:0] random_bits = 32'h12345678;
   logic [127:0] memory_words [0:127];
   int read_count [0:1];
   logic [511:0] last_read [0:1];
   int loads = 0, runs = 0, clears = 0;
+  int cycles=0;
+  int bench_count=64;
+  int r_debts[2],w_debts[2],r_peak[2],w_peak[2];
+  logic check_reads=0;
+  logic [511:0] expected_reads[2][128];
+  int checked[2];
+  always @(posedge clk) begin
+    cycles<=cycles+1;
+    for(int p=0;p<2;p++) begin
+      case({arvalid[p]&&arready[p],rvalid[p]&&rready[p]&&rlast[p]})
+        2'b10:r_debts[p]<=r_debts[p]+1;2'b01:r_debts[p]<=r_debts[p]-1;default:;
+      endcase
+      case({awvalid[p]&&awready[p],bvalid[p]&&bready[p]})
+        2'b10:w_debts[p]<=w_debts[p]+1;2'b01:w_debts[p]<=w_debts[p]-1;default:;
+      endcase
+      if(r_debts[p]>r_peak[p]) r_peak[p]<=r_debts[p];
+      if(w_debts[p]>w_peak[p]) w_peak[p]<=w_debts[p];
+      assert(r_debts[p]>=0 && r_debts[p]<=(VARIANT==2?4:1));
+      assert(w_debts[p]>=0 && w_debts[p]<=(VARIANT==2?4:1));
+      if(check_reads && n_rvalid[p]) begin
+        assert(n_rdata[p*512+:512]===expected_reads[p][checked[p]]) else $fatal(1,"ordered native data mismatch");
+        checked[p]<=checked[p]+1;
+      end
+    end
+  end
   int ar_count [0:1], aw_count [0:1];
   always @(posedge clk) begin
     random_bits <= {random_bits[30:0],random_bits[31]^random_bits[21]^random_bits[1]^random_bits[0]};
@@ -184,6 +213,7 @@ module tb_hsa_zcu102_shell;
     return (address[30] ? 64 : 0) + int'(address[9:4]);
   endfunction
   for (genvar p = 0; p < 2; p++) begin : slave
+    if (VARIANT == 1 && !BENCH) begin : reference_slave
     logic have_aw = 0, pending_b = 0, have_ar = 0;
     int write_index = 0, read_index = 0;
     int wb = 0, rb = 0;
@@ -227,12 +257,62 @@ module tb_hsa_zcu102_shell;
         else rb <= rb+1;
       end
     end
+
+    end else begin : queued_slave
+      int aq[16], rq[16], rt[16], bt[16];
+      int ah=0,at=0,an=0,rh=0,rtail=0,rn=0,bh=0,btail=0,bn=0;
+      int wb=0,rb=0;
+      wire apush=awvalid[p] && awready[p];
+      wire apop=wvalid[p] && wready[p] && wlast[p];
+      wire rpush=arvalid[p] && arready[p];
+      wire rpop=rvalid[p] && rready[p] && rlast[p];
+      wire bpop=bvalid[p] && bready[p];
+      assign arready[p]=rn<16 && (BENCH || random_bits[p+2]);
+      assign awready[p]=an<16 && (BENCH || random_bits[p+4]);
+      assign wready[p]=an!=0 && !hold_w[p] && (BENCH || random_bits[p+6]);
+      initial begin bvalid[p]=0;rvalid[p]=0;rlast[p]=0;rdata[p]=0;bresp[p]=0;rresp[p]=0;end
+      always @(posedge clk) begin
+        case({apush,apop}) 2'b10:an<=an+1;2'b01:an<=an-1;default:;endcase
+        case({rpush,rpop}) 2'b10:rn<=rn+1;2'b01:rn<=rn-1;default:;endcase
+        case({apop,bpop}) 2'b10:bn<=bn+1;2'b01:bn<=bn-1;default:;endcase
+        if(rpush) begin
+          assert((p==0?m_hp0_arlen:m_hp1_arlen)==3 && (p==0?m_hp0_arsize:m_hp1_arsize)==4);
+          assert((p==0?m_hp0_arburst:m_hp1_arburst)==1);
+          rq[rtail]<=word_index(araddr[p]);rt[rtail]<=cycles+(BENCH?MEM_LATENCY:0);
+          rtail<=(rtail+1)%16;ar_count[p]<=ar_count[p]+1;
+        end
+        if(apush) begin
+          assert((p==0?m_hp0_awlen:m_hp1_awlen)==3 && (p==0?m_hp0_awsize:m_hp1_awsize)==4);
+          assert((p==0?m_hp0_awburst:m_hp1_awburst)==1);
+          aq[at]<=word_index(awaddr[p]);at<=(at+1)%16;aw_count[p]<=aw_count[p]+1;
+        end
+        if(wvalid[p] && wready[p]) begin
+          assert(wlast[p]==(wb==3));
+          for(int b=0;b<16;b++) if(wstrb[p][b]) memory_words[aq[ah]+wb][b*8+:8]<=wdata[p][b*8+:8];
+          if(wlast[p]) begin
+            wb<=0;ah<=(ah+1)%16;bt[btail]<=cycles+(BENCH?MEM_LATENCY:0);btail<=(btail+1)%16;
+          end else wb<=wb+1;
+        end
+        if(bn!=0 && cycles>=bt[bh] && !hold_b[p] && !bvalid[p] && (BENCH || random_bits[p+8])) begin
+          bvalid[p]<=1;bresp[p]<=bad_b[p]?2:0;
+        end
+        if(bpop) begin bvalid[p]<=0;bh<=(bh+1)%16;end
+        if(rn!=0 && cycles>=rt[rh] && !hold_r[p] && !rvalid[p] && (BENCH || random_bits[p+10])) begin
+          rvalid[p]<=1;rdata[p]<=memory_words[rq[rh]+rb];rlast[p]<=rb==3;rresp[p]<=bad_r[p]?2:0;
+        end
+        if(rvalid[p] && rready[p]) begin
+          rvalid[p]<=0;
+          if(rlast[p]) begin rb<=0;rh<=(rh+1)%16;end else rb<=rb+1;
+        end
+      end
+    end
     assert property (@(posedge clk) disable iff (!hp_rst_n)
       arvalid[p] && !arready[p] |=> $stable(araddr[p]) && arvalid[p]);
     assert property (@(posedge clk) disable iff (!hp_rst_n)
       awvalid[p] && !awready[p] |=> $stable(awaddr[p]) && awvalid[p]);
     assert property (@(posedge clk) disable iff (!hp_rst_n)
       wvalid[p] && !wready[p] |=> $stable({wdata[p],wstrb[p],wlast[p]}) && wvalid[p]);
+
   end
   assign arvalid[0] = m_hp0_arvalid;
   assign awvalid[0] = m_hp0_awvalid;
@@ -347,6 +427,105 @@ module tb_hsa_zcu102_shell;
     ticks(10);
   endtask
   logic [31:0] value;
+  function automatic logic [511:0] bench_line(input int ch,input int index);
+    return {16{32'(ch*1000+index)}};
+  endfunction
+  task automatic bench_run;
+    int start_cycle,read_cycles,write_cycles,index,handle;
+    string report_path;
+    // Keep the producer loops runtime loops in Verilator 5.020. Large static
+    // fork expansion can generate a split coroutine with no co_return.
+    if($value$plusargs("TRANSACTIONS=%d",bench_count)) assert(bench_count==64);
+    configure();csr_write('h008,1);
+    for(int ch=0;ch<2;ch++) for(int i=0;i<bench_count;i++) begin
+      index=ch*64+(i%16)*4;
+      expected_reads[ch][i]={memory_words[index+3],memory_words[index+2],memory_words[index+1],memory_words[index]};
+    end
+    check_reads=1;
+    start_cycle=cycles;
+    fork
+      begin for(int i=0;i<bench_count;i++) command(0,0,25'(i%16));end
+      begin for(int i=0;i<bench_count;i++) command(1,0,25'(i%16));end
+    join
+    while(checked[0]!=bench_count || checked[1]!=bench_count) ticks(1);
+    read_cycles=cycles-start_cycle;check_reads=0;
+    start_cycle=cycles;
+    fork
+      begin for(int i=0;i<bench_count;i++) write_line(0,25'(i%16),bench_line(0,i),'1,1'(i%2));end
+      begin for(int i=0;i<bench_count;i++) write_line(1,25'(i%16),bench_line(1,i),'1,1'(i%2));end
+    join
+    while(n_wdone[15:0]!=64 || n_wdone[31:16]!=64) ticks(1);
+    write_cycles=cycles-start_cycle;
+    for(int ch=0;ch<2;ch++) for(int i=0;i<16;i++) begin
+      index=ch*64+i*4;
+      assert({memory_words[index+3],memory_words[index+2],memory_words[index+1],memory_words[index]}==bench_line(ch,48+i));
+    end
+    for(int p=0;p<C.HP_COUNT;p++) begin
+      assert(r_peak[p]==(VARIANT==2?4:1)) else $fatal(1,"read concurrency not exercised");
+      assert(w_peak[p]==(VARIANT==2?4:1)) else $fatal(1,"write concurrency not exercised");
+    end
+    $display("BENCH VARIANT=%0d PROFILE=%0d LATENCY=%0d READ_CYCLES=%0d WRITE_CYCLES=%0d BYTES=8192",VARIANT,PROFILE,MEM_LATENCY,read_cycles,write_cycles);
+    if($value$plusargs("REPORT=%s",report_path)) begin
+      handle=$fopen(report_path,"w");assert(handle!=0);
+      $fdisplay(handle,"{\"evidence\":\"rtl-simulation\",\"variant\":%0d,\"profile\":%0d,\"latency\":%0d,\"read_cycles\":%0d,\"write_cycles\":%0d,\"bytes_per_direction\":8192}",VARIANT,PROFILE,MEM_LATENCY,read_cycles,write_cycles);
+      $fclose(handle);
+    end
+    $display("PASS BENCH ordered data, masks, concurrency and fixed latency");
+  endtask
+  task automatic queue_checks;
+    int count,index,d0,d1,r0,r1;
+    count=C.HP_COUNT==1?2:4;
+    check_reads=1;checked[0]=0;checked[1]=0;
+    for(int ch=0;ch<2;ch++) for(int i=0;i<count;i++) begin
+      index=ch*64+(i+2)*4;
+      expected_reads[ch][i]={memory_words[index+3],memory_words[index+2],memory_words[index+1],memory_words[index]};
+    end
+    hold_r='1;
+    fork
+      begin for(int i=0;i<count;i++) command(0,0,25'(i+2));end
+      begin for(int i=0;i<count;i++) command(1,0,25'(i+2));end
+    join
+    ticks(70);
+    for(int p=0;p<C.HP_COUNT;p++) assert(r_debts[p]==4);
+    hold_r=0;
+    while(checked[0]!=count || checked[1]!=count) ticks(1);
+    check_reads=0;
+    d0=int'(n_wdone[15:0]);d1=int'(n_wdone[31:16]);hold_b='1;hold_w='1;hold_r='1;
+    r0=read_count[0];r1=read_count[1];
+    fork
+      begin for(int i=0;i<count;i++) begin
+        write_line(0,25'(i+8),bench_line(0,i),'1,1'(i%2));command(0,0,25'(i+2));
+      end end
+      begin for(int i=0;i<count;i++) begin
+        write_line(1,25'(i+8),bench_line(1,i),'1,1'(i%2));command(1,0,25'(i+2));
+      end end
+    join
+    ticks(70);
+    for(int p=0;p<C.HP_COUNT;p++) assert(w_debts[p]==4 && r_debts[p]==4);
+    // AW must advance four entries even while W is independently blocked.
+    hold_w=0;ticks(150);
+    for(int p=0;p<C.HP_COUNT;p++) assert(w_debts[p]==4);
+    assert(int'(n_wdone[15:0])==d0 && int'(n_wdone[31:16])==d1);
+    bad_b[0]=1;hold_b=0;
+    while(int'(n_wdone[15:0])!=d0+count || int'(n_wdone[31:16])!=d1+count) ticks(1);
+    ticks(10);assert(n_err[0] && n_cready==0);
+    csr_read('h00c,value);assert(value[4] && value[1] && value[3]);
+    hold_r=0;ticks(200);assert(read_count[0]==r0 && read_count[1]==r1);
+    bad_b=0;core_reset();configure();csr_write('h008,1);
+    hold_r='1;r0=read_count[0];r1=read_count[1];
+    fork
+      begin for(int i=0;i<count;i++) command(0,0,25'(i+2));end
+      begin for(int i=0;i<count;i++) command(1,0,25'(i+2));end
+    join
+    ticks(70);
+    @(negedge clk);rst=1;ctrl_rst_n=0;hp_rst_n=0;
+    ticks(3);rst=0;ctrl_rst_n=1;hp_rst_n=1;ticks(5);
+    csr_read('h00c,value);assert(value[6:5]==0);
+    hold_r=0;ticks(200);assert(read_count[0]==r0 && read_count[1]==r1);
+    configure();csr_write('h008,1);
+    $display("PASS V2 four-debt ordered queues, blocked B error drain and reset generation isolation PROFILE=%0d",PROFILE);
+  endtask
+
   logic [511:0] pattern, expected_line;
   logic [63:0] mask;
   perf_t [7:0] samples;
@@ -364,8 +543,12 @@ module tb_hsa_zcu102_shell;
     s_axil_awvalid=0; s_axil_awaddr=0; s_axil_awprot=0;
     s_axil_wvalid=0; s_axil_wdata=0; s_axil_wstrb=0; s_axil_bready=0; s_axil_rready=0;
     for (int i=0;i<128;i++) memory_words[i]=0;
-    for (int i=0;i<2;i++) begin read_count[i]=0; last_read[i]=0; ar_count[i]=0; aw_count[i]=0; end
+    for (int i=0;i<2;i++) begin checked[i]=0;r_debts[i]=0;w_debts[i]=0;r_peak[i]=0;w_peak[i]=0;read_count[i]=0; last_read[i]=0; ar_count[i]=0; aw_count[i]=0; end
     ticks(4); rst=0; ctrl_rst_n=1; hp_rst_n=1; ticks(10);
+    if(BENCH) begin
+      for(int i=0;i<128;i++) memory_words[i]={4{32'(i*12345+7)}};
+      bench_run();$finish;
+    end
     csr_read('h000,value); assert (value==32'h48534131);
     configure();
     csr_write('h008,2,0,12); ticks(8); assert (loads==1) else $fatal(1,"LOAD repeated under B stall");
@@ -461,6 +644,7 @@ module tb_hsa_zcu102_shell;
     configure(); csr_write('h008,1); read_line(0,2,expected_line);
     $display("PASS scenario5 stop/reset old-response isolation PROFILE=%0d",PROFILE);
     $display("PASS ALL FIVE SCENARIOS PROFILE=%0d",PROFILE);
+    if(VARIANT==2) queue_checks();
     $finish;
   end
 endmodule

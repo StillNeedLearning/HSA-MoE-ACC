@@ -1,5 +1,8 @@
 # ZCU102 Shell/BIST only. All projects and generated sources stay under fresh work.
 set work [file normalize [lindex $argv 0]]
+set shell_variant 2
+if {[llength $argv] > 1} {set shell_variant [lindex $argv 1]}
+if {$shell_variant ni {1 2}} {error "SHELL_VARIANT must be 1 or 2"}
 set repo [file dirname [file dirname [file dirname [file normalize [info script]]]]]
 file mkdir $work
 cd $work
@@ -37,6 +40,7 @@ proc emit {key value} {
 }
 set rc [catch {
     emit version [version]
+    emit shell_variant $shell_variant
     if {[version -short] ne "2018.3"} {error "Vivado 2018.3 required"}
     set_param general.maxThreads 2
     create_project hsa_shell project -part xczu9eg-ffvb1156-2-e
@@ -72,7 +76,7 @@ set rc [catch {
     foreach port {MEM0 MEM1} {
         set interface [create_bd_intf_port -mode Slave -vlnv xilinx.com:interface:aximm_rtl:1.0 $port]
         set_property -dict [list CONFIG.PROTOCOL AXI4 CONFIG.ADDR_WIDTH 40 CONFIG.DATA_WIDTH 128 \
-            CONFIG.ID_WIDTH 6 CONFIG.NUM_READ_OUTSTANDING 1 CONFIG.NUM_WRITE_OUTSTANDING 1] $interface
+            CONFIG.ID_WIDTH 6 CONFIG.NUM_READ_OUTSTANDING 4 CONFIG.NUM_WRITE_OUTSTANDING 4] $interface
     }
     foreach bus {control_bus hp0_bus hp1_bus} {
         create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect:2.1 $bus
@@ -112,6 +116,31 @@ set rc [catch {
         emit ddr_window.$i [format "0x%08X..0x%08X" $base [expr {$base+0x1fffffff}]]
     }
     validate_bd_design
+    foreach bus {hp0_bus hp1_bus} {
+        # This same-width/same-clock 1:1 topology resolves to transparent
+        # couplers, without a crossbar/credit limiter. Do not confuse an
+        # outer GUI Boolean with the crossbar IP's issuing-count parameter.
+        set children {}
+        # NAME is the local cell name in this tool. Compare the full object
+        # path, otherwise the hierarchy filter could silently match nothing.
+        foreach child [get_bd_cells -quiet -hier] {
+            if {[string match "/$bus/*" $child]} {lappend children $child}
+        }
+        emit $bus.children $children
+        foreach child $children {
+            if {[get_property TYPE $child] eq "ip"} {
+                error "Unexpected $bus data-path IP $child; inspect its credit capacity before proceeding"
+            }
+        }
+        emit $bus.credit_path transparent_one_to_one_no_internal_ip
+    }
+    foreach port {MEM0 MEM1} {
+        foreach property {NUM_READ_OUTSTANDING NUM_WRITE_OUTSTANDING} {
+            set value [get_property CONFIG.$property [get_bd_intf_ports $port]]
+            emit $port.$property $value
+            if {$value != 4} {error "$port $property is not four"}
+        }
+    }
     set hz [get_property CONFIG.FREQ_HZ [get_bd_pins ps/pl_clk0]]
     emit core_clock_hz $hz
     if {abs($hz-99990005)>2} {error "Unexpected preset-derived 100 MHz clock"}
@@ -155,7 +184,7 @@ set rc [catch {
     set top [open system_full.sv w]
     puts $top "module system_full();\n$wires"
     puts $top "system_wrapper ps ([join $connections ,]);"
-    puts $top "hsa_shell_bringup_top tester ([join $core_connections ,]);\nendmodule"
+    puts $top "hsa_shell_bringup_top #(.SHELL_VARIANT($shell_variant)) tester ([join $core_connections ,]);\nendmodule"
     close $top
     add_files system_full.sv
     set_property top system_full [current_fileset]
@@ -164,6 +193,11 @@ set rc [catch {
     wait_on_run synth_1
     emit synth_status [get_property STATUS [get_runs synth_1]]
     if {[get_property PROGRESS [get_runs synth_1]] ne "100%"} {error "Synthesis failed"}
+    # Vivado 2018.3 otherwise promotes a 1024-load read-data enable LUT to
+    # BUFGCE (Place 46-35), causing PDRC-153 on a non-clock control net.
+    # Keep ordinary fanout replication; disable only optional BUFG insertion.
+    set_property -name {STEPS.PLACE_DESIGN.ARGS.MORE OPTIONS} -value {-no_bufg_opt} -objects [get_runs impl_1]
+    emit place_no_bufg_opt 1
     launch_runs impl_1 -to_step route_design -jobs 2
     wait_on_run impl_1
     emit impl_status [get_property STATUS [get_runs impl_1]]
@@ -188,10 +222,12 @@ set rc [catch {
     set latches [get_cells -quiet -hier -filter {REF_NAME =~ LD*}]
     set blackboxes [get_cells -quiet -hier -filter {IS_BLACKBOX == 1}]
     set errors [get_drc_violations -quiet -filter {SEVERITY == Error}]
+    set violations [get_drc_violations -quiet]
     emit latch_count [llength $latches]
     emit blackbox_count [llength $blackboxes]
     emit drc_error_count [llength $errors]
-    if {[llength $latches] || [llength $blackboxes] || [llength $errors]} {error "Latch/blackbox/DRC failure"}
+    emit drc_violation_count [llength $violations]
+    if {[llength $latches] || [llength $blackboxes] || [llength $violations]} {error "Latch/blackbox/DRC failure"}
     write_checkpoint routed.dcp
     write_bitstream -force hsa_shell.bit
     set bif [open hsa_shell.bif w]

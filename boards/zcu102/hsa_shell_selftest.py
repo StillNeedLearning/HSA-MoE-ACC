@@ -17,7 +17,9 @@ import ctypes
 from datetime import datetime, timezone
 import difflib
 import hashlib
+import importlib.util
 import json
+import math
 import mmap
 import os
 from pathlib import Path
@@ -105,6 +107,143 @@ def perf_decode(words):
         raise ValueError("Invalid perf record")
     return {"valid": bool(words[0]), "busy_cycles": words[1] | words[2] << 32,
             "stall_cycles": words[3] | words[4] << 32, "commits": words[5] | words[6] << 32}
+
+
+def stream_pattern(channel, row):
+    need(channel in (0, 1) and 0 <= row < CHANNEL // 64, "Stream address/channel invalid")
+    base = row ^ (0x9e3779b9 if channel else 0x13579bdf)
+    return struct.pack("<16I", *((base + lane * 0x01020305) & 0xffffffff for lane in range(16)))
+
+
+def stream_checksum(data, channel):
+    need(channel in (0, 1) and len(data) % 64 == 0, "Whole stream lines required")
+    value = 0x13579bdf ^ channel
+    for words in struct.iter_unpack("<16I", data):
+        value = ((value << 1) | (value >> 31)) & 0xffffffff
+        for word in words:
+            value ^= word
+    return value
+
+
+def stream_args(source, dest, channels, rows, mode):
+    need(all(type(v) is int for v in (source, dest, channels, rows, mode)), "Integer stream arguments required")
+    need(channels in (1, 2, 3) and 1 <= rows <= 65536 and mode in (3, 4), "Stream mode/extent invalid")
+    need(min(source, dest) >= 0 and max(source, dest) + rows <= CHANNEL // 64, "Stream exceeds DDR aperture")
+    need(source + rows <= dest or dest + rows <= source, "Stream source/destination overlap")
+    return [source, dest, channels, rows, mode, 0, 0, 0]
+
+
+def bandwidth_gbs(byte_count, cycles, clock_hz):
+    need(all(type(v) is int and v > 0 for v in (byte_count, cycles, clock_hz)), "Positive measured counts required")
+    return byte_count * clock_hz / cycles / 1e9
+
+
+def measure_bandwidth(read, write, wait, memory, fence, clock_hz, out, report, power_path, seconds):
+    rows, source_row, dest_row = 65536, 1024, 131072
+    blobs = {ch: b"".join(stream_pattern(ch, source_row + row) for row in range(rows)) for ch in (0, 1)}
+    expected_write = {ch: b"".join(stream_pattern(ch, dest_row + row) for row in range(rows)) for ch in (0, 1)}
+    checks = {ch: stream_checksum(blobs[ch], ch) for ch in (0, 1)}
+    for ch in (0, 1):
+        start = ch * CHANNEL + source_row * 64
+        memory[start:start + len(blobs[ch])] = blobs[ch]
+    fence()
+    power = None
+    report["bandwidth"] = {"scope": "Device busy-cycle bandwidth, decimal GB/s; not host throughput",
+                           "clock_hz": clock_hz, "clock_source": "Linux pl0_ref clock framework",
+                           "counter_layout": {"ICOUNT": "mode3 checksum; mode4 completed rows",
+                                              "seq_stall_cycles": "nibbles: readHP0/readHP1/writeHP0/writeHP1 peaks",
+                                              "dma_stall_cycles": "native input backpressure cycles"},
+                           "cases": [], "power_available": False}
+    result = report["bandwidth"]
+    try:
+        spec = importlib.util.spec_from_file_location("stream_power_monitor", power_path)
+        power = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(power)
+        inventory = power.probe()
+        power.select_rails(inventory)
+        result.update(power_available=True, power_inventory=inventory, power_source_sha256=sha(power_path))
+    except (OSError, ValueError, ImportError, AttributeError) as exc:
+        result["power_unavailable_reason"] = repr(exc)
+        power = None
+
+    def idle_power():
+        if power is None:
+            return None
+        sampler = power.PowerSampler(inventory, interval=.1).start()
+        time.sleep(seconds)
+        return sampler.stop()
+
+    result["idle_before"] = idle_power()
+    for mode in (3, 4):
+        for channels in (1, 2, 3):
+            wait(0xe9, 0x69)
+            values = stream_args(source_row, dest_row, channels, rows, mode)
+            enabled = [ch for ch in (0, 1) if channels >> ch & 1]
+            total_rows = rows * len(enabled)
+            expected_crc = 0
+            for ch in enabled:
+                expected_crc ^= checks[ch]
+                start = ch * CHANNEL + dest_row * 64
+                if mode == 4:
+                    memory[start:start + len(expected_write[ch])] = bytes(len(expected_write[ch]))
+            for index, value in enumerate(values):
+                write(0x60 + index * 4, value)
+            fence()
+            trials = []
+            sampler = power.PowerSampler(inventory, interval=.1).start() if power else None
+            started = time.monotonic()
+            try:
+                while time.monotonic() - started < seconds:
+                    write(8, 4)
+                    write(8, 1)
+                    deadline = time.monotonic() + 5
+                    while True:
+                        status = read(12)
+                        need(not status & 0x12, "Stream reports ERROR/AXI_ERR; preserve DDR")
+                        if status & 0xe9 == 0xe9:
+                            snapshots = perf_snapshot(read, write)
+                            if snapshots[0]["commits"] == 1 and snapshots[1]["commits"] == total_rows:
+                                break
+                        need(time.monotonic() < deadline, "Stream completion timeout; preserve DDR")
+                        time.sleep(.0001)
+                    crc = read(0x20)
+                    need(crc == (expected_crc if mode == 3 else total_rows), "Stream CRC/line count mismatch")
+                    cycles = snapshots[0]["busy_cycles"]
+                    need(cycles > 0 and cycles == snapshots[1]["busy_cycles"], "Stream cycle counters differ")
+                    packed_peak = snapshots[0]["stall_cycles"]
+                    peaks = [(packed_peak >> (4 * (ch + (2 if mode == 4 else 0)))) & 15 for ch in (0, 1)]
+                    need(all(0 < peaks[ch] <= 4 for ch in enabled), "Invalid physical AXI high-water mark")
+                    need(all(peaks[ch] == 0 for ch in (0, 1) if ch not in enabled), "Disabled HP emitted stream")
+                    trials.append({"cycles": cycles, "bytes": total_rows * 64, "crc_or_rows": crc,
+                                   "gb_per_s": bandwidth_gbs(total_rows * 64, cycles, clock_hz), "peaks": peaks})
+                    write(8, 0)
+                    wait(0xe9, 0x69)
+                elapsed = time.monotonic() - started
+            finally:
+                sampled = sampler.stop() if sampler else None
+            fence()
+            for ch in enabled:
+                start = ch * CHANNEL + source_row * 64
+                need(memory[start:start + len(blobs[ch])] == blobs[ch], "Stream source changed")
+                if mode == 4:
+                    start = ch * CHANNEL + dest_row * 64
+                    need(memory[start:start + len(expected_write[ch])] == expected_write[ch],
+                         "Full write image differs")
+            total_bytes = sum(t["bytes"] for t in trials)
+            total_cycles = sum(t["cycles"] for t in trials)
+            case = {"evidence": "board", "mode": "read" if mode == 3 else "write", "channels": channels,
+                    "rows_per_channel": rows, "trials": trials, "last_perf": snapshots, "host_seconds": elapsed,
+                    "device_gb_per_s": bandwidth_gbs(total_bytes, total_cycles, clock_hz),
+                    "host_gb_per_s": total_bytes / elapsed / 1e9,
+                    "hardware_busy_fraction": total_cycles / clock_hz / elapsed,
+                    "power": sampled, "power_scope": "Repeated jobs including host gaps; PL core rails",
+                    "crc_checked": mode == 3, "full_write_checked": mode == 4, "passed": True}
+            result["cases"].append(case)
+            save(out / "report.json", report)
+            print(json.dumps({"mode": case["mode"], "channels": channels,
+                              "device_gb_per_s": case["device_gb_per_s"],
+                              "power_available": sampled is not None}), flush=True)
+    result["idle_after"] = idle_power()
 
 
 def perf_snapshot(read, write=None):
@@ -208,7 +347,7 @@ def ps_preflight(fd):
     return info
 
 
-def board(out):
+def board(out, bandwidth=False, power_path=None, seconds=6):
     report = {"schema": "hsa-shell-bringup-v1", "passed": False, "evidence": "board", "cases": [],
               "source_sha256": sha(__file__), "kernel": platform.release(), "python": platform.python_version(),
               "full_shell_acceptance": False, "known_limitations": [],
@@ -216,7 +355,11 @@ def board(out):
     registers = memory = None
     fd = None
     verified = False
+    lock = None
     try:
+        import fcntl
+        lock = open("/run/hsa-shell-bringup.lock", "a")
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         report["boot_id"] = board_preflight()
         fence = Fence()
         fd = os.open("/dev/mem", os.O_RDWR | os.O_SYNC)
@@ -303,6 +446,11 @@ def board(out):
         report["scope"] = "Real Shell/BIST DDR loopback, not hsa_core or model performance"
         report["passed"] = True
         report["full_shell_acceptance"] = True
+        if bandwidth:
+            report["passed"] = False
+            measure_bandwidth(read, write, wait, memory, fence, report["ps_preflight"]["pl0_rate_hz"],
+                              out, report, power_path or Path(__file__).with_name("power_monitor.py"), seconds)
+            report["passed"] = True
         validate_report(report)
     except Exception as exc:
         report["error"] = f"{type(exc).__name__}: {exc}"
@@ -317,6 +465,8 @@ def board(out):
             registers.close()
         if fd is not None:
             os.close(fd)
+        if lock is not None:
+            lock.close()
         save(out / "report.json", report)
         print(out / "report.json", flush=True)
 
@@ -334,24 +484,39 @@ def testbench():
 module tb_hsa_shell_bringup;
   import hsa_config_pkg::*;
   localparam config_t C=preset(0);
+  parameter int VARIANT=2;
+  localparam bit BENCH=1;
+  localparam int MEM_LATENCY=30;
 ''' + "\n".join(declarations) + '''
   logic clk=0,rst=1;
   assign aclk=clk;
   assign aresetn=!rst;
   wire hp_rst_n=aresetn;
   always #5 clk<=~clk;
-  initial begin #1000000; $fatal(1,"watchdog"); end
-  hsa_shell_bringup_top dut(.*);
+  initial begin #100000000; $fatal(1,"watchdog"); end
+  hsa_shell_bringup_top #(.SHELL_VARIANT(VARIANT)) dut(.*);
   wire run=dut.run,load_req=dut.load_req,clear_req=dut.clear_req;
   wire [1:0] n_rvalid=dut.n_rvalid;
   wire [1023:0] n_rdata=dut.n_rdata;
 ''' + model + tasks + '''
+  function automatic logic [511:0] golden_line(input int ch,input int row);
+    logic [511:0] data;
+    for(int lane=0;lane<16;lane++)
+      data[lane*32+:32]=(32'(row)^(ch==1?32'h9e3779b9:32'h13579bdf))+32'(lane*32'h01020305);
+    return data;
+  endfunction
+
   logic [31:0] value;
   int wanted;
   initial begin
     s_axil_arvalid=0;s_axil_araddr=0;s_axil_arprot=0;s_axil_awvalid=0;s_axil_awaddr=0;s_axil_awprot=0;
     s_axil_wvalid=0;s_axil_wdata=0;s_axil_wstrb=0;s_axil_bready=0;s_axil_rready=0;
-    for(int i=0;i<2;i++) begin read_count[i]=0;last_read[i]=0;ar_count[i]=0;aw_count[i]=0;end
+    check_reads=0;
+    for(int ch=0;ch<2;ch++) for(int i=0;i<128;i++) expected_reads[ch][i]=0;
+    for(int i=0;i<2;i++) begin
+      checked[i]=0;r_debts[i]=0;w_debts[i]=0;r_peak[i]=0;w_peak[i]=0;
+      read_count[i]=0;last_read[i]=0;ar_count[i]=0;aw_count[i]=0;
+    end
     ticks(4);rst=0;ticks(10);
     csr_read(0,value);assert(value==32'h48534131);
     csr_write('h010,0);csr_write('h014,1);
@@ -379,6 +544,63 @@ module tb_hsa_shell_bringup;
       $display("PASS LOOPBACK channels=%0d mask=%0d rows=3",channels,mode);
     end
     $display("PASS BRINGUP NINE LOOPBACK CASES");
+    for(int mode=3;mode<=4;mode++) for(int channels=1;channels<=3;channels++) begin
+      logic [31:0] crc[2],folded,expected_crc,lcg;
+      int rows;
+      rows=64;
+      csr_write(8,0);ticks(5);csr_write(8,4);
+      lcg=32'hbead1234;
+      for(int w=0;w<128;w++) for(int lane=0;lane<4;lane++) begin
+        lcg=lcg*32'd1664525+32'd1013904223;memory_words[w][lane*32+:32]=lcg;
+      end
+      expected_crc=0;
+      for(int ch=0;ch<2;ch++) if(((channels>>ch)&1)!=0) begin
+        crc[ch]=32'h13579bdf^32'(ch);
+        for(int row=0;row<rows;row++) begin
+          folded=0;
+          for(int beat=0;beat<4;beat++) for(int lane=0;lane<4;lane++)
+            folded=folded^memory_words[ch*64+(row%16)*4+beat][lane*32+:32];
+          crc[ch]={crc[ch][30:0],crc[ch][31]}^folded;
+        end
+        expected_crc=expected_crc^crc[ch];
+      end
+      csr_write('h060,0);csr_write('h064,128);csr_write('h068,32'(channels));
+      csr_write('h06c,32'(rows));csr_write('h070,32'(mode));
+      csr_write('h074,0);csr_write('h078,0);csr_write('h07c,0);
+      csr_write(8,1);
+      wanted=rows*(channels==3?2:1);value=0;
+      while(value!=32'(wanted)) begin csr_write('h080,1);csr_read('h134,value);end
+      ticks(5);csr_read('h00c,value);assert((value&32'he9)==32'he9 && (value&32'h12)==0);
+      csr_read('h020,value);
+      if(mode==3) begin assert(value==expected_crc);end else begin assert(value==32'(wanted));end
+      if(mode==4) for(int ch=0;ch<2;ch++) if(((channels>>ch)&1)!=0) for(int row=0;row<16;row++) begin
+        logic [511:0] expected_data;
+        expected_data=golden_line(ch,128+rows-16+row);
+        for(int beat=0;beat<4;beat++)
+          assert(memory_words[ch*64+row*4+beat]==expected_data[beat*128+:128]) else $fatal(1,"stream pattern mismatch");
+      end
+      csr_write('h080,1);csr_read('h10c,value);
+      for(int ch=0;ch<2;ch++) begin
+        assert(((value>>(4*(ch+(mode==4?2:0))))&15)==32'(((channels>>ch)&1)!=0?(VARIANT==2?4:1):0))
+          else $fatal(1,"stream physical high-water mismatch");
+      end
+      $display("PASS STREAM mode=%0d channels=%0d rows=%0d VARIANT=%0d",mode,channels,rows,VARIANT);
+    end
+    if(VARIANT==2) begin
+      csr_write(8,0);ticks(5);csr_write(8,4);
+      csr_write('h060,0);csr_write('h064,131072);csr_write('h068,3);
+      csr_write('h06c,65536);csr_write('h070,4);csr_write(8,1);
+      value=0;
+      while(value!=131072) begin csr_write('h080,1);csr_read('h134,value);end
+      ticks(5);csr_read('h020,value);assert(value==131072);
+      csr_read('h00c,value);assert((value&32'he9)==32'he9 && (value&32'h12)==0);
+      for(int ch=0;ch<2;ch++) for(int row=0;row<16;row++) begin
+        logic [511:0] expected_data;
+        expected_data=golden_line(ch,131072+65536-16+row);
+        for(int beat=0;beat<4;beat++) assert(memory_words[ch*64+row*4+beat]==expected_data[beat*128+:128]);
+      end
+      $display("PASS STREAM WRITE 65536 PER CHANNEL WDONE WRAP");
+    end
     $finish;
   end
 endmodule
@@ -398,22 +620,30 @@ def rtl_test(out):
     common = ["--sv", "-Wall", "-Wno-UNUSEDPARAM", "-Wno-UNUSEDSIGNAL", "-f",
               "rtl/filelists/hsa_zcu102_shell.f", TOP]
     commands = []
-    steps = [
-        ("lint", base + ["verilator", "--lint-only", *common, "--top-module", "hsa_shell_bringup_top"]),
-        ("compile", base + ["verilator", "--binary", *common, "--timing", "--assert", "-Wno-TIMESCALEMOD",
-                            "--top-module", "tb_hsa_shell_bringup", str(tb.relative_to(ROOT)).replace("\\", "/"),
-                            "-Mdir", str((out / "obj").relative_to(ROOT)).replace("\\", "/"), "-j", "2"]),
-        ("simulate", base + [str((out / "obj/Vtb_hsa_shell_bringup").relative_to(ROOT)).replace("\\", "/")])]
+    steps = [("lint", base + ["verilator", "--lint-only", *common, "--top-module", "hsa_shell_bringup_top"])]
+    for variant in (1, 2):
+        obj = out / ("obj" + str(variant))
+        compile_args = base + ["verilator", "--binary", *common, "--timing", "--assert", "-Wno-TIMESCALEMOD",
+                               "--top-module", "tb_hsa_shell_bringup", "-GVARIANT=" + str(variant),
+                               str(tb.relative_to(ROOT)).replace("\\", "/"), "-Mdir",
+                               str(obj.relative_to(ROOT)).replace("\\", "/"), "-j", "2"]
+        executable = str((obj / "Vtb_hsa_shell_bringup").relative_to(ROOT)).replace("\\", "/")
+        steps.extend([("compile-v" + str(variant), compile_args), ("simulate-v" + str(variant), base + [executable])])
     for name, args in steps:
         row = command(args, out, name)
         commands.append(row)
         save(out / "report.json", {"schema": "hsa-shell-bringup-v1", "passed": False,
                                    "evidence": "rtl", "cases": [], "commands": commands})
         need(row["exit_code"] == 0, f"{name} failed: {out / (name + '.log')}")
-    log = (out / "simulate.log").read_bytes()
-    need(b"PASS BRINGUP NINE LOOPBACK CASES" in log and log.count(b"PASS LOOPBACK") == 9, "Missing RTL PASS")
+    for variant in (1, 2):
+        log = (out / ("simulate-v" + str(variant) + ".log")).read_bytes()
+        need(b"PASS BRINGUP NINE LOOPBACK CASES" in log and log.count(b"PASS LOOPBACK") == 9, "Missing BIST PASS")
+        need(log.count(b"PASS STREAM mode=") == 6, "Missing stream smoke PASS")
+        if variant == 2:
+            need(b"PASS STREAM WRITE 65536 PER CHANNEL WDONE WRAP" in log, "Missing 16-bit wrap PASS")
     save(out / "report.json", {"schema": "hsa-shell-bringup-v1", "passed": True, "evidence": "rtl",
-                               "cases": ["channels 1/2/3 x masks 0/1/2"], "commands": commands})
+                               "cases": ["V1/V2: channels 1/2/3 x masks 0/1/2", "V1/V2: read/write x channels 1/2/3",
+                                         "V2: 65536 write rows/channel with WDONE wrap"], "commands": commands})
     print(out / "report.json", flush=True)
 
 
@@ -434,9 +664,10 @@ def drive_alias():
             subprocess.run(["subst", drive, "/D"], check=True)
 
 
-def build(out):
+def build(out, shell_variant=2):
     report = {"schema": "hsa-shell-bringup-v1", "passed": False, "evidence": "implementation", "cases": [],
-              "git": git_info(), "board_tested": False, "source_sha256": {p: sha(ROOT / p) for p in (
+              "git": git_info(), "board_tested": False, "shell_variant": shell_variant,
+              "source_sha256": {p: sha(ROOT / p) for p in (
                   SHELL, TOP, TCL, "boards/zcu102/hsa_shell_selftest.py")}}
     save(out / "report.json", report)
     for name in report["source_sha256"]:
@@ -446,7 +677,7 @@ def build(out):
     with drive_alias() as alias:
         work = alias / out.relative_to(ROOT)
         args = ["D:/Xilinx/Vivado/2018.3/bin/vivado.bat", "-mode", "batch", "-notrace", "-source", alias / TCL,
-                "-tclargs", work]
+                "-tclargs", work, shell_variant]
         report["process"] = command(args, out, "vivado")
     try:
         file = out / "metrics.tsv"
@@ -456,7 +687,8 @@ def build(out):
              "Vivado failed; inspect metrics.tsv and vivado.log")
         metrics = report["metrics"]
         need(float(metrics["wns_ns"]) >= 0 and float(metrics["tns_ns"]) == 0 and
-             metrics["latch_count"] == "0", "Implementation acceptance failed")
+             metrics["latch_count"] == "0" and metrics["drc_violation_count"] == "0",
+             "Implementation acceptance failed")
         report["artifacts"] = {p.name: {"bytes": p.stat().st_size, "sha256": sha(p)} for p in (
             out / "hsa_shell.bit", out / "hsa_shell.bit.bin", out / "impl_utilization.rpt",
             out / "impl_timing_summary.rpt")}
@@ -468,6 +700,27 @@ def build(out):
 
 
 class UnitTests(unittest.TestCase):
+    def test_stream_patterns_and_checksum(self):
+        self.assertEqual(struct.unpack("<I", stream_pattern(0, 0)[:4])[0], 0x13579bdf)
+        self.assertEqual(struct.unpack("<I", stream_pattern(1, 1)[:4])[0], 0x9e3779b8)
+        data = b"".join(stream_pattern(0, row) for row in range(65))
+        changed = bytearray(data)
+        changed[100] ^= 1
+        self.assertNotEqual(stream_checksum(data, 0), stream_checksum(changed, 0))
+        with self.assertRaises(RuntimeError):
+            stream_checksum(b"short", 0)
+
+    def test_stream_extents_and_bandwidth(self):
+        self.assertEqual(stream_args(1024, 131072, 3, 65536, 4), [1024, 131072, 3, 65536, 4, 0, 0, 0])
+        for values in [(0, 1, 3, 65536, 4), (0, 131072, 4, 65536, 4), (0, 131072, 3, 65537, 4),
+                       (0, 131072, 3, 64, 5), (CHANNEL // 64, 0, 1, 1, 3)]:
+            with self.assertRaises(RuntimeError):
+                stream_args(*values)
+        self.assertEqual(bandwidth_gbs(640000, 100000, 99990000), .639936)
+        with self.assertRaises(RuntimeError):
+            bandwidth_gbs(64, 0, 99990000)
+        self.assertEqual((0x0001 - 0xfffe) & 0xffff, 3)
+
     def test_mmio_store_without_scalar_setter(self):
         mapping = bytearray(4096)
         calls = []
@@ -551,11 +804,16 @@ def main():
     for name in ("self-test", "rtl-test", "build", "board"):
         mode.add_argument("--" + name, action="store_true")
     parser.add_argument("--output-dir", type=Path)
+    parser.add_argument("--bandwidth", action="store_true")
+    parser.add_argument("--power-monitor", type=Path)
+    parser.add_argument("--power-seconds", type=float, default=6)
+    parser.add_argument("--shell-variant", type=int, choices=(1, 2), default=2)
     args = parser.parse_args()
     directory = args.output_dir
     if args.board and directory is None:
-        directory = Path.cwd() / ("hsa-shell-board-" + stamp())
-    out = fresh("hsa-shell-bitstream-" if args.build else "hsa-shell-selftest-", directory)
+        directory = Path.cwd() / (("output/hsa-shell-v2-board-" if args.bandwidth else "hsa-shell-board-") + stamp())
+    need(math.isfinite(args.power_seconds) and args.power_seconds >= 5, "Power window must be finite and >= 5s")
+    out = fresh("hsa-shell-v2-bitstream-" if args.build else "hsa-shell-selftest-", directory)
     if args.self_test:
         result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(UnitTests))
         save(out / "report.json", {"schema": "hsa-shell-bringup-v1", "evidence": "pc-unit",
@@ -566,9 +824,9 @@ def main():
     if args.rtl_test:
         rtl_test(out)
     elif args.build:
-        build(out)
+        build(out, args.shell_variant)
     else:
-        board(out)
+        board(out, args.bandwidth, args.power_monitor, args.power_seconds)
     return 0
 
 

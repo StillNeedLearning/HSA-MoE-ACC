@@ -17,7 +17,8 @@ module hsa_zcu102_shell import hsa_config_pkg::*; #(
   parameter int VARIANT = 0,
   parameter bit COMMON_CLOCK = 1'b1,
   parameter logic [39:0] DDR_BASE = 40'h0020000000,
-  parameter logic [39:0] CHANNEL_BYTES = 40'h0020000000
+  parameter logic [39:0] CHANNEL_BYTES = 40'h0020000000,
+  parameter int MAX_OUTSTANDING = 4
 ) (
   input  logic clk,
   input  logic rst,
@@ -274,7 +275,7 @@ module hsa_zcu102_shell import hsa_config_pkg::*; #(
     assign m_hp1_wlast = '0;
   end else if (VARIANT == 0) begin : g_reference
     $error("HSA_MISSING_zcu102_shell_reference");
-  end else if (VARIANT == 1) begin : g_base
+  end else if (VARIANT == 1 || VARIANT == 2) begin : g_base
     // This variant REQUIRES clk=ctrl_clk=hp_clk, not merely equal frequencies.
     // Future asynchronous integration must replace this boundary with AXI CDC,
     // reset handshakes and data FIFOs; independent multibit synchronizers are unsafe.
@@ -506,6 +507,7 @@ module hsa_zcu102_shell import hsa_config_pkg::*; #(
       end
     end
 
+    if (VARIANT == 1) begin : g_single
     for (genvar p = 0; p < 2; p++) begin : g_hp
       // One physical transaction at a time: native read order cannot be inverted.
       typedef enum logic [2:0] {IDLE, AR, READ, WRITE, RESP} state_t;
@@ -607,6 +609,173 @@ module hsa_zcu102_shell import hsa_config_pkg::*; #(
             end
           end else if (beat != 3) beat <= beat + 1'b1;
         end
+      end
+    end
+    end
+    else begin : g_experiment
+      if (MAX_OUTSTANDING < 1 || MAX_OUTSTANDING > 16) begin : g_bad_depth
+        $error("HSA_CFG_shell_outstanding_depth");
+      end
+      for (genvar p = 0; p < 2; p++) begin : g_hp
+        // Same AXI ID (zero) => AXI orders R bursts and B responses per HP.
+        // Owner tags retain per-native-channel order when PROFILE_B merges ports.
+        logic rr = 0, selected, launch, room;
+        logic [40:0] candidate;
+        logic ar_pending = 0, ar_owner = 0, ar_drop = 0;
+        logic [39:0] ar_address = 0;
+        int unsigned rhead = 0, rtail = 0, rcount = 0;
+        logic [MAX_OUTSTANDING-1:0] r_owner = '0, r_drop = '0;
+        logic [1:0] rbeat = 0;
+        logic read_bad = 0;
+        logic [383:0] assembled = 0;
+        int unsigned whead = 0, wtail = 0, awhead = 0, datahead = 0;
+        int unsigned wcount = 0, awtodo = 0, wtodo = 0;
+        logic [1:0] wbeat = 0;
+        logic [MAX_OUTSTANDING-1:0] w_owner = '0, aw_sent = '0, data_sent = '0;
+        logic [MAX_OUTSTANDING-1:0][39:0] w_address = '0;
+        logic [MAX_OUTSTANDING-1:0][511:0] w_payload = '0;
+        logic [MAX_OUTSTANDING-1:0][63:0] w_enables = '0;
+        wire rpush = arvalid[p] && arready[p];
+        wire rpop = rvalid[p] && rready[p] && rlast[p];
+        wire apop = awvalid[p] && awready[p];
+        wire dpop = wvalid[p] && wready[p] && wlast[p];
+        wire bpop = bvalid[p] && bready[p];
+        wire address_bad = candidate[40] || {10'd0, ca[selected], 6'd0} >= {1'b0, CHANNEL_BYTES};
+        wire wpush = launch && cw[selected] && !address_bad;
+        function automatic int unsigned next_slot(input int unsigned slot);
+          return slot == MAX_OUTSTANDING-1 ? 0 : slot + 1;
+        endfunction
+        function automatic logic eligible(input logic ch);
+          return cv[ch] && (cw[ch] ? dv[ch] && wcount < MAX_OUTSTANDING :
+                           !ar_pending && rcount < MAX_OUTSTANDING);
+        endfunction
+        always_comb begin
+          selected = 1'(p);
+          if (C.HP_COUNT == 1) begin
+            selected = rr;
+            if (!eligible(rr)) selected = ~rr;
+          end
+          room = eligible(selected);
+          launch = p < C.HP_COUNT && accept_native && room;
+          candidate = {1'b0, DDR_BASE} + (selected ? {1'b0, CHANNEL_BYTES} : 41'd0) +
+                      {10'd0, ca[selected], 6'd0};
+          consume_c[p] = 0;
+          consume_d[p] = 0;
+          if (launch) begin
+            consume_c[p][selected] = 1;
+            consume_d[p][selected] = cw[selected];
+          end
+        end
+        assign bridge_idle[p] = rcount == 0 && !ar_pending && wcount == 0;
+        assign write_idle[p] = wcount == 0;
+        assign arvalid[p] = hp_rst_n && ar_pending;
+        assign araddr[p] = ar_address;
+        assign rready[p] = hp_rst_n && rcount != 0;
+        assign awvalid[p] = hp_rst_n && awtodo != 0;
+        assign awaddr[p] = w_address[awhead];
+        assign wvalid[p] = hp_rst_n && wtodo != 0;
+        assign wdata[p] = w_payload[datahead][wbeat*128 +: 128];
+        assign wstrb[p] = w_enables[datahead][wbeat*16 +: 16];
+        assign wlast[p] = wbeat == 3;
+        assign bready[p] = hp_rst_n && wcount != 0 && aw_sent[whead] && data_sent[whead];
+        // Never reset these debts on core/control reset. All accepted native
+        // writes (including queued AW/W) drain; presented AR remains stable.
+        // Quiesce blocks new admission and poisons every old read generation.
+        initial begin errors[p] = 0; completed[p] = 0; rv[p] = 0; read_data[p] = 0; end
+        always_ff @(posedge clk) begin
+          rv[p] <= 0;
+          read_data[p] <= 0;
+          for (int ch = 0; ch < 2; ch++) begin
+            if ((bpop && w_owner[whead] == 1'(ch)) ||
+                (launch && address_bad && cw[selected] && selected == 1'(ch)))
+              completed[p][ch*16 +: 16] <= completed[p][ch*16 +: 16] +
+                16'(bpop && w_owner[whead] == 1'(ch)) +
+                16'(launch && address_bad && cw[selected] && selected == 1'(ch));
+          end
+          if (quiesce) begin r_drop <= '1; ar_drop <= 1; end
+          if (reset_pending && !reset_now && all_idle) begin
+            errors[p] <= 0;
+            completed[p] <= 0;
+          end
+          case ({rpush,rpop})
+            2'b10: rcount <= rcount + 1;
+            2'b01: rcount <= rcount - 1;
+            default: ;
+          endcase
+          case ({wpush,bpop})
+            2'b10: wcount <= wcount + 1;
+            2'b01: wcount <= wcount - 1;
+            default: ;
+          endcase
+          case ({wpush,apop})
+            2'b10: awtodo <= awtodo + 1;
+            2'b01: awtodo <= awtodo - 1;
+            default: ;
+          endcase
+          case ({wpush,dpop})
+            2'b10: wtodo <= wtodo + 1;
+            2'b01: wtodo <= wtodo - 1;
+            default: ;
+          endcase
+          if (launch) begin
+            rr <= ~selected;
+            if (address_bad) begin
+              errors[p][selected] <= 1;
+            end else if (cw[selected]) begin
+              w_owner[wtail] <= selected;
+              w_address[wtail] <= candidate[39:0];
+              w_payload[wtail] <= data_buf[selected];
+              w_enables[wtail] <= mask_buf[selected];
+              aw_sent[wtail] <= 0;
+              data_sent[wtail] <= 0;
+              wtail <= next_slot(wtail);
+            end else begin
+              ar_pending <= 1;
+              ar_address <= candidate[39:0];
+              ar_owner <= selected;
+              ar_drop <= 0;
+            end
+          end
+          if (rpush) begin
+            ar_pending <= 0;
+            r_owner[rtail] <= ar_owner;
+            r_drop[rtail] <= ar_drop || quiesce;
+            rtail <= next_slot(rtail);
+          end
+          if (apop) begin aw_sent[awhead] <= 1; awhead <= next_slot(awhead); end
+          if (wvalid[p] && wready[p]) begin
+            if (wlast[p]) begin
+              data_sent[datahead] <= 1;
+              datahead <= next_slot(datahead);
+              wbeat <= 0;
+            end else wbeat <= wbeat + 1'b1;
+          end
+          if (bpop) begin
+            if (bresp[p] != 0 || bid[p] != 0) errors[p][w_owner[whead]] <= 1;
+            whead <= next_slot(whead);
+          end
+          if (rvalid[p] && rready[p]) begin
+            if (rbeat < 3) assembled[rbeat*128 +: 128] <= rdata[p];
+            if (rresp[p] != 0 || rid[p] != 0 || rlast[p] != (rbeat == 3)) begin
+              read_bad <= 1;
+              errors[p][r_owner[rhead]] <= 1;
+            end
+            if (rlast[p]) begin
+              if (!quiesce && !r_drop[rhead] && !read_bad && rbeat == 3 && rresp[p] == 0 && rid[p] == 0) begin
+                rv[p][r_owner[rhead]] <= 1;
+                read_data[p][r_owner[rhead]*512 +: 512] <= {rdata[p],assembled[383:0]};
+              end
+              rhead <= next_slot(rhead);
+              rbeat <= 0;
+              read_bad <= 0;
+              assembled <= 0;
+            end else if (rbeat != 3) rbeat <= rbeat + 1'b1;
+          end
+        end
+        `ifndef SYNTHESIS
+        assert property (@(posedge clk) rcount <= MAX_OUTSTANDING && wcount <= MAX_OUTSTANDING);
+        assert property (@(posedge clk) awtodo <= wcount && wtodo <= wcount);
+        `endif
       end
     end
     assign m_hp0_arvalid = arvalid[0];

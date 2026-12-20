@@ -234,3 +234,109 @@ PC 与板端 `hsa_shell_selftest.py --self-test` 均 8/8 通过；
 本次 boot_id 为 `810e3cdf-926f-487e-b345-0c579ab11912`；
 板端日期仍为 2022 年，使用本机 UTC 采集目录与 boot_id 关联证据。
 此处验收范围是 Shell/BIST 及两条快照路径，不代表 hsa_core 或模型推理性能。
+
+## 多在途桥接：VARIANT=2
+
+端口和 CSR 映射不变，参数新增 `MAX_OUTSTANDING=4`，允许 1～16。
+`HSA_SCAFFOLD=1` 和 VARIANT=0 的缺失诊断保持不变。
+两种实现共用 `g_base` 的 CSR、native 输入缓冲、校准门控和排空控制；
+原单事务桥的完整代码保留在 `g_single`，新实现位于 `g_base.g_experiment`。
+COMMON_CLOCK=1 仍要求三个接口实际同源，不提供异步 CDC 功能。
+
+每个物理 HP 有独立的读、写 credit 池，默认可同时保留四笔读和四笔写：
+
+- AR 使用保持寄存器，地址在反压期间不变；握手后进入读 owner/drop 环形队列。
+  所有 AXI ID 固定为 0，依靠 AXI 同 ID 保序接收四拍 R，按 owner 发布完整 512-bit 数据。
+  单个拼接器处理队首返回，不把一条突发的四拍拆成四个事务。
+- 写槽保存地址、512-bit payload、64-bit 字节掩码及 owner。
+  AW 发射、W 四拍发送、B 回收各有独立队首和计数。
+  W 不依赖 B 才启动下一槽，AW 可以在 W 被阻塞时前进四槽；
+  只有对应 AW/W 都握手完成才接收该槽 B，按 owner 更新 16-bit n_wdone。
+- 正常 B 完成与范围错误完成若同拍命中相同通道，完成计数合并递增，避免 NBA 覆盖。
+  地址越界不发 AXI，并保留既有错误完成语义；任何错误均不能被计数归零掩盖。
+- PROFILE_B 的两个逻辑通道以 round-robin 合流到 HP0，共享该物理口的四个 credit；
+  HP1 不发送 AR/AW/W，也不置 BREADY/RREADY。
+
+FRZ-008：核/控制复位不清除外部债务。停止或错误后不再接纳新工作，
+已经呈现的 AR 保持有效，已入槽的 AW/W/B 写义务继续排空。
+所有旧读槽和待握手 AR 标记 drop，旧 R 只排空、不发布到下一轮。
+直到读写槽、输入缓冲和上游 idle 全部满足后，才能恢复校准并接受新 RUN。
+外部 PS AXI 硬复位若直接销毁响应，仍需平台协调重新初始化，不能凭空清账。
+不同方向是独立 AXI 流，不提供读写地址相关性追踪；有数据依赖时必须等待
+n_wdone/WR_IDLE 等完成屏障，不能以 AW 握手代替写入完成。
+
+### Verilator 实测
+
+WSL Ubuntu-24.04、Verilator 5.020，`--binary --sv --timing --assert`。
+VARIANT=1/2 × PROFILE_A/B 均通过原五类场景，原 VARIANT=1 的十项断言场景未删改。
+额外检查四笔读保序、读写队列同时各四笔在途、W 阻塞时四笔 AW 前进、
+B 错误后写排空及旧读丢弃、四笔旧读跨复位隔离，单 HP 下始终断言 HP1 零发射。
+默认深度 4 做完整功能验证；深度 2、8 本轮只做 lint，不宣称已做全部功能覆盖。
+
+微基准每逻辑通道发 64 笔读，再发 64 笔写，每笔 64 B，
+每方向共 8192 B。两种实现使用相同的排队 DDR 模型、相同地址/数据与输入次序：
+AR 接收后 30 拍产生首个 RVALID，末拍 W 接收后 30 拍产生 BVALID；
+R 每次传输后有一个空拍，W 可以连续，关闭随机反压。
+周期统计包含 native 输入握手、流水填充及尾部排空；读写分开统计。
+以下是该有限长度模型的 RTL 仿真结果，不能当作真板 DDR 带宽。
+
+| Profile | Variant | 读周期 | 写周期 | 聚合读 B/cycle | 聚合写 B/cycle | 读提速 | 写提速 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A，双 HP | 1 | 2499 | 2372 | 3.278 | 3.454 | 1× | 1× |
+| A，双 HP | 2 | 651 | 608 | 12.584 | 13.474 | 3.839× | 3.901× |
+| B，单 HP 合流 | 1 | 4995 | 4740 | 1.640 | 1.728 | 1× | 1× |
+| B，单 HP 合流 | 2 | 1275 | 1200 | 6.425 | 6.827 | 3.918× | 3.950× |
+
+微基准同时核对逐笔读数据顺序、最终写入数据和实际在途高水位，
+不只用一次握手计数代替完成检查。固定 64 笔的生产循环保留为运行时循环，
+避免 Verilator 5.020 在大量静态 fork 展开时生成缺少协程返回的包装函数；
+首次失败生成代码、异常调用栈和反汇编均保留，未手工修改生成的 C++ 充当通过证据。
+
+### Vivado 2018.3 同源 OOC A/B
+
+器件 xczu9eg-ffvb1156-2-e，PROFILE_A、深度 4。
+两种 VARIANT 都从本次相同最终 RTL 重新综合，未以历史数字替代本次 A/B。
+WNS 是综合后 core_clk 内部寄存器路径的 slack；没有布局布线和外部 IO delay，
+不能据此承诺真板 200/250 MHz 工作。
+
+| Variant | 目标 MHz | LUT | FF | BRAM tile | DSP | Latch | WNS ns | DRC violations | Critical Warning |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 100 | 3042 | 6835 | 0 | 0 | 0 | +7.458 | 0 | 0 |
+| 2 | 100 | 4258 | 11171 | 0 | 0 | 0 | +7.174 | 0 | 0 |
+| 1 | 200 | 3042 | 6835 | 0 | 0 | 0 | +2.458 | 0 | 0 |
+| 2 | 200 | 4258 | 11171 | 0 | 0 | 0 | +2.174 | 0 | 0 |
+| 1 | 250 | 3043 | 6835 | 0 | 0 | 0 | +1.492 | 0 | 0 |
+| 2 | 250 | 4262 | 11171 | 0 | 0 | 0 | +1.207 | 0 | 0 |
+
+队列 payload 采用寄存器保存，本轮 BRAM 用量为零；并发收益伴随 LUT/FF 增加。
+零 Critical Warning 不等于零普通 Warning，原有 elaboration-system-task 等普通告警保留在日志中。
+
+### 命令与证据
+
+检查脚本和 `rtl/zcu102_shell_ooc.tcl` 均未修改。
+前者完整退出码 0，并输出 `PASS structural checks only`；当前仓库实际日志为
+23 条正向检查、24 条 REJECT OK，另有最终 PASS 汇总行，与任务文字中的历史计数口径不同。
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File rtl/scripts/check_rtl.ps1 -Distribution Ubuntu-24.04
+```
+
+WSL 内从仓库根目录执行（每次使用新的 Mdir、日志和 REPORT 路径）：
+
+```sh
+verilator --binary --sv --timing --assert -j 2 -CFLAGS -O0 \
+  -Wno-fatal -Wno-UNUSEDSIGNAL -Wno-UNUSEDPARAM -Wno-TIMESCALEMOD \
+  -f rtl/filelists/hsa_zcu102_shell.f tests/rtl/tb_hsa_zcu102_shell.sv \
+  --top-module tb_hsa_zcu102_shell -GVARIANT=2 -GPROFILE=0 -GBENCH=1 --Mdir "$OUT"
+"$OUT/Vtb_hsa_zcu102_shell" +REPORT="$OUT/bench.json"
+```
+
+VARIANT 换成 1、PROFILE 换成 2、BENCH=0 可复现其他组合；BENCH=0 跑功能场景。
+OOC 以原脚本运行 VARIANT=1；VARIANT=2 在忽略的 output 目录生成原脚本副本，
+仅将源码根路径固定到临时 ASCII 映射、generic 的 VARIANT=1 改为 2。
+以 Vivado `-mode batch -source 副本 -tclargs 0 10/5/4 独立输出目录` 运行，
+不修改已验收入口，也不在仓库根目录留下 journal 或工程。
+
+完整证据：`output/hsa-shell-v2-20261220T0433102677124Z/report.json`，
+包含每次退出码、四组微基准、六组 OOC 原始报告及源码指纹。
+本轮只验证 RTL 仿真与 OOC 综合，未构建新位流、未上板测试 VARIANT=2。
