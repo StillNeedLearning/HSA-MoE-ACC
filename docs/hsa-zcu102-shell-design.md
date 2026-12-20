@@ -191,3 +191,46 @@ PROFILE_B 将第一个参数改为 2；每个频点必须新建输出目录。
 全部失败尝试均保留在旧时间戳目录中，不用其结果替代修正后的有效基线。
 
 OOC 最终汇总：`output/hsa-shell-ooc-20261219T043746362900Z/report.json`，`passed=true`，包含六组实际命令、退出码、资源、WNS、控制驱动、报告指纹和回归证据。
+
+## 真板 SNAP 访问修复与双路径验收
+
+复用原位流，未改 RTL、BD 或驱动。HPM0 寄存器值 `0x800` 的
+位宽字段为 `[9:8]=00`，对应 32-bit，与 BD 和历史配置一致。
+不能把寄存器整体非零误读为 128-bit。
+
+故障发生在主机访问层：Python 3.10.6 的 `ctypes.c_uint32.value`
+setter 在写入前读取目标。GDB 捕获到 `_ctypes` 内的
+`ldr w5, [x20]`，故障虚拟地址 `0xfffff7fed080` 对应 CSR 的
+只写 SNAP 偏移 `0x80`；该地址没有读实现，读响应为 SLVERR。
+同场隔离探针中，ctypes 写 0/1 均退出 -7，而固定 32-bit STR
+写 0/1 均退出 0，STATUS 保持 `0x69`。
+已布线 DCP 导出的 LUT 真值表也确认：提交合法 SNAP 写入时
+BRESP 错误位为 0，写 1 的快照使能为 1，RUN=0/1 均成立。
+
+修复仅替换 Python CSR 写入路径：固定 AArch64
+`STR W1,[X0]; DSB SY; RET`，无目标预读；代码页先写后切换为 RX，
+执行前以普通内存验证。所有 CSR 写入及退出 STOP 均复用该路径。
+显式 SNAP 后先读其余 55 个字段，最后才读 `0x100`，避免后者的
+读触发行为掩盖显式 SNAP 是否成功；再与读触发快照逐字段比较。
+
+| 实板用例 | 每通道行数 | dma busy cycles | dma commits | 两种快照逐字段一致 |
+|---|---:|---:|---:|---|
+| HP0，全字节 | 4 | 190 | 4 | PASS |
+| HP1，全字节 | 4 | 190 | 4 | PASS |
+| 双 HP，全字节 | 8 | 803 | 16 | PASS |
+| 双 HP，偶字节 | 8 | 766 | 16 | PASS |
+| 双 HP，奇字节 | 8 | 777 | 16 | PASS |
+
+五组源数据、变换结果、未写掩码字节、HALTED/WR_IDLE、ICOUNT
+及八路 perf 记录均通过；仅 seq/dma 有效，其余六路保持 invalid。
+实板命令 `sudo python3 -B accept_snap.py` 中 BIST 子进程退出码为 0，
+报告 `full_shell_acceptance=true`、`known_limitations=[]`。
+PC 与板端 `hsa_shell_selftest.py --self-test` 均 8/8 通过；
+`pycodestyle --max-line-length=120 boards/zcu102/hsa_shell_selftest.py` 退出码 0。
+
+证据目录：`output/hsa-shell-snap-fixed-20261220T0352272221863Z/`，
+含汇总、原始实板报告、GDB 日志及可复现证据校验脚本。
+网表诊断保存在 `output/hsa-shell-snap-investigation-20261220T0322549774662Z/`。
+本次 boot_id 为 `810e3cdf-926f-487e-b345-0c579ab11912`；
+板端日期仍为 2022 年，使用本机 UTC 采集目录与 boot_id 关联证据。
+此处验收范围是 Shell/BIST 及两条快照路径，不代表 hsa_core 或模型推理性能。
