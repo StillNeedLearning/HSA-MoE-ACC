@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -eu
+base=$(cd "$(dirname "$0")" && pwd)/.runtime
+export LD_LIBRARY_PATH="$base/deps/lib/x86_64-linux-gnu:$base/deps/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-xcb}"
+exec "$base/qgc/squashfs-root/AppRun" "$@"

@@ -1,0 +1,2151 @@
+{
+  "profile": {
+    "version": "1.0",
+    "agent_id": "drone-01",
+    "kind": "quadcopter",
+    "state_uri": "agent://drone-01/state",
+    "frame": "ENU",
+    "position_unit": "m",
+    "home": "BASE",
+    "sites": [
+      "BASE",
+      "CHARGER",
+      "ZONE_A",
+      "ZONE_B",
+      "ZONE_C",
+      "TOWER",
+      "MEDBAY",
+      "DOCK"
+    ],
+    "can_fly": true,
+    "can_grasp": false,
+    "can_carry": true,
+    "max_payload_kg": 1,
+    "payload_limit_exclusive": true,
+    "capacity_wh": 60,
+    "wh_per_m": 0.21,
+    "reserve_pct": 20,
+    "inspection_sites": [
+      "ZONE_A",
+      "ZONE_B",
+      "ZONE_C",
+      "TOWER",
+      "MEDBAY",
+      "DOCK"
+    ],
+    "inspection_mode": "air",
+    "charger": "CHARGER",
+    "simulated_services": true,
+    "no_fly": [
+      {
+        "name": "\u5357\u533a\u8bbe\u5907\u697c",
+        "min_xy": [
+          2.5,
+          -4.5
+        ],
+        "max_xy": [
+          4.5,
+          -2.5
+        ]
+      }
+    ],
+    "cruise_altitude_m": [
+      2.5,
+      4.5
+    ],
+    "max_setpoint_speed_m_s": 1.2,
+    "max_vertical_setpoint_speed_m_s": 0.65,
+    "min_launch_battery_pct": 25,
+    "return_battery_pct": 20,
+    "watchdog_s": 1.0
+  },
+  "resource": {
+    "uri": "agent://drone-01/state",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "agent_id": {
+          "const": "drone-01"
+        },
+        "backend": {
+          "enum": [
+            "sitl",
+            "dry-run"
+          ]
+        },
+        "state": {
+          "enum": [
+            "idle",
+            "busy",
+            "charging",
+            "error"
+          ]
+        },
+        "phase": {
+          "type": "string"
+        },
+        "task_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "live": {
+          "type": "boolean"
+        },
+        "done": {
+          "type": "boolean"
+        },
+        "target": {
+          "enum": [
+            "BASE",
+            "CHARGER",
+            "ZONE_A",
+            "ZONE_B",
+            "ZONE_C",
+            "TOWER",
+            "MEDBAY",
+            "DOCK",
+            null
+          ]
+        },
+        "visited": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "BASE",
+              "CHARGER",
+              "ZONE_A",
+              "ZONE_B",
+              "ZONE_C",
+              "TOWER",
+              "MEDBAY",
+              "DOCK"
+            ]
+          }
+        },
+        "waypoint": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "position_m": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "battery_pct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "sim_battery_pct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "cargo": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "enum": [
+                  "MED8",
+                  "KIT05",
+                  "BOX1",
+                  "BOX10"
+                ]
+              },
+              "label": {
+                "type": "string"
+              },
+              "kg": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "site": {
+                "enum": [
+                  "CHARGER",
+                  "ZONE_A",
+                  "ZONE_B",
+                  "ZONE_C",
+                  "TOWER",
+                  "MEDBAY",
+                  "DOCK",
+                  null
+                ]
+              },
+              "carrier": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "kg",
+              "site",
+              "carrier"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "event": {
+                "enum": [
+                  "pickup",
+                  "unload",
+                  "inspect",
+                  "recharge"
+                ]
+              },
+              "site": {
+                "enum": [
+                  "CHARGER",
+                  "ZONE_A",
+                  "ZONE_B",
+                  "ZONE_C",
+                  "TOWER",
+                  "MEDBAY",
+                  "DOCK"
+                ]
+              },
+              "position_m": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              },
+              "cargo_id": {
+                "enum": [
+                  "MED8",
+                  "KIT05",
+                  "BOX1",
+                  "BOX10",
+                  null
+                ]
+              },
+              "result": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "event",
+              "site",
+              "position_m",
+              "cargo_id",
+              "result"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "skill": {
+          "enum": [
+            null,
+            "fly",
+            "drive",
+            "navigate",
+            "inspect",
+            "pickup",
+            "deliver",
+            "unload",
+            "recharge"
+          ]
+        },
+        "payload_kg": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "armed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "in_air": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "sensors": {
+          "type": "object",
+          "properties": {
+            "speed_m_s": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "motor_commands": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "number"
+              },
+              "minItems": 4,
+              "maxItems": 4
+            }
+          },
+          "required": [
+            "speed_m_s",
+            "motor_commands"
+          ],
+          "additionalProperties": false
+        },
+        "updated": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "requires_intervention": {
+          "type": "boolean"
+        },
+        "landing_error_m": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "agent_id",
+        "backend",
+        "state",
+        "phase",
+        "task_id",
+        "live",
+        "done",
+        "target",
+        "visited",
+        "waypoint",
+        "position_m",
+        "battery_pct",
+        "sim_battery_pct",
+        "cargo",
+        "events",
+        "skill",
+        "payload_kg",
+        "armed",
+        "in_air",
+        "sensors",
+        "updated",
+        "reason",
+        "requires_intervention",
+        "landing_error_m"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "tools": {
+    "plan_route": {
+      "description": "Preview an obstacle-checked route without starting a flight.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sites": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "items": {
+              "type": "string",
+              "enum": [
+                "CHARGER",
+                "ZONE_A",
+                "ZONE_B",
+                "ZONE_C",
+                "TOWER",
+                "MEDBAY",
+                "DOCK"
+              ]
+            },
+            "description": "Ordered campus visits. No adjacent repeats."
+          }
+        },
+        "required": [
+          "sites"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "const": "drone-01"
+          },
+          "backend": {
+            "enum": [
+              "sitl",
+              "dry-run"
+            ]
+          },
+          "legs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "site": {
+                  "enum": [
+                    "BASE",
+                    "CHARGER",
+                    "ZONE_A",
+                    "ZONE_B",
+                    "ZONE_C",
+                    "TOWER",
+                    "MEDBAY",
+                    "DOCK"
+                  ]
+                },
+                "points_m": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "length_m": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "site",
+                "points_m",
+                "length_m"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "agent_id",
+          "backend",
+          "legs"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "fly": {
+      "description": "Fly to the listed sites in order. Poll task_status or read state every 250 ms until done. No heartbeat for 1 s triggers a stop. No payload or arbitrary coordinates.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sites": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "items": {
+              "type": "string",
+              "enum": [
+                "CHARGER",
+                "ZONE_A",
+                "ZONE_B",
+                "ZONE_C",
+                "TOWER",
+                "MEDBAY",
+                "DOCK"
+              ]
+            },
+            "description": "Ordered campus visits. No adjacent repeats."
+          },
+          "timeout_s": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1800,
+            "default": 180
+          }
+        },
+        "required": [
+          "sites"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "const": "drone-01"
+          },
+          "backend": {
+            "enum": [
+              "sitl",
+              "dry-run"
+            ]
+          },
+          "task_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "accepted": {
+            "const": true
+          },
+          "action": {
+            "enum": [
+              "fly",
+              "pause",
+              "resume",
+              "return_home",
+              "abort",
+              "emergency_stop",
+              "navigate",
+              "inspect",
+              "pickup",
+              "deliver",
+              "unload",
+              "recharge"
+            ]
+          }
+        },
+        "required": [
+          "agent_id",
+          "backend",
+          "task_id",
+          "accepted",
+          "action"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "task_status": {
+      "description": "Read task progress or final result and renew its heartbeat.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "const": "drone-01"
+          },
+          "backend": {
+            "enum": [
+              "sitl",
+              "dry-run"
+            ]
+          },
+          "state": {
+            "enum": [
+              "idle",
+              "busy",
+              "charging",
+              "error"
+            ]
+          },
+          "phase": {
+            "type": "string"
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "live": {
+            "type": "boolean"
+          },
+          "done": {
+            "type": "boolean"
+          },
+          "target": {
+            "enum": [
+              "BASE",
+              "CHARGER",
+              "ZONE_A",
+              "ZONE_B",
+              "ZONE_C",
+              "TOWER",
+              "MEDBAY",
+              "DOCK",
+              null
+            ]
+          },
+          "visited": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "BASE",
+                "CHARGER",
+                "ZONE_A",
+                "ZONE_B",
+                "ZONE_C",
+                "TOWER",
+                "MEDBAY",
+                "DOCK"
+              ]
+            }
+          },
+          "waypoint": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "position_m": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "battery_pct": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "sim_battery_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "cargo": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "enum": [
+                    "MED8",
+                    "KIT05",
+                    "BOX1",
+                    "BOX10"
+                  ]
+                },
+                "label": {
+                  "type": "string"
+                },
+                "kg": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "site": {
+                  "enum": [
+                    "CHARGER",
+                    "ZONE_A",
+                    "ZONE_B",
+                    "ZONE_C",
+                    "TOWER",
+                    "MEDBAY",
+                    "DOCK",
+                    null
+                  ]
+                },
+                "carrier": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "kg",
+                "site",
+                "carrier"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "event": {
+                  "enum": [
+                    "pickup",
+                    "unload",
+                    "inspect",
+                    "recharge"
+                  ]
+                },
+                "site": {
+                  "enum": [
+                    "CHARGER",
+                    "ZONE_A",
+                    "ZONE_B",
+                    "ZONE_C",
+                    "TOWER",
+                    "MEDBAY",
+                    "DOCK"
+                  ]
+                },
+                "position_m": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "cargo_id": {
+                  "enum": [
+                    "MED8",
+                    "KIT05",
+                    "BOX1",
+                    "BOX10",
+                    null
+                  ]
+                },
+                "result": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "event",
+                "site",
+                "position_m",
+                "cargo_id",
+                "result"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "skill": {
+            "enum": [
+              null,
+              "fly",
+              "drive",
+              "navigate",
+              "inspect",
+              "pickup",
+              "deliver",
+              "unload",
+              "recharge"
+            ]
+          },
+          "payload_kg": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMaximum": 1
+          },
+          "armed": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "in_air": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "sensors": {
+            "type": "object",
+            "properties": {
+              "speed_m_s": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "motor_commands": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 4,
+                "maxItems": 4
+              }
+            },
+            "required": [
+              "speed_m_s",
+              "motor_commands"
+            ],
+            "additionalProperties": false
+          },
+          "updated": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "requires_intervention": {
+            "type": "boolean"
+          },
+          "landing_error_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "agent_id",
+          "backend",
+          "state",
+          "phase",
+          "task_id",
+          "live",
+          "done",
+          "target",
+          "visited",
+          "waypoint",
+          "position_m",
+          "battery_pct",
+          "sim_battery_pct",
+          "cargo",
+          "events",
+          "skill",
+          "payload_kg",
+          "armed",
+          "in_air",
+          "sensors",
+          "updated",
+          "reason",
+          "requires_intervention",
+          "landing_error_m"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "pause": {
+      "description": "Pause the outbound mission at a position setpoint.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "const": "drone-01"
+          },
+          "backend": {
+            "enum": [
+              "sitl",
+              "dry-run"
+            ]
+          },
+          "task_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "accepted": {
+            "const": true
+          },
+          "action": {
+            "enum": [
+              "fly",
+              "pause",
+              "resume",
+              "return_home",
+              "abort",
+              "emergency_stop",
+              "navigate",
+              "inspect",
+              "pickup",
+              "deliver",
+              "unload",
+              "recharge"
+            ]
+          }
+        },
+        "required": [
+          "agent_id",
+          "backend",
+          "task_id",
+          "accepted",
+          "action"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "resume": {
+      "description": "Continue a paused mission.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "const": "drone-01"
+          },
+          "backend": {
+            "enum": [
+              "sitl",
+              "dry-run"
+            ]
+          },
+          "task_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "accepted": {
+            "const": true
+          },
+          "action": {
+            "enum": [
+              "fly",
+              "pause",
+              "resume",
+              "return_home",
+              "abort",
+              "emergency_stop",
+              "navigate",
+              "inspect",
+              "pickup",
+              "deliver",
+              "unload",
+              "recharge"
+            ]
+          }
+        },
+        "required": [
+          "agent_id",
+          "backend",
+          "task_id",
+          "accepted",
+          "action"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "return_home": {
+      "description": "End visits and use the checked route back to BASE.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "const": "drone-01"
+          },
+          "backend": {
+            "enum": [
+              "sitl",
+              "dry-run"
+            ]
+          },
+          "task_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "accepted": {
+            "const": true
+          },
+          "action": {
+            "enum": [
+              "fly",
+              "pause",
+              "resume",
+              "return_home",
+              "abort",
+              "emergency_stop",
+              "navigate",
+              "inspect",
+              "pickup",
+              "deliver",
+              "unload",
+              "recharge"
+            ]
+          }
+        },
+        "required": [
+          "agent_id",
+          "backend",
+          "task_id",
+          "accepted",
+          "action"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "abort": {
+      "description": "Cancel visits and return to BASE. Poll until cancelled.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "const": "drone-01"
+          },
+          "backend": {
+            "enum": [
+              "sitl",
+              "dry-run"
+            ]
+          },
+          "task_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "accepted": {
+            "const": true
+          },
+          "action": {
+            "enum": [
+              "fly",
+              "pause",
+              "resume",
+              "return_home",
+              "abort",
+              "emergency_stop",
+              "navigate",
+              "inspect",
+              "pickup",
+              "deliver",
+              "unload",
+              "recharge"
+            ]
+          }
+        },
+        "required": [
+          "agent_id",
+          "backend",
+          "task_id",
+          "accepted",
+          "action"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "emergency_stop": {
+      "description": "Stop the current simulated mission, including a return. Brake and land if the column is clear, otherwise hold for intervention. No motor cut.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "const": "drone-01"
+          },
+          "backend": {
+            "enum": [
+              "sitl",
+              "dry-run"
+            ]
+          },
+          "task_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "accepted": {
+            "const": true
+          },
+          "action": {
+            "enum": [
+              "fly",
+              "pause",
+              "resume",
+              "return_home",
+              "abort",
+              "emergency_stop",
+              "navigate",
+              "inspect",
+              "pickup",
+              "deliver",
+              "unload",
+              "recharge"
+            ]
+          }
+        },
+        "required": [
+          "agent_id",
+          "backend",
+          "task_id",
+          "accepted",
+          "action"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "navigate": {
+      "description": "Visit campus sites in order.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sites": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "items": {
+              "type": "string",
+              "enum": [
+                "CHARGER",
+                "ZONE_A",
+                "ZONE_B",
+                "ZONE_C",
+                "TOWER",
+                "MEDBAY",
+                "DOCK"
+              ]
+            },
+            "description": "Ordered campus visits. No adjacent repeats."
+          }
+        },
+        "required": [
+          "sites"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "const": "drone-01"
+          },
+          "backend": {
+            "enum": [
+              "sitl",
+              "dry-run"
+            ]
+          },
+          "task_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "accepted": {
+            "const": true
+          },
+          "action": {
+            "enum": [
+              "fly",
+              "pause",
+              "resume",
+              "return_home",
+              "abort",
+              "emergency_stop",
+              "navigate",
+              "inspect",
+              "pickup",
+              "deliver",
+              "unload",
+              "recharge"
+            ]
+          }
+        },
+        "required": [
+          "agent_id",
+          "backend",
+          "task_id",
+          "accepted",
+          "action"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "inspect": {
+      "description": "Visit inspection points and report simulated arrival coordinates.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sites": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "items": {
+              "enum": [
+                "ZONE_A",
+                "ZONE_B",
+                "ZONE_C",
+                "TOWER",
+                "MEDBAY",
+                "DOCK"
+              ]
+            },
+            "description": "Ordered campus visits. No adjacent repeats."
+          }
+        },
+        "required": [
+          "sites"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "const": "drone-01"
+          },
+          "backend": {
+            "enum": [
+              "sitl",
+              "dry-run"
+            ]
+          },
+          "task_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "accepted": {
+            "const": true
+          },
+          "action": {
+            "enum": [
+              "fly",
+              "pause",
+              "resume",
+              "return_home",
+              "abort",
+              "emergency_stop",
+              "navigate",
+              "inspect",
+              "pickup",
+              "deliver",
+              "unload",
+              "recharge"
+            ]
+          }
+        },
+        "required": [
+          "agent_id",
+          "backend",
+          "task_id",
+          "accepted",
+          "action"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "pickup": {
+      "description": "Collect one simulated parcel at its current location.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cargo_id": {
+            "enum": [
+              "MED8",
+              "KIT05",
+              "BOX1",
+              "BOX10"
+            ]
+          },
+          "source": {
+            "enum": [
+              "CHARGER",
+              "ZONE_A",
+              "ZONE_B",
+              "ZONE_C",
+              "TOWER",
+              "MEDBAY",
+              "DOCK"
+            ]
+          }
+        },
+        "required": [
+          "cargo_id",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "const": "drone-01"
+          },
+          "backend": {
+            "enum": [
+              "sitl",
+              "dry-run"
+            ]
+          },
+          "task_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "accepted": {
+            "const": true
+          },
+          "action": {
+            "enum": [
+              "fly",
+              "pause",
+              "resume",
+              "return_home",
+              "abort",
+              "emergency_stop",
+              "navigate",
+              "inspect",
+              "pickup",
+              "deliver",
+              "unload",
+              "recharge"
+            ]
+          }
+        },
+        "required": [
+          "agent_id",
+          "backend",
+          "task_id",
+          "accepted",
+          "action"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "deliver": {
+      "description": "Collect cargo at source and unload at destination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cargo_id": {
+            "enum": [
+              "MED8",
+              "KIT05",
+              "BOX1",
+              "BOX10"
+            ]
+          },
+          "source": {
+            "enum": [
+              "CHARGER",
+              "ZONE_A",
+              "ZONE_B",
+              "ZONE_C",
+              "TOWER",
+              "MEDBAY",
+              "DOCK"
+            ]
+          },
+          "destination": {
+            "enum": [
+              "CHARGER",
+              "ZONE_A",
+              "ZONE_B",
+              "ZONE_C",
+              "TOWER",
+              "MEDBAY",
+              "DOCK"
+            ]
+          }
+        },
+        "required": [
+          "cargo_id",
+          "source",
+          "destination"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "const": "drone-01"
+          },
+          "backend": {
+            "enum": [
+              "sitl",
+              "dry-run"
+            ]
+          },
+          "task_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "accepted": {
+            "const": true
+          },
+          "action": {
+            "enum": [
+              "fly",
+              "pause",
+              "resume",
+              "return_home",
+              "abort",
+              "emergency_stop",
+              "navigate",
+              "inspect",
+              "pickup",
+              "deliver",
+              "unload",
+              "recharge"
+            ]
+          }
+        },
+        "required": [
+          "agent_id",
+          "backend",
+          "task_id",
+          "accepted",
+          "action"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "unload": {
+      "description": "Unload a parcel already onboard at destination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cargo_id": {
+            "enum": [
+              "MED8",
+              "KIT05",
+              "BOX1",
+              "BOX10"
+            ]
+          },
+          "destination": {
+            "enum": [
+              "CHARGER",
+              "ZONE_A",
+              "ZONE_B",
+              "ZONE_C",
+              "TOWER",
+              "MEDBAY",
+              "DOCK"
+            ]
+          }
+        },
+        "required": [
+          "cargo_id",
+          "destination"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "const": "drone-01"
+          },
+          "backend": {
+            "enum": [
+              "sitl",
+              "dry-run"
+            ]
+          },
+          "task_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "accepted": {
+            "const": true
+          },
+          "action": {
+            "enum": [
+              "fly",
+              "pause",
+              "resume",
+              "return_home",
+              "abort",
+              "emergency_stop",
+              "navigate",
+              "inspect",
+              "pickup",
+              "deliver",
+              "unload",
+              "recharge"
+            ]
+          }
+        },
+        "required": [
+          "agent_id",
+          "backend",
+          "task_id",
+          "accepted",
+          "action"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "recharge": {
+      "description": "Visit CHARGER and refill the simulated energy budget.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "const": "drone-01"
+          },
+          "backend": {
+            "enum": [
+              "sitl",
+              "dry-run"
+            ]
+          },
+          "task_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "accepted": {
+            "const": true
+          },
+          "action": {
+            "enum": [
+              "fly",
+              "pause",
+              "resume",
+              "return_home",
+              "abort",
+              "emergency_stop",
+              "navigate",
+              "inspect",
+              "pickup",
+              "deliver",
+              "unload",
+              "recharge"
+            ]
+          }
+        },
+        "required": [
+          "agent_id",
+          "backend",
+          "task_id",
+          "accepted",
+          "action"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "plan_trip": {
+      "description": "Preview travel from the current station.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sites": {
+            "anyOf": [
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 16,
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "CHARGER",
+                    "ZONE_A",
+                    "ZONE_B",
+                    "ZONE_C",
+                    "TOWER",
+                    "MEDBAY",
+                    "DOCK"
+                  ]
+                },
+                "description": "Ordered campus visits. No adjacent repeats."
+              },
+              {
+                "const": [
+                  "BASE"
+                ]
+              }
+            ]
+          },
+          "trip": {
+            "type": "object",
+            "properties": {
+              "origin": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "home": {
+                "type": "boolean"
+              },
+              "via": {
+                "enum": [
+                  "CHARGER",
+                  "ZONE_A",
+                  "ZONE_B",
+                  "ZONE_C",
+                  "TOWER",
+                  "MEDBAY",
+                  "DOCK"
+                ]
+              },
+              "previous": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              }
+            },
+            "required": [
+              "origin",
+              "home"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "sites",
+          "trip"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "const": "drone-01"
+          },
+          "backend": {
+            "enum": [
+              "sitl",
+              "dry-run"
+            ]
+          },
+          "legs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "site": {
+                  "enum": [
+                    "BASE",
+                    "CHARGER",
+                    "ZONE_A",
+                    "ZONE_B",
+                    "ZONE_C",
+                    "TOWER",
+                    "MEDBAY",
+                    "DOCK"
+                  ]
+                },
+                "points_m": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "length_m": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "site",
+                "points_m",
+                "length_m"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "agent_id",
+          "backend",
+          "legs"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "start_trip": {
+      "description": "Start a checked station visit. Return only when requested.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "const": "navigate"
+                  },
+                  "args": {
+                    "type": "object",
+                    "properties": {
+                      "sites": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 16,
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "CHARGER",
+                            "ZONE_A",
+                            "ZONE_B",
+                            "ZONE_C",
+                            "TOWER",
+                            "MEDBAY",
+                            "DOCK"
+                          ]
+                        },
+                        "description": "Ordered campus visits. No adjacent repeats."
+                      }
+                    },
+                    "required": [
+                      "sites"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "action",
+                  "args"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "const": "inspect"
+                  },
+                  "args": {
+                    "type": "object",
+                    "properties": {
+                      "sites": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 16,
+                        "items": {
+                          "enum": [
+                            "ZONE_A",
+                            "ZONE_B",
+                            "ZONE_C",
+                            "TOWER",
+                            "MEDBAY",
+                            "DOCK"
+                          ]
+                        },
+                        "description": "Ordered campus visits. No adjacent repeats."
+                      }
+                    },
+                    "required": [
+                      "sites"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "action",
+                  "args"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "const": "pickup"
+                  },
+                  "args": {
+                    "type": "object",
+                    "properties": {
+                      "cargo_id": {
+                        "enum": [
+                          "MED8",
+                          "KIT05",
+                          "BOX1",
+                          "BOX10"
+                        ]
+                      },
+                      "source": {
+                        "enum": [
+                          "CHARGER",
+                          "ZONE_A",
+                          "ZONE_B",
+                          "ZONE_C",
+                          "TOWER",
+                          "MEDBAY",
+                          "DOCK"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "cargo_id",
+                      "source"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "action",
+                  "args"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "const": "deliver"
+                  },
+                  "args": {
+                    "type": "object",
+                    "properties": {
+                      "cargo_id": {
+                        "enum": [
+                          "MED8",
+                          "KIT05",
+                          "BOX1",
+                          "BOX10"
+                        ]
+                      },
+                      "source": {
+                        "enum": [
+                          "CHARGER",
+                          "ZONE_A",
+                          "ZONE_B",
+                          "ZONE_C",
+                          "TOWER",
+                          "MEDBAY",
+                          "DOCK"
+                        ]
+                      },
+                      "destination": {
+                        "enum": [
+                          "CHARGER",
+                          "ZONE_A",
+                          "ZONE_B",
+                          "ZONE_C",
+                          "TOWER",
+                          "MEDBAY",
+                          "DOCK"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "cargo_id",
+                      "source",
+                      "destination"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "action",
+                  "args"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "const": "unload"
+                  },
+                  "args": {
+                    "type": "object",
+                    "properties": {
+                      "cargo_id": {
+                        "enum": [
+                          "MED8",
+                          "KIT05",
+                          "BOX1",
+                          "BOX10"
+                        ]
+                      },
+                      "destination": {
+                        "enum": [
+                          "CHARGER",
+                          "ZONE_A",
+                          "ZONE_B",
+                          "ZONE_C",
+                          "TOWER",
+                          "MEDBAY",
+                          "DOCK"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "cargo_id",
+                      "destination"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "action",
+                  "args"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "const": "recharge"
+                  },
+                  "args": {
+                    "type": "object",
+                    "properties": {},
+                    "required": [],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "action",
+                  "args"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "const": "fly"
+                  },
+                  "args": {
+                    "type": "object",
+                    "properties": {
+                      "sites": {
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "minItems": 1,
+                            "maxItems": 16,
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "CHARGER",
+                                "ZONE_A",
+                                "ZONE_B",
+                                "ZONE_C",
+                                "TOWER",
+                                "MEDBAY",
+                                "DOCK"
+                              ]
+                            },
+                            "description": "Ordered campus visits. No adjacent repeats."
+                          },
+                          {
+                            "const": [
+                              "BASE"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "sites"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "action",
+                  "args"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "trip": {
+            "type": "object",
+            "properties": {
+              "origin": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "home": {
+                "type": "boolean"
+              },
+              "via": {
+                "enum": [
+                  "CHARGER",
+                  "ZONE_A",
+                  "ZONE_B",
+                  "ZONE_C",
+                  "TOWER",
+                  "MEDBAY",
+                  "DOCK"
+                ]
+              },
+              "previous": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              }
+            },
+            "required": [
+              "origin",
+              "home"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "command",
+          "trip"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "const": "drone-01"
+          },
+          "backend": {
+            "enum": [
+              "sitl",
+              "dry-run"
+            ]
+          },
+          "task_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "accepted": {
+            "const": true
+          },
+          "action": {
+            "enum": [
+              "fly",
+              "pause",
+              "resume",
+              "return_home",
+              "abort",
+              "emergency_stop",
+              "navigate",
+              "inspect",
+              "pickup",
+              "deliver",
+              "unload",
+              "recharge"
+            ]
+          }
+        },
+        "required": [
+          "agent_id",
+          "backend",
+          "task_id",
+          "accepted",
+          "action"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}
