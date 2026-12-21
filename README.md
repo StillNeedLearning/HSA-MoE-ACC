@@ -4,29 +4,42 @@ Heterogeneous System Architecture for MoE Edge Acceleration.
 
 ## 仓库结构
 
-v1 以保持 OpenTPU ISA 兼容为基础，面向 ZCU102 等 FPGA 上的 Qwen 文本推理，并通过 PC 网页提供对话。
+仓库包含面向 Qwen 文本推理的 OpenTPU 兼容部署，以及面向 LFM3-Omni-2B 的 HSA-Omni-ACC-v1 专用加速器设计。ZCU102 板壳已有构建、自检和主机运行时入口。Omni 计算核心目前提供 RTL 框架和冻结接口，模块内部功能按 Spec 推进。
 
 ```text
 HSA-MoE-ACC/
-├── README.md                 # 项目说明和协作流程
-├── docs/                     # v1 规格、ISA 兼容性和板级接口文档
-├── third_party/
-│   └── opentpu/              # 固定版本的 OpenTPU 源码、文档和许可证
+├── docs/
+│   ├── HSA-Omni-ACC-v1/     # Omni 顶层、架构、模块 Spec 与研究方案
+│   └── …                    # Qwen、ZCU102 Shell、运行时与板测记录
+├── rtl/                     # Omni RTL 框架、板级 RTL、配置包与编译检查
 ├── boards/
-│   └── zcu102/               # 板级顶层、约束、构建脚本和 PS 端适配
-├── rtl/                      # 本项目开发和优化的 SystemVerilog 模块
-├── host/                     # PC 运行时、板卡后端和对话 API
-├── web/                      # 浏览器对话界面
-├── configs/                  # 板卡、模型版本、量化和运行配置
-├── tools/                    # 权重准备、构建入口和性能统计工具
-└── tests/                    # ISA 对照、RTL 回归及实板和网页验收
+│   └── zcu102/              # 板级构建、自检、PS 主机运行时与性能测量
+├── configs/                 # 模型资产、板卡部署与构建配置
+├── tests/                   # RTL 仿真、主机运行时与网页服务测试
+├── tools/                   # 观测报告等开发工具
+├── web/                     # 本地对话界面与 ZCU102 Agent 控制台
+├── host/                    # 预留的通用主机侧目录
+└── third_party/
+    └── opentpu/             # 固定版本的 OpenTPU 源码、文档与许可证
 ```
 
-项目目录中的 `.gitkeep` 用于在 Git 中保留空目录。导入的 [OpenTPU 上游快照](https://github.com/FeSens/openTPU/commit/d84db55712aba0d40811d7762cb052f05d55b7e5) 保留了 [Apache-2.0 许可证](third_party/opentpu/LICENSE)和[第三方许可说明](third_party/opentpu/THIRD_PARTY.md)。
+开发入口见 [RTL 开发说明](rtl/README.md)、[ZCU102 Shell 设计](docs/hsa-zcu102-shell-design.md)、[主机运行时 API](docs/hsa-shell-runtime-api.md) 和 [Agent 控制台说明](docs/zcu102-agent-console.md)。
+
+项目目录中的 `.gitkeep` 用于在 Git 中保留空目录。导入的 OpenTPU 快照固定在 `d84db557`，保留 Apache-2.0 许可证和第三方许可说明。[上游快照](https://github.com/FeSens/openTPU/commit/d84db55712aba0d40811d7762cb052f05d55b7e5) · [许可证](third_party/opentpu/LICENSE) · [第三方许可](third_party/opentpu/THIRD_PARTY.md)
 
 ## 设计文档
 
-- [HSA-MoE-ACC v1 顶层设计 Spec](docs/HSA-MoE-ACC-v1_顶层设计Spec.md)：PC–PS–PL架构、Qwen部署预算、ISA与模块接口、优化候选及分阶段验证和验收。
+Omni 项目以 [docs/HSA-Omni-ACC-v1](docs/HSA-Omni-ACC-v1/) 为主要文档入口。
+
+| 阅读顺序 | 文档 | 内容 |
+| --- | --- | --- |
+| 1 | [顶层设计 Spec](docs/HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_顶层设计Spec.md) · [架构设计 Spec v2](docs/HSA-Omni-ACC-v1/LFM3-Omni-2B_ZCU102专用加速器_架构设计Spec_v2.md) | 部署范围、PC/PS/PL 分工、ISA 与数据流 |
+| 2 | [SEQ/IMEM](docs/HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_SEQ-IMEM模块设计Spec.md) · [MXU](docs/HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_MXU模块设计Spec.md) · [VPU](docs/HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_VPU模块设计Spec.md) | 指令调度、矩阵计算和向量计算 |
+| 3 | [TMEM](docs/HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_TMEM模块设计Spec.md) · [QUANT/ACT RAM](docs/HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_QUANT-ACTRAM模块设计Spec.md) · [DMA/SE](docs/HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_DMA-SE模块设计Spec.md) | 片上存储、量化和状态搬运 |
+| 4 | [设计冻结评审](docs/HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_设计冻结评审与开发建议.md) · [RTL 开发说明](rtl/README.md) | 接口冻结依据、框架配置与编译入口。当前接口以架构 Spec v2 的 P0 章节为准 |
+| 5 | [算子映射与优化](docs/HSA-Omni-ACC-v1/LFM3-Omni-2B_OpenTPU算子映射与专用加速器优化分析.md) · [算法调优](docs/HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_算法调优与研究方向.md) · [场景联调](docs/HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_场景应用与系统联调研究方向.md) · [推测解码评审稿](docs/HSA-Omni-ACC-v1/LFM3-Omni-2B_ZCU102专用加速器_推测解码设计Spec_v1.md) | 实验结果、研究方向和待验证方案 |
+
+Qwen 专项见 [HSA-MoE-ACC v1 顶层设计 Spec](docs/HSA-MoE-ACC-v1_顶层设计Spec.md) 和 [ZCU102 Qwen3-0.6B 部署摘要](docs/zcu102-qwen3-0.6b-summary.md)。
 
 # 仓库管理须知
 
@@ -40,51 +53,42 @@ HSA-MoE-ACC/
 
 ## Git 协作规范
 
-本项目采用 GitHub Flow。每项独立改动从最新的 `main` 创建短期分支，完成后通过 Pull Request（PR）合并回 `main`。
+团队成员使用个人工作分支，完成验证后向 `main` 发起 Pull Request（PR）。
 
 ### 分支与主分支保护
 
-- 有 `Write` 权限的协作者可推送工作分支。==**`main` 的修改统一通过 PR 合并，禁止直接推送、强推或删除 `main`**==。
-- 分支名使用 `<类型>/<简短说明>`，说明使用小写英文和连字符。有对应 Issue 时可加入编号。
-
-| 类型 | 用途 | 示例 |
-| --- | --- | --- |
-| `feat` | 新功能或硬件模块 | `feat/24-expert-dispatch` |
-| `fix` | 修复缺陷 | `fix/axi-backpressure` |
-| `refactor` | 重构 | `refactor/rtl-fifo` |
-| `docs`、`test`、`ci` | 文档、测试或持续集成 | `docs/git-workflow` |
-| `exp` | 设计空间探索或性能实验 | `exp/expert-cache-sweep` |
+- 有 `Write` 权限的协作者可推送工作分支。`main` 统一通过 PR 合并，禁止直接推送、强推或删除。
+- 个人分支统一命名为 `feat-xxx`，`xxx` 为成员姓名的拼音首字母简称，使用小写字母并连写。例如马玉浩使用 `feat-myh`。
 
 ### 日常开发与提交
 
-开始修改前，按当前任务的状态选择一种同步方式。
-
-**新建工作分支时，先更新本地 `main`。**
+**首次开发时，从最新的远程主分支创建个人分支。**
 
 ```bash
-git switch main
-git pull --ff-only origin main
-git switch -c feat/24-expert-dispatch
+git fetch origin
+git switch --no-track -c feat-myh origin/main
 ```
 
-**继续已有工作分支时，先把远程 `main` 的更新合入该分支。**
+**继续已有工作时，先同步远程个人分支，再合入远程主分支。**
 
 ```bash
-git switch feat/24-expert-dispatch
+git switch feat-myh
 git fetch origin
+git merge origin/feat-myh
 git merge origin/main
 ```
 
-如果合并出现冲突，解决后用 `git add` 暂存相关文件，再执行 `git merge --continue`。开发或 PR 审查期间需要再次同步时，可在工作分支重复这一步，并重新运行相关验证。
+远程个人分支的合并命令针对已推送且仍存在的远程个人分支。个人分支尚未推送时，获取更新后直接合并 `origin/main`。首次在本机接手远程个人分支时，可以用 `git switch --track origin/feat-myh` 建立本地跟踪分支。如果合并出现冲突，解决后用 `git add` 暂存相关文件，再执行 `git merge --continue`。每次同步后运行与改动相关的验证。
 
-**修改并验证后，提交和推送工作分支。**
+**修改并验证后暂存本次文件，检查差异再提交。** 下例以更新架构说明为例，实际提交时替换为本次修改的路径。
 
 ```bash
-git add <文件路径>
+git add -- rtl/README.md
 git diff --cached
-git commit -m "feat(rtl): add expert dispatch queue"
-git push -u origin feat/24-expert-dispatch
+git commit -m "docs(rtl): update architecture overview"
 ```
+
+首次推送用 `git push -u origin feat-myh`。跟踪关系建立后，用 `git push` 更新个人分支。最后以 `main` 为目标分支发起 PR。
 
 - 提交信息采用 Conventional Commits 格式 `<type>(<scope>): <summary>`，其中 `scope` 可省略，常见取值有 `rtl`、`hls`、`host`、`sim` 和 `docs`。常用类型包括 `feat`、`fix`、`docs`、`refactor`、`perf`、`test`、`build` 和 `ci`。
 - 每次提交聚焦一个可审查的变更，相关测试与变更一起提交。涉及不兼容的接口、寄存器映射或配置变更时，在提交正文和 PR 中说明影响及迁移方式。
