@@ -1,0 +1,9 @@
+{
+  "name": "Campus Dispatch TB-240",
+  "sha256": {
+    "protocol.py": "b81b5c4403f7607227b1dcc83307791eb691a13fef7fe357377f69e67ba3d498",
+    "cases.json": "9eadc832cd7980547e9dbcd49fe6adafb6534263c878f7ff0e9665662421340e",
+    "../../maps/campus_small/map.json": "5c077a5b0c9a2f46a9b9fdfdaf32abc53e560e2ea7770ba1a59d69db467804fe"
+  },
+  "states": "d06b2075a86904e3df207b1968571ac007ac0630e9de9ad598d5a2d41dd3222f"
+}
