@@ -21,6 +21,7 @@ class Monitor:
     def __init__(self):
         os.environ.update(GZ_IP='127.0.0.1',GZ_PARTITION=f'hsa_x500_{os.getuid()}')
         self.poses, self.motors, self.velocity = {}, {}, {}
+        self.air_speed_origin = None
         self.node = Node()
         self.node.subscribe(Pose_V,'/world/campus/pose/info', self.pose)
         self.node.subscribe(Actuators,'/x500_0/command/motor_speed', self.air)
@@ -37,14 +38,18 @@ class Monitor:
             point = (p.x,p.y,max(0.,p.z))
             if not all(map(math.isfinite,point)):
                 continue
-            if device in self.poses:
-                last,prev = self.poses[device]
-                dt = t-last
-                if dt<.08:
-                    continue
-                if device==AIR and dt<.6:
-                    self.velocity[AIR] = (t,math.dist(point,prev)/dt)
+            # The traffic guard polls independently. Dropping poses here can
+            # make two updates look like one large velocity spike.
             self.poses[device] = (t,point)
+            if device == AIR:
+                if self.air_speed_origin is not None:
+                    last,prev = self.air_speed_origin
+                    dt = t-last
+                    if dt < .08:
+                        continue
+                    if dt < .6:
+                        self.velocity[AIR] = (t,math.dist(point,prev)/dt)
+                self.air_speed_origin = (t,point)
 
     def air(self,msg):
         self.motors[AIR] = (CLOCK(),list(msg.velocity))
