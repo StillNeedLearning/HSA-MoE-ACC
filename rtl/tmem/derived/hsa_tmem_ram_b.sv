@@ -286,10 +286,20 @@ module hsa_tmem_ram_b #(
       end
     end
     if (WPB == 1) begin : g_m1
+      // In the RC2 profile, rotation ports 0 and 3 build pv only from
+      // accepted IQ lanes. MXU uses raw hits and MUST keep its grant.
+`ifndef SYNTHESIS
+      if (MX_INDEX) begin : g_guard
+        always_ff @(posedge clk) if (chk && !rst) begin
+          if ((!wi_gnt[0] && |pv[0]) || (!wi_gnt[3] && |pv[3]))
+            $fatal(1,"P4B: rotation bank valid without grant");
+        end
+      end
+`endif
       always_comb begin
         bw_v = '0; bw_a = '0; bw_d = '0;
         for (int p = 0; p < NWP; p++)
-          if (wi_gnt[p])
+          if (wi_gnt[p] || (MX_INDEX && (p == 0 || p == 3)))
             for (int b = 0; b < LANES; b++) begin
               if (pv[p][b]) bw_v[b][0] = 1'b1;
               // Only the IQ scatter branch masks every payload bit by lane hit.
