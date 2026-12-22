@@ -1,0 +1,2586 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "devices": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]{0,15}-[0-9]{2,4}$"
+          },
+          "server": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,30}-mcp$"
+          },
+          "modes": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "dry-run",
+                "sitl"
+              ]
+            }
+          },
+          "home_xy": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "server",
+          "modes"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "version",
+    "devices"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "quadcopter": {
+      "$defs": {
+        "profile": {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "1.0"
+            },
+            "agent_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]{0,15}-[0-9]{2,4}$"
+            },
+            "kind": {
+              "const": "quadcopter"
+            },
+            "state_uri": {
+              "type": "string",
+              "pattern": "^agent://[a-z][a-z0-9]{0,15}-[0-9]{2,4}/state$"
+            },
+            "frame": {
+              "const": "ENU"
+            },
+            "position_unit": {
+              "const": "m"
+            },
+            "home": {
+              "const": "BASE"
+            },
+            "sites": {
+              "const": [
+                "BASE",
+                "CHARGER",
+                "ZONE_A",
+                "ZONE_B",
+                "ZONE_C",
+                "TOWER",
+                "MEDBAY",
+                "DOCK"
+              ]
+            },
+            "can_fly": {
+              "const": true
+            },
+            "can_grasp": {
+              "const": false
+            },
+            "can_carry": {
+              "const": true
+            },
+            "max_payload_kg": {
+              "const": 1
+            },
+            "payload_limit_exclusive": {
+              "const": true
+            },
+            "capacity_wh": {
+              "const": 60
+            },
+            "wh_per_m": {
+              "const": 0.21
+            },
+            "reserve_pct": {
+              "const": 20
+            },
+            "inspection_sites": {
+              "const": [
+                "ZONE_A",
+                "ZONE_B",
+                "ZONE_C",
+                "TOWER",
+                "MEDBAY",
+                "DOCK"
+              ]
+            },
+            "inspection_mode": {
+              "const": "air"
+            },
+            "charger": {
+              "const": "CHARGER"
+            },
+            "simulated_services": {
+              "const": true
+            },
+            "no_fly": {
+              "const": [
+                {
+                  "name": "\u5357\u533a\u8bbe\u5907\u697c",
+                  "min_xy": [
+                    2.5,
+                    -4.5
+                  ],
+                  "max_xy": [
+                    4.5,
+                    -2.5
+                  ]
+                }
+              ]
+            },
+            "cruise_altitude_m": {
+              "const": [
+                2.5,
+                4.5
+              ]
+            },
+            "max_setpoint_speed_m_s": {
+              "const": 1.2
+            },
+            "max_vertical_setpoint_speed_m_s": {
+              "const": 0.65
+            },
+            "min_launch_battery_pct": {
+              "const": 25
+            },
+            "return_battery_pct": {
+              "const": 20
+            },
+            "watchdog_s": {
+              "const": 1.0
+            },
+            "backend": {
+              "enum": [
+                "dry-run",
+                "sitl"
+              ]
+            }
+          },
+          "required": [
+            "version",
+            "agent_id",
+            "kind",
+            "state_uri",
+            "frame",
+            "position_unit",
+            "home",
+            "sites",
+            "can_fly",
+            "can_grasp",
+            "can_carry",
+            "max_payload_kg",
+            "payload_limit_exclusive",
+            "capacity_wh",
+            "wh_per_m",
+            "reserve_pct",
+            "inspection_sites",
+            "inspection_mode",
+            "charger",
+            "simulated_services",
+            "no_fly",
+            "cruise_altitude_m",
+            "max_setpoint_speed_m_s",
+            "max_vertical_setpoint_speed_m_s",
+            "min_launch_battery_pct",
+            "return_battery_pct",
+            "watchdog_s",
+            "backend"
+          ],
+          "additionalProperties": false
+        },
+        "state": {
+          "type": "object",
+          "properties": {
+            "agent_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]{0,15}-[0-9]{2,4}$"
+            },
+            "backend": {
+              "enum": [
+                "sitl",
+                "dry-run"
+              ]
+            },
+            "state": {
+              "enum": [
+                "idle",
+                "busy",
+                "charging",
+                "error"
+              ]
+            },
+            "phase": {
+              "type": "string"
+            },
+            "task_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "live": {
+              "type": "boolean"
+            },
+            "done": {
+              "type": "boolean"
+            },
+            "target": {
+              "enum": [
+                "BASE",
+                "CHARGER",
+                "ZONE_A",
+                "ZONE_B",
+                "ZONE_C",
+                "TOWER",
+                "MEDBAY",
+                "DOCK",
+                null
+              ]
+            },
+            "visited": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "BASE",
+                  "CHARGER",
+                  "ZONE_A",
+                  "ZONE_B",
+                  "ZONE_C",
+                  "TOWER",
+                  "MEDBAY",
+                  "DOCK"
+                ]
+              }
+            },
+            "waypoint": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "position_m": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "battery_pct": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 100
+            },
+            "sim_battery_pct": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "cargo": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "enum": [
+                      "MED8",
+                      "KIT05",
+                      "BOX1",
+                      "BOX10"
+                    ]
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "kg": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "site": {
+                    "enum": [
+                      "CHARGER",
+                      "ZONE_A",
+                      "ZONE_B",
+                      "ZONE_C",
+                      "TOWER",
+                      "MEDBAY",
+                      "DOCK",
+                      null
+                    ]
+                  },
+                  "carrier": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "label",
+                  "kg",
+                  "site",
+                  "carrier"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 4,
+              "maxItems": 4
+            },
+            "events": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "event": {
+                    "enum": [
+                      "pickup",
+                      "unload",
+                      "inspect",
+                      "recharge"
+                    ]
+                  },
+                  "site": {
+                    "enum": [
+                      "CHARGER",
+                      "ZONE_A",
+                      "ZONE_B",
+                      "ZONE_C",
+                      "TOWER",
+                      "MEDBAY",
+                      "DOCK"
+                    ]
+                  },
+                  "position_m": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "cargo_id": {
+                    "enum": [
+                      "MED8",
+                      "KIT05",
+                      "BOX1",
+                      "BOX10",
+                      null
+                    ]
+                  },
+                  "result": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "event",
+                  "site",
+                  "position_m",
+                  "cargo_id",
+                  "result"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "skill": {
+              "enum": [
+                null,
+                "fly",
+                "drive",
+                "navigate",
+                "inspect",
+                "pickup",
+                "deliver",
+                "unload",
+                "recharge"
+              ]
+            },
+            "payload_kg": {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMaximum": 1
+            },
+            "armed": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "in_air": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "sensors": {
+              "type": "object",
+              "properties": {
+                "speed_m_s": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "motor_commands": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                }
+              },
+              "required": [
+                "speed_m_s",
+                "motor_commands"
+              ],
+              "additionalProperties": false
+            },
+            "updated": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "requires_intervention": {
+              "type": "boolean"
+            },
+            "landing_error_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "agent_id",
+            "backend",
+            "state",
+            "phase",
+            "task_id",
+            "live",
+            "done",
+            "target",
+            "visited",
+            "waypoint",
+            "position_m",
+            "battery_pct",
+            "sim_battery_pct",
+            "cargo",
+            "events",
+            "skill",
+            "payload_kg",
+            "armed",
+            "in_air",
+            "sensors",
+            "updated",
+            "reason",
+            "requires_intervention",
+            "landing_error_m"
+          ],
+          "additionalProperties": false
+        },
+        "ack": {
+          "type": "object",
+          "properties": {
+            "agent_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]{0,15}-[0-9]{2,4}$"
+            },
+            "backend": {
+              "enum": [
+                "sitl",
+                "dry-run"
+              ]
+            },
+            "task_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            },
+            "accepted": {
+              "const": true
+            },
+            "action": {
+              "enum": [
+                "fly",
+                "pause",
+                "resume",
+                "return_home",
+                "abort",
+                "emergency_stop",
+                "navigate",
+                "inspect",
+                "pickup",
+                "deliver",
+                "unload",
+                "recharge"
+              ]
+            }
+          },
+          "required": [
+            "agent_id",
+            "backend",
+            "task_id",
+            "accepted",
+            "action"
+          ],
+          "additionalProperties": false
+        },
+        "route": {
+          "type": "object",
+          "properties": {
+            "agent_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]{0,15}-[0-9]{2,4}$"
+            },
+            "backend": {
+              "enum": [
+                "sitl",
+                "dry-run"
+              ]
+            },
+            "legs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "site": {
+                    "enum": [
+                      "BASE",
+                      "CHARGER",
+                      "ZONE_A",
+                      "ZONE_B",
+                      "ZONE_C",
+                      "TOWER",
+                      "MEDBAY",
+                      "DOCK"
+                    ]
+                  },
+                  "points_m": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "minItems": 3,
+                      "maxItems": 3,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "length_m": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "site",
+                  "points_m",
+                  "length_m"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "agent_id",
+            "backend",
+            "legs"
+          ],
+          "additionalProperties": false
+        },
+        "plan_route": {
+          "type": "object",
+          "properties": {
+            "sites": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "CHARGER",
+                  "ZONE_A",
+                  "ZONE_B",
+                  "ZONE_C",
+                  "TOWER",
+                  "MEDBAY",
+                  "DOCK"
+                ]
+              },
+              "description": "Ordered campus visits. No adjacent repeats."
+            }
+          },
+          "required": [
+            "sites"
+          ],
+          "additionalProperties": false
+        },
+        "fly": {
+          "type": "object",
+          "properties": {
+            "sites": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "CHARGER",
+                  "ZONE_A",
+                  "ZONE_B",
+                  "ZONE_C",
+                  "TOWER",
+                  "MEDBAY",
+                  "DOCK"
+                ]
+              },
+              "description": "Ordered campus visits. No adjacent repeats."
+            },
+            "timeout_s": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1800,
+              "default": 180
+            }
+          },
+          "required": [
+            "sites"
+          ],
+          "additionalProperties": false
+        },
+        "task_status": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          },
+          "required": [
+            "task_id"
+          ],
+          "additionalProperties": false
+        },
+        "pause": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          },
+          "required": [
+            "task_id"
+          ],
+          "additionalProperties": false
+        },
+        "resume": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          },
+          "required": [
+            "task_id"
+          ],
+          "additionalProperties": false
+        },
+        "return_home": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          },
+          "required": [
+            "task_id"
+          ],
+          "additionalProperties": false
+        },
+        "abort": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          },
+          "required": [
+            "task_id"
+          ],
+          "additionalProperties": false
+        },
+        "emergency_stop": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "navigate": {
+          "type": "object",
+          "properties": {
+            "sites": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "CHARGER",
+                  "ZONE_A",
+                  "ZONE_B",
+                  "ZONE_C",
+                  "TOWER",
+                  "MEDBAY",
+                  "DOCK"
+                ]
+              },
+              "description": "Ordered campus visits. No adjacent repeats."
+            }
+          },
+          "required": [
+            "sites"
+          ],
+          "additionalProperties": false
+        },
+        "inspect": {
+          "type": "object",
+          "properties": {
+            "sites": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "enum": [
+                  "ZONE_A",
+                  "ZONE_B",
+                  "ZONE_C",
+                  "TOWER",
+                  "MEDBAY",
+                  "DOCK"
+                ]
+              },
+              "description": "Ordered campus visits. No adjacent repeats."
+            }
+          },
+          "required": [
+            "sites"
+          ],
+          "additionalProperties": false
+        },
+        "pickup": {
+          "type": "object",
+          "properties": {
+            "cargo_id": {
+              "enum": [
+                "MED8",
+                "KIT05",
+                "BOX1",
+                "BOX10"
+              ]
+            },
+            "source": {
+              "enum": [
+                "CHARGER",
+                "ZONE_A",
+                "ZONE_B",
+                "ZONE_C",
+                "TOWER",
+                "MEDBAY",
+                "DOCK"
+              ]
+            }
+          },
+          "required": [
+            "cargo_id",
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        "deliver": {
+          "type": "object",
+          "properties": {
+            "cargo_id": {
+              "enum": [
+                "MED8",
+                "KIT05",
+                "BOX1",
+                "BOX10"
+              ]
+            },
+            "source": {
+              "enum": [
+                "CHARGER",
+                "ZONE_A",
+                "ZONE_B",
+                "ZONE_C",
+                "TOWER",
+                "MEDBAY",
+                "DOCK"
+              ]
+            },
+            "destination": {
+              "enum": [
+                "CHARGER",
+                "ZONE_A",
+                "ZONE_B",
+                "ZONE_C",
+                "TOWER",
+                "MEDBAY",
+                "DOCK"
+              ]
+            }
+          },
+          "required": [
+            "cargo_id",
+            "source",
+            "destination"
+          ],
+          "additionalProperties": false
+        },
+        "unload": {
+          "type": "object",
+          "properties": {
+            "cargo_id": {
+              "enum": [
+                "MED8",
+                "KIT05",
+                "BOX1",
+                "BOX10"
+              ]
+            },
+            "destination": {
+              "enum": [
+                "CHARGER",
+                "ZONE_A",
+                "ZONE_B",
+                "ZONE_C",
+                "TOWER",
+                "MEDBAY",
+                "DOCK"
+              ]
+            }
+          },
+          "required": [
+            "cargo_id",
+            "destination"
+          ],
+          "additionalProperties": false
+        },
+        "recharge": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "plan_trip": {
+          "type": "object",
+          "properties": {
+            "sites": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 16,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "CHARGER",
+                      "ZONE_A",
+                      "ZONE_B",
+                      "ZONE_C",
+                      "TOWER",
+                      "MEDBAY",
+                      "DOCK"
+                    ]
+                  },
+                  "description": "Ordered campus visits. No adjacent repeats."
+                },
+                {
+                  "const": [
+                    "BASE"
+                  ]
+                }
+              ]
+            },
+            "trip": {
+              "type": "object",
+              "properties": {
+                "origin": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "home": {
+                  "type": "boolean"
+                },
+                "via": {
+                  "enum": [
+                    "CHARGER",
+                    "ZONE_A",
+                    "ZONE_B",
+                    "ZONE_C",
+                    "TOWER",
+                    "MEDBAY",
+                    "DOCK"
+                  ]
+                },
+                "previous": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                }
+              },
+              "required": [
+                "origin",
+                "home"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "sites",
+            "trip"
+          ],
+          "additionalProperties": false
+        },
+        "start_trip": {
+          "type": "object",
+          "properties": {
+            "command": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "const": "navigate"
+                    },
+                    "args": {
+                      "type": "object",
+                      "properties": {
+                        "sites": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 16,
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "CHARGER",
+                              "ZONE_A",
+                              "ZONE_B",
+                              "ZONE_C",
+                              "TOWER",
+                              "MEDBAY",
+                              "DOCK"
+                            ]
+                          },
+                          "description": "Ordered campus visits. No adjacent repeats."
+                        }
+                      },
+                      "required": [
+                        "sites"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "args"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "const": "inspect"
+                    },
+                    "args": {
+                      "type": "object",
+                      "properties": {
+                        "sites": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 16,
+                          "items": {
+                            "enum": [
+                              "ZONE_A",
+                              "ZONE_B",
+                              "ZONE_C",
+                              "TOWER",
+                              "MEDBAY",
+                              "DOCK"
+                            ]
+                          },
+                          "description": "Ordered campus visits. No adjacent repeats."
+                        }
+                      },
+                      "required": [
+                        "sites"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "args"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "const": "pickup"
+                    },
+                    "args": {
+                      "type": "object",
+                      "properties": {
+                        "cargo_id": {
+                          "enum": [
+                            "MED8",
+                            "KIT05",
+                            "BOX1",
+                            "BOX10"
+                          ]
+                        },
+                        "source": {
+                          "enum": [
+                            "CHARGER",
+                            "ZONE_A",
+                            "ZONE_B",
+                            "ZONE_C",
+                            "TOWER",
+                            "MEDBAY",
+                            "DOCK"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "cargo_id",
+                        "source"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "args"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "const": "deliver"
+                    },
+                    "args": {
+                      "type": "object",
+                      "properties": {
+                        "cargo_id": {
+                          "enum": [
+                            "MED8",
+                            "KIT05",
+                            "BOX1",
+                            "BOX10"
+                          ]
+                        },
+                        "source": {
+                          "enum": [
+                            "CHARGER",
+                            "ZONE_A",
+                            "ZONE_B",
+                            "ZONE_C",
+                            "TOWER",
+                            "MEDBAY",
+                            "DOCK"
+                          ]
+                        },
+                        "destination": {
+                          "enum": [
+                            "CHARGER",
+                            "ZONE_A",
+                            "ZONE_B",
+                            "ZONE_C",
+                            "TOWER",
+                            "MEDBAY",
+                            "DOCK"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "cargo_id",
+                        "source",
+                        "destination"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "args"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "const": "unload"
+                    },
+                    "args": {
+                      "type": "object",
+                      "properties": {
+                        "cargo_id": {
+                          "enum": [
+                            "MED8",
+                            "KIT05",
+                            "BOX1",
+                            "BOX10"
+                          ]
+                        },
+                        "destination": {
+                          "enum": [
+                            "CHARGER",
+                            "ZONE_A",
+                            "ZONE_B",
+                            "ZONE_C",
+                            "TOWER",
+                            "MEDBAY",
+                            "DOCK"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "cargo_id",
+                        "destination"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "args"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "const": "recharge"
+                    },
+                    "args": {
+                      "type": "object",
+                      "properties": {},
+                      "required": [],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "args"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "const": "fly"
+                    },
+                    "args": {
+                      "type": "object",
+                      "properties": {
+                        "sites": {
+                          "anyOf": [
+                            {
+                              "type": "array",
+                              "minItems": 1,
+                              "maxItems": 16,
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "CHARGER",
+                                  "ZONE_A",
+                                  "ZONE_B",
+                                  "ZONE_C",
+                                  "TOWER",
+                                  "MEDBAY",
+                                  "DOCK"
+                                ]
+                              },
+                              "description": "Ordered campus visits. No adjacent repeats."
+                            },
+                            {
+                              "const": [
+                                "BASE"
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "sites"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "args"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "trip": {
+              "type": "object",
+              "properties": {
+                "origin": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "home": {
+                  "type": "boolean"
+                },
+                "via": {
+                  "enum": [
+                    "CHARGER",
+                    "ZONE_A",
+                    "ZONE_B",
+                    "ZONE_C",
+                    "TOWER",
+                    "MEDBAY",
+                    "DOCK"
+                  ]
+                },
+                "previous": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                }
+              },
+              "required": [
+                "origin",
+                "home"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "command",
+            "trip"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "skid_steer": {
+      "$defs": {
+        "profile": {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "1.0"
+            },
+            "agent_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]{0,15}-[0-9]{2,4}$"
+            },
+            "kind": {
+              "const": "skid_steer"
+            },
+            "state_uri": {
+              "type": "string",
+              "pattern": "^agent://[a-z][a-z0-9]{0,15}-[0-9]{2,4}/state$"
+            },
+            "frame": {
+              "const": "ENU"
+            },
+            "position_unit": {
+              "const": "m"
+            },
+            "home": {
+              "const": "BASE"
+            },
+            "home_m": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number"
+              }
+            },
+            "sites": {
+              "const": [
+                "BASE",
+                "CHARGER",
+                "ZONE_A",
+                "ZONE_B",
+                "ZONE_C",
+                "TOWER",
+                "MEDBAY",
+                "DOCK"
+              ]
+            },
+            "can_fly": {
+              "const": false
+            },
+            "can_grasp": {
+              "const": false
+            },
+            "can_carry": {
+              "const": true
+            },
+            "max_payload_kg": {
+              "const": 10
+            },
+            "payload_limit_exclusive": {
+              "const": false
+            },
+            "capacity_wh": {
+              "const": 180
+            },
+            "wh_per_m": {
+              "const": 0.18
+            },
+            "reserve_pct": {
+              "const": 10
+            },
+            "inspection_sites": {
+              "const": [
+                "ZONE_A",
+                "ZONE_B",
+                "ZONE_C",
+                "TOWER",
+                "MEDBAY",
+                "DOCK"
+              ]
+            },
+            "inspection_mode": {
+              "const": "ground"
+            },
+            "charger": {
+              "const": "CHARGER"
+            },
+            "simulated_services": {
+              "const": true
+            },
+            "max_setpoint_speed_m_s": {
+              "const": 0.72
+            },
+            "max_angular_speed_rad_s": {
+              "const": 1.5
+            },
+            "roads_only": {
+              "const": true
+            },
+            "watchdog_s": {
+              "const": 1.0
+            },
+            "backend": {
+              "enum": [
+                "dry-run",
+                "sitl"
+              ]
+            }
+          },
+          "required": [
+            "version",
+            "agent_id",
+            "kind",
+            "state_uri",
+            "frame",
+            "position_unit",
+            "home",
+            "home_m",
+            "sites",
+            "can_fly",
+            "can_grasp",
+            "can_carry",
+            "max_payload_kg",
+            "payload_limit_exclusive",
+            "capacity_wh",
+            "wh_per_m",
+            "reserve_pct",
+            "inspection_sites",
+            "inspection_mode",
+            "charger",
+            "simulated_services",
+            "max_setpoint_speed_m_s",
+            "max_angular_speed_rad_s",
+            "roads_only",
+            "watchdog_s",
+            "backend"
+          ],
+          "additionalProperties": false
+        },
+        "state": {
+          "type": "object",
+          "properties": {
+            "agent_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]{0,15}-[0-9]{2,4}$"
+            },
+            "backend": {
+              "enum": [
+                "sitl",
+                "dry-run"
+              ]
+            },
+            "state": {
+              "enum": [
+                "idle",
+                "busy",
+                "charging",
+                "error"
+              ]
+            },
+            "phase": {
+              "type": "string"
+            },
+            "task_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "live": {
+              "type": "boolean"
+            },
+            "done": {
+              "type": "boolean"
+            },
+            "target": {
+              "enum": [
+                "BASE",
+                "CHARGER",
+                "ZONE_A",
+                "ZONE_B",
+                "ZONE_C",
+                "TOWER",
+                "MEDBAY",
+                "DOCK",
+                null
+              ]
+            },
+            "visited": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "BASE",
+                  "CHARGER",
+                  "ZONE_A",
+                  "ZONE_B",
+                  "ZONE_C",
+                  "TOWER",
+                  "MEDBAY",
+                  "DOCK"
+                ]
+              }
+            },
+            "waypoint": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "position_m": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "battery_pct": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 100
+            },
+            "sim_battery_pct": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "cargo": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "enum": [
+                      "MED8",
+                      "KIT05",
+                      "BOX1",
+                      "BOX10"
+                    ]
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "kg": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "site": {
+                    "enum": [
+                      "CHARGER",
+                      "ZONE_A",
+                      "ZONE_B",
+                      "ZONE_C",
+                      "TOWER",
+                      "MEDBAY",
+                      "DOCK",
+                      null
+                    ]
+                  },
+                  "carrier": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "label",
+                  "kg",
+                  "site",
+                  "carrier"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 4,
+              "maxItems": 4
+            },
+            "events": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "event": {
+                    "enum": [
+                      "pickup",
+                      "unload",
+                      "inspect",
+                      "recharge"
+                    ]
+                  },
+                  "site": {
+                    "enum": [
+                      "CHARGER",
+                      "ZONE_A",
+                      "ZONE_B",
+                      "ZONE_C",
+                      "TOWER",
+                      "MEDBAY",
+                      "DOCK"
+                    ]
+                  },
+                  "position_m": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "cargo_id": {
+                    "enum": [
+                      "MED8",
+                      "KIT05",
+                      "BOX1",
+                      "BOX10",
+                      null
+                    ]
+                  },
+                  "result": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "event",
+                  "site",
+                  "position_m",
+                  "cargo_id",
+                  "result"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "skill": {
+              "enum": [
+                null,
+                "fly",
+                "drive",
+                "navigate",
+                "inspect",
+                "pickup",
+                "deliver",
+                "unload",
+                "recharge"
+              ]
+            },
+            "payload_kg": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "sensors": {
+              "type": "object",
+              "properties": {
+                "speed_m_s": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "angular_rad_s": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "wheel_rad_s": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                }
+              },
+              "required": [
+                "speed_m_s",
+                "angular_rad_s",
+                "wheel_rad_s"
+              ],
+              "additionalProperties": false
+            },
+            "updated": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "requires_intervention": {
+              "type": "boolean"
+            },
+            "stopped": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "parking_error_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "yaw_rad": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "agent_id",
+            "backend",
+            "state",
+            "phase",
+            "task_id",
+            "live",
+            "done",
+            "target",
+            "visited",
+            "waypoint",
+            "position_m",
+            "battery_pct",
+            "sim_battery_pct",
+            "cargo",
+            "events",
+            "skill",
+            "payload_kg",
+            "sensors",
+            "updated",
+            "reason",
+            "requires_intervention",
+            "stopped",
+            "parking_error_m",
+            "yaw_rad"
+          ],
+          "additionalProperties": false
+        },
+        "ack": {
+          "type": "object",
+          "properties": {
+            "agent_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]{0,15}-[0-9]{2,4}$"
+            },
+            "backend": {
+              "enum": [
+                "sitl",
+                "dry-run"
+              ]
+            },
+            "task_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            },
+            "accepted": {
+              "const": true
+            },
+            "action": {
+              "enum": [
+                "drive",
+                "abort",
+                "emergency_stop",
+                "return_home",
+                "navigate",
+                "inspect",
+                "pickup",
+                "deliver",
+                "unload",
+                "recharge"
+              ]
+            }
+          },
+          "required": [
+            "agent_id",
+            "backend",
+            "task_id",
+            "accepted",
+            "action"
+          ],
+          "additionalProperties": false
+        },
+        "route": {
+          "type": "object",
+          "properties": {
+            "agent_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]{0,15}-[0-9]{2,4}$"
+            },
+            "backend": {
+              "enum": [
+                "sitl",
+                "dry-run"
+              ]
+            },
+            "legs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "site": {
+                    "enum": [
+                      "BASE",
+                      "CHARGER",
+                      "ZONE_A",
+                      "ZONE_B",
+                      "ZONE_C",
+                      "TOWER",
+                      "MEDBAY",
+                      "DOCK"
+                    ]
+                  },
+                  "points_m": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "minItems": 3,
+                      "maxItems": 3,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "length_m": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "site",
+                  "points_m",
+                  "length_m"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "agent_id",
+            "backend",
+            "legs"
+          ],
+          "additionalProperties": false
+        },
+        "plan_route": {
+          "type": "object",
+          "properties": {
+            "sites": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "CHARGER",
+                  "ZONE_A",
+                  "ZONE_B",
+                  "ZONE_C",
+                  "TOWER",
+                  "MEDBAY",
+                  "DOCK"
+                ]
+              },
+              "description": "Ordered campus visits. No adjacent repeats."
+            }
+          },
+          "required": [
+            "sites"
+          ],
+          "additionalProperties": false
+        },
+        "drive": {
+          "type": "object",
+          "properties": {
+            "sites": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "CHARGER",
+                  "ZONE_A",
+                  "ZONE_B",
+                  "ZONE_C",
+                  "TOWER",
+                  "MEDBAY",
+                  "DOCK"
+                ]
+              },
+              "description": "Ordered campus visits. No adjacent repeats."
+            },
+            "timeout_s": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1800,
+              "default": 180
+            }
+          },
+          "required": [
+            "sites"
+          ],
+          "additionalProperties": false
+        },
+        "task_status": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          },
+          "required": [
+            "task_id"
+          ],
+          "additionalProperties": false
+        },
+        "navigate": {
+          "type": "object",
+          "properties": {
+            "sites": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "CHARGER",
+                  "ZONE_A",
+                  "ZONE_B",
+                  "ZONE_C",
+                  "TOWER",
+                  "MEDBAY",
+                  "DOCK"
+                ]
+              },
+              "description": "Ordered campus visits. No adjacent repeats."
+            }
+          },
+          "required": [
+            "sites"
+          ],
+          "additionalProperties": false
+        },
+        "inspect": {
+          "type": "object",
+          "properties": {
+            "sites": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "enum": [
+                  "ZONE_A",
+                  "ZONE_B",
+                  "ZONE_C",
+                  "TOWER",
+                  "MEDBAY",
+                  "DOCK"
+                ]
+              },
+              "description": "Ordered campus visits. No adjacent repeats."
+            }
+          },
+          "required": [
+            "sites"
+          ],
+          "additionalProperties": false
+        },
+        "pickup": {
+          "type": "object",
+          "properties": {
+            "cargo_id": {
+              "enum": [
+                "MED8",
+                "KIT05",
+                "BOX1",
+                "BOX10"
+              ]
+            },
+            "source": {
+              "enum": [
+                "CHARGER",
+                "ZONE_A",
+                "ZONE_B",
+                "ZONE_C",
+                "TOWER",
+                "MEDBAY",
+                "DOCK"
+              ]
+            }
+          },
+          "required": [
+            "cargo_id",
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        "deliver": {
+          "type": "object",
+          "properties": {
+            "cargo_id": {
+              "enum": [
+                "MED8",
+                "KIT05",
+                "BOX1",
+                "BOX10"
+              ]
+            },
+            "source": {
+              "enum": [
+                "CHARGER",
+                "ZONE_A",
+                "ZONE_B",
+                "ZONE_C",
+                "TOWER",
+                "MEDBAY",
+                "DOCK"
+              ]
+            },
+            "destination": {
+              "enum": [
+                "CHARGER",
+                "ZONE_A",
+                "ZONE_B",
+                "ZONE_C",
+                "TOWER",
+                "MEDBAY",
+                "DOCK"
+              ]
+            }
+          },
+          "required": [
+            "cargo_id",
+            "source",
+            "destination"
+          ],
+          "additionalProperties": false
+        },
+        "unload": {
+          "type": "object",
+          "properties": {
+            "cargo_id": {
+              "enum": [
+                "MED8",
+                "KIT05",
+                "BOX1",
+                "BOX10"
+              ]
+            },
+            "destination": {
+              "enum": [
+                "CHARGER",
+                "ZONE_A",
+                "ZONE_B",
+                "ZONE_C",
+                "TOWER",
+                "MEDBAY",
+                "DOCK"
+              ]
+            }
+          },
+          "required": [
+            "cargo_id",
+            "destination"
+          ],
+          "additionalProperties": false
+        },
+        "recharge": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "return_home": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          },
+          "required": [
+            "task_id"
+          ],
+          "additionalProperties": false
+        },
+        "abort": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          },
+          "required": [
+            "task_id"
+          ],
+          "additionalProperties": false
+        },
+        "emergency_stop": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "plan_trip": {
+          "type": "object",
+          "properties": {
+            "sites": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 16,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "CHARGER",
+                      "ZONE_A",
+                      "ZONE_B",
+                      "ZONE_C",
+                      "TOWER",
+                      "MEDBAY",
+                      "DOCK"
+                    ]
+                  },
+                  "description": "Ordered campus visits. No adjacent repeats."
+                },
+                {
+                  "const": [
+                    "BASE"
+                  ]
+                }
+              ]
+            },
+            "trip": {
+              "type": "object",
+              "properties": {
+                "origin": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "home": {
+                  "type": "boolean"
+                },
+                "via": {
+                  "enum": [
+                    "CHARGER",
+                    "ZONE_A",
+                    "ZONE_B",
+                    "ZONE_C",
+                    "TOWER",
+                    "MEDBAY",
+                    "DOCK"
+                  ]
+                },
+                "previous": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "avoid_pad": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "origin",
+                "home"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "sites",
+            "trip"
+          ],
+          "additionalProperties": false
+        },
+        "start_trip": {
+          "type": "object",
+          "properties": {
+            "command": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "const": "navigate"
+                    },
+                    "args": {
+                      "type": "object",
+                      "properties": {
+                        "sites": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 16,
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "CHARGER",
+                              "ZONE_A",
+                              "ZONE_B",
+                              "ZONE_C",
+                              "TOWER",
+                              "MEDBAY",
+                              "DOCK"
+                            ]
+                          },
+                          "description": "Ordered campus visits. No adjacent repeats."
+                        }
+                      },
+                      "required": [
+                        "sites"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "args"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "const": "inspect"
+                    },
+                    "args": {
+                      "type": "object",
+                      "properties": {
+                        "sites": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 16,
+                          "items": {
+                            "enum": [
+                              "ZONE_A",
+                              "ZONE_B",
+                              "ZONE_C",
+                              "TOWER",
+                              "MEDBAY",
+                              "DOCK"
+                            ]
+                          },
+                          "description": "Ordered campus visits. No adjacent repeats."
+                        }
+                      },
+                      "required": [
+                        "sites"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "args"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "const": "pickup"
+                    },
+                    "args": {
+                      "type": "object",
+                      "properties": {
+                        "cargo_id": {
+                          "enum": [
+                            "MED8",
+                            "KIT05",
+                            "BOX1",
+                            "BOX10"
+                          ]
+                        },
+                        "source": {
+                          "enum": [
+                            "CHARGER",
+                            "ZONE_A",
+                            "ZONE_B",
+                            "ZONE_C",
+                            "TOWER",
+                            "MEDBAY",
+                            "DOCK"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "cargo_id",
+                        "source"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "args"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "const": "deliver"
+                    },
+                    "args": {
+                      "type": "object",
+                      "properties": {
+                        "cargo_id": {
+                          "enum": [
+                            "MED8",
+                            "KIT05",
+                            "BOX1",
+                            "BOX10"
+                          ]
+                        },
+                        "source": {
+                          "enum": [
+                            "CHARGER",
+                            "ZONE_A",
+                            "ZONE_B",
+                            "ZONE_C",
+                            "TOWER",
+                            "MEDBAY",
+                            "DOCK"
+                          ]
+                        },
+                        "destination": {
+                          "enum": [
+                            "CHARGER",
+                            "ZONE_A",
+                            "ZONE_B",
+                            "ZONE_C",
+                            "TOWER",
+                            "MEDBAY",
+                            "DOCK"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "cargo_id",
+                        "source",
+                        "destination"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "args"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "const": "unload"
+                    },
+                    "args": {
+                      "type": "object",
+                      "properties": {
+                        "cargo_id": {
+                          "enum": [
+                            "MED8",
+                            "KIT05",
+                            "BOX1",
+                            "BOX10"
+                          ]
+                        },
+                        "destination": {
+                          "enum": [
+                            "CHARGER",
+                            "ZONE_A",
+                            "ZONE_B",
+                            "ZONE_C",
+                            "TOWER",
+                            "MEDBAY",
+                            "DOCK"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "cargo_id",
+                        "destination"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "args"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "const": "recharge"
+                    },
+                    "args": {
+                      "type": "object",
+                      "properties": {},
+                      "required": [],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "args"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "const": "drive"
+                    },
+                    "args": {
+                      "type": "object",
+                      "properties": {
+                        "sites": {
+                          "anyOf": [
+                            {
+                              "type": "array",
+                              "minItems": 1,
+                              "maxItems": 16,
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "CHARGER",
+                                  "ZONE_A",
+                                  "ZONE_B",
+                                  "ZONE_C",
+                                  "TOWER",
+                                  "MEDBAY",
+                                  "DOCK"
+                                ]
+                              },
+                              "description": "Ordered campus visits. No adjacent repeats."
+                            },
+                            {
+                              "const": [
+                                "BASE"
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "sites"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "args"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "trip": {
+              "type": "object",
+              "properties": {
+                "origin": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "home": {
+                  "type": "boolean"
+                },
+                "via": {
+                  "enum": [
+                    "CHARGER",
+                    "ZONE_A",
+                    "ZONE_B",
+                    "ZONE_C",
+                    "TOWER",
+                    "MEDBAY",
+                    "DOCK"
+                  ]
+                },
+                "previous": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "avoid_pad": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "origin",
+                "home"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "command",
+            "trip"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  }
+}

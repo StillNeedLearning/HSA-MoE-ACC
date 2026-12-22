@@ -18,12 +18,15 @@ HSA-MoE-ACC/
 ├── tests/                   # RTL 仿真、主机运行时与网页服务测试
 ├── tools/                   # 观测报告等开发工具
 ├── web/                     # 本地对话界面与 ZCU102 Agent 控制台
+├── campus-sim/              # 园区双机仿真、Harness V2 与 TB-240 评测
 ├── host/                    # 预留的通用主机侧目录
 └── third_party/
     └── opentpu/             # 固定版本的 OpenTPU 源码、文档与许可证
 ```
 
 开发入口见 [RTL 开发说明](rtl/README.md)、[ZCU102 Shell 设计](docs/hsa-zcu102-shell-design.md)、[主机运行时 API](docs/hsa-shell-runtime-api.md) 和 [Agent 控制台说明](docs/zcu102-agent-console.md)。
+
+园区应用见 [双机仿真与 Harness V2](campus-sim/README.md)、[复现手册](campus-sim/docs/reproduce.md) 和 [TB-240 与受限解码对照](campus-sim/benchmarks/testbench/README.md)。
 
 项目目录中的 `.gitkeep` 用于在 Git 中保留空目录。导入的 OpenTPU 快照固定在 `d84db557`，保留 Apache-2.0 许可证和第三方许可说明。[上游快照](https://github.com/FeSens/openTPU/commit/d84db55712aba0d40811d7762cb052f05d55b7e5) · [许可证](third_party/opentpu/LICENSE) · [第三方许可](third_party/opentpu/THIRD_PARTY.md)
 
