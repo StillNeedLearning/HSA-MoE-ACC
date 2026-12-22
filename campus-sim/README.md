@@ -8,6 +8,7 @@
 | 运行 3D 园区和双机 | [Ubuntu 依赖、资源生成和启动顺序](docs/reproduce.md) |
 | 连接模型 | [运行模式](docs/runtime.md) · [IF-01 接入和边界](docs/if-01.md) |
 | 复核基线 | [TB-240 冻结题库和计分](benchmarks/testbench/README.md) · [B-neutral 与 carrier-source 对照](benchmarks/testbench/compact/progress-20261220.md) |
+| 复盘 V3 分步派单 | [实验历程、失败案例和离线回放](benchmarks/harness-v3/README.md) · 整体表现较差，继续使用 V2 |
 
 ## 快速开始
 
