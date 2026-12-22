@@ -1,0 +1,30 @@
+`verilator_config
+// The pinned OpenTPU files below each contain multiple design units.
+lint_off -rule DECLFILENAME -file "*third_party/opentpu/rtl/tech/generic/otpu_tech_ram.sv"
+lint_off -rule DECLFILENAME -file "*third_party/opentpu/rtl/top/otpu_pkg.sv"
+lint_off -rule DECLFILENAME -file "*third_party/opentpu/rtl/vpu/otpu_fpipe.sv"
+lint_off -rule DECLFILENAME -file "*third_party/opentpu/rtl/vpu/otpu_quant.sv"
+
+// OpenTPU d84db557, Verilator 5.020. Review these locations on a vendor update.
+// rld_f2i mantissa and the two high/low address offsets are unsigned.
+lint_off -rule WIDTHEXPAND -file "third_party/opentpu/rtl/top/otpu_pkg.sv" -lines 219
+lint_off -rule WIDTHEXPAND -file "third_party/opentpu/rtl/top/otpu_pkg.sv" -lines 386
+lint_off -rule WIDTHEXPAND -file "third_party/opentpu/rtl/top/otpu_pkg.sv" -lines 436
+// Local FP exponent in qq8_s1 shadows the outer element index.
+lint_off -rule VARHIDDEN -file "third_party/opentpu/rtl/vpu/otpu_quant.sv" -lines 884
+// Simulation-only FIFO checker checks the updated occupancy in the same block.
+lint_off -rule BLKSEQ -file "third_party/opentpu/rtl/vpu/otpu_quant.sv" -lines 808
+lint_off -rule BLKSEQ -file "third_party/opentpu/rtl/vpu/otpu_quant.sv" -lines 811
+// Unsigned group addresses and two-bit indices into the four offsets.
+lint_off -rule WIDTHEXPAND -file "third_party/opentpu/rtl/vpu/otpu_quant.sv" -lines 539
+lint_off -rule WIDTHEXPAND -file "third_party/opentpu/rtl/vpu/otpu_quant.sv" -lines 724
+lint_off -rule WIDTHEXPAND -file "third_party/opentpu/rtl/vpu/otpu_quant.sv" -lines 740-741
+// Scale word address, byte-enable shifts, FIFO increment and GRP/HL offsets.
+lint_off -rule WIDTHEXPAND -file "third_party/opentpu/rtl/vpu/otpu_quant.sv" -lines 1025
+lint_off -rule WIDTHEXPAND -file "third_party/opentpu/rtl/vpu/otpu_quant.sv" -lines 1034
+lint_off -rule WIDTHEXPAND -file "third_party/opentpu/rtl/vpu/otpu_quant.sv" -lines 1042
+lint_off -rule WIDTHEXPAND -file "third_party/opentpu/rtl/vpu/otpu_quant.sv" -lines 1079
+lint_off -rule WIDTHEXPAND -file "third_party/opentpu/rtl/vpu/otpu_quant.sv" -lines 1084
+lint_off -rule WIDTHEXPAND -file "third_party/opentpu/rtl/vpu/otpu_quant.sv" -lines 1363
+lint_off -rule WIDTHEXPAND -file "third_party/opentpu/rtl/vpu/otpu_quant.sv" -lines 1385
+lint_off -rule WIDTHEXPAND -file "third_party/opentpu/rtl/vpu/otpu_quant.sv" -lines 1454

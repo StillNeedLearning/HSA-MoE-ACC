@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@TARGET@ · ACT RAM 独立仿真报告</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f5f7fa;color:#162944;font:16px/1.7 "Microsoft YaHei",sans-serif;margin:0}
+main{max-width:920px;padding:36px 20px;margin:auto}
+header{border-top:4px solid #14485c;padding-top:15px}
+header span,small,b{color:#08735f}header span{letter-spacing:1px;font-weight:bold}
+small{float:right;font:14px/1.9 sans-serif}
+h1{font-size:clamp(25px,4vw,36px);margin:14px 0 6px}
+h2{font-size:21px;margin:30px 0 8px}
+p{color:#465b72;margin:6px 0 16px}a{color:#096487}
+div{overflow:auto}table{min-width:540px;width:100%;border-collapse:collapse;background:white}
+th,td{text-align:center;padding:6px;border:1px solid #d8e1ea;font-size:14px}
+th{background:#ebf0f5}td{font-family:Consolas,monospace}
+.on{background:#c2f4dc;color:#05553c;font-weight:bold}
+details{background:white;border-bottom:1px solid #dae1ec}
+summary{padding:12px;cursor:pointer}summary:hover{background:#edf4fb}
+summary b{margin:0 8px}summary small{margin-left:5px}
+details table{min-width:640px}footer{margin-top:22px;font-size:14px}
+</style>
+<main>
+<header><span>@TARGET@　/　ACT RAM</span><small>@DATE@</small>
+<h1>@COUNT@ 个场景通过，@READS@ 次读回全部匹配</h1>
+<p>Vivado XSim 2018.3　·　10 ns 时钟周期　·　每块 128 个 INT8 码和一条 64 位尺度</p>
+</header>
+<h2>从输入到读出，跟踪一次写入</h2>
+<p>先看绿色格子。掩码 55（十六进制）选中第 0、2、4、6 路。它沿着寄存器向后传递，最终让第 0 列的 RAM 改写四个字节。</p>
+<div><table><tr><th>场景 02</th><th>E0</th><th>E1</th><th>E2</th><th>E3</th><th>E4</th></tr>@GRID@</table></div>
+<p>上表按上升沿采集请求，沿后 1 ns 采样读口。275 ns 写入生效，但这次同址读返回旧值。285 ns 的读取才用于计算，最低字节从 7F 变为 02。前四拍只观察读口，测试平台将 r_use 保持为 0。</p>
+@HSA_DETAILS@
+<h2>逐项查看读回值</h2>
+<p>点击任一行展开。表格仅展示每块的 8 个字节，校验覆盖全部 128 字节和完整尺度。场景 03 检查输出保持，未发出新读请求。</p>
+@CASES@
+<footer><p>本次用测试平台代替 QUANT 和 MXU。输入来自 Python 标准答案和定向测试向量。PC 12 使用同形状的合成数据。结论限于 ACT RAM 行为仿真。</p>
+<a href="cycles.csv">逐拍采样</a>　<a href="readback.csv">完整读回</a>　<a href="xsim.txt">仿真日志</a>　<a href="actram.vcd">VCD 波形</a>　<a href="actram.wdb">XSim 波形</a></footer>
+</main></html>

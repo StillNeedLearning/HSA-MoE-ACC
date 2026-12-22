@@ -1,15 +1,16 @@
 # HSA-Omni-ACC-v1 · SystemVerilog 接口框架
 
-本目录交付结构、编译清单及配置检查。**当前所有叶模块均为空壳**，`HSA_SCAFFOLD=1` 只检查连接。关闭空壳将触发 `HSA_MISSING_*`。不接受任务、不应答 AXI、不生成完成或推理结果。不可用作板卡镜像。
+本目录提供结构、编译清单及配置检查。**B 版 QUANT 和 ACT RAM 已接入固定版 OpenTPU 原核**，板壳另有[独立实现与验证](../docs/hsa-zcu102-shell-design.md)。默认 `HSA_SCAFFOLD=1` 只检查连接。未实现的分支关闭空壳后会触发 `HSA_MISSING_*`。当前整机结构检查不能用作板卡镜像。
 
-依据 [架构 v2 §8](../docs/HSA-Omni-ACC-v1/LFM3-Omni-2B_ZCU102专用加速器_架构设计Spec_v2.md#config)、[模块规格目录](../docs/HSA-Omni-ACC-v1/) 和 [固定版 OpenTPU](../third_party/opentpu/rtl/top/otpu_slice.sv)，上游 d84db55712aba0d40811d7762cb052f05d55b7e5。编码参考 [isa.py](../third_party/opentpu/opentpu/isa.py)。生产模块未来须通过适配层接入，原始源文件目前不参与编译。
+依据 [架构 v2 §8](../docs/HSA-Omni-ACC-v1/LFM3-Omni-2B_ZCU102专用加速器_架构设计Spec_v2.md#config)、[模块规格目录](../docs/HSA-Omni-ACC-v1/) 和 [固定版 OpenTPU](../third_party/opentpu/rtl/top/otpu_slice.sv)，上游 d84db55712aba0d40811d7762cb052f05d55b7e5。编码参考 [isa.py](../third_party/opentpu/opentpu/isa.py)。QUANT、ACT RAM 独立清单及 core 和 top 清单已包含所需上游依赖。
 
 ## 1. 启动检查
 
-在仓库根目录执行。Windows 入口使用已有 WSL 发行版，脚本不下载工具、不生成 bitstream。
+在仓库根目录执行。Windows 入口默认使用 WSL 发行版 `OpenTPU-Ubuntu`。用 `wsl.exe --list --verbose` 查看实际名称，若为 `Ubuntu-24.04`，可按第二条命令运行全套检查。脚本不下载工具、不生成 bitstream。
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File rtl/scripts/check_rtl.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File rtl/scripts/check_rtl.ps1 -Distribution Ubuntu-24.04
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File rtl/scripts/check_rtl.ps1 -Unit vpu -Profile 1
 ```
 
@@ -26,12 +27,67 @@ verilator --lint-only --sv --top-module hsa_core -f rtl/filelists/hsa_core.f
 |---|---|---|
 | 0 A | preset 默认，双 HP、64 Ki 字 TMEM、窗口 16、WAITC | 精简映像的兼容参数。程序是 32768 个字，即 4096 条，另计旁带 |
 | 1 A-SEQ | A 改 HSA_SEQ_VARIANT=1、ISSUE_MODE=0，派生 SEQ_WC=0 | 单在途锁与无等待 RAM 构建意图。保留 WIN 字段但不使用该窗口。装载包需重建 |
-| 2 B | 在 A-SEQ 上选全套裁剪核、TMEM 32768 字、HP_COUNT=1 | 保留两组物理引脚，HP1 禁发。单 HP 合流、分配、长上下文方案待实现 |
+| 2 B | 在 A-SEQ 上选全套裁剪核、TMEM 32768 字、HP_COUNT=1 | 板壳实现将两路逻辑请求合流到 HP0，HP1 禁发。整机仍需验证分配与长上下文方案 |
 | 3 X | A 只改 QUANT_XD=256 | 8 路 FP32 缓冲裸容量目标从 32 KiB 降到 8 KiB，未测物理资源 |
 
-完整检查包含 4 组顶层、1 组 SYNTHESIS 预处理、10 组独立展开、5 个合法配置探针，以及 18 个参数负例、非空壳和非法 PROFILE 共 20 个拒绝测试及一个非法 ISSUE_MODE 拒绝测试，另在 B 的三个模式下分别展开 top 和 seq，并逐位核对非调度配置。负例必须出现对应诊断，不能靠任意编译失败过关。探针位于 [scripts/hsa_config_probe.sv](scripts/hsa_config_probe.sv)，只实例化参数检查。探针 17、18、19、20 分别验证 QONCE、C8、旁路和非泵送单口的合法组合。
+完整检查包含 29 次正向展开和 24 次预期拒绝。正向检查包括 4 组顶层、B 的三个模式下分别展开 top 和 seq、1 组 SYNTHESIS 预处理、3 个 B 版非空壳设计（QUANT、ACT RAM 和联合验证顶层）、10 组独立展开和 5 个合法配置探针。按模块指定 `-Unit quant -Profile 2` 或 `-Unit actram -Profile 2` 时仍使用默认空壳。负例包含 21 个参数探针、未实现的非空壳顶层、非法 ISSUE_MODE 和非法 PROFILE，必须出现对应诊断。探针位于 [scripts/hsa_config_probe.sv](scripts/hsa_config_probe.sv)。
 
-WSL Verilator 5.020 已用于静态检查。脚本只豁免 UNUSEDPARAM 和 UNUSEDSIGNAL，分别对应预留参数/派生常量与空壳输入/未读取字段。复查时运行 `verilator --lint-only --sv -Wall --top-module hsa_top -f rtl/filelists/hsa_rtl.f`。初始 A 组分别为 63 和 278 条，原始 -Wall 会因警告退出。实现模块后逐项消除。USERERROR 在脚本中按错误处理。没有执行功能验证、CDC、综合和布线。
+WSL Verilator 5.020。脚本豁免 UNUSEDPARAM 和 UNUSEDSIGNAL，USERERROR 按错误处理。[opentpu.vlt](scripts/opentpu.vlt) 对四个上游多设计单元文件豁免 DECLFILENAME。另按文件、行号和规则限定固定版 OpenTPU 的警告。B 版 QUANT 涉及 22 条无符号扩位 WIDTHEXPAND、2 条仿真 FIFO 计数器的阻塞赋值 BLKSEQ 和 1 条函数局部同名变量 VARHIDDEN。升级上游时需重新核对这些行。静态检查不含功能仿真、CDC、综合或布线。
+
+### ACT RAM 独立仿真
+
+在仓库根目录运行，依赖 Python 3.10+、NumPy 和 Windows Vivado XSim 2018.3。可用 `--bin` 指定 Vivado 的 bin 目录。两条命令各自更新独立的输出目录。
+
+```powershell
+python -B tools/run_actram.py --hsa
+python -B tools/run_actram.py
+```
+
+第一条使用 [独立清单](filelists/hsa_actram.f)，在[测试台](../tests/actram/tb_actram.sv)中仅对 [hsa_actram](quant/hsa_actram.sv) 设置 `PROFILE_B` 和 `HSA_SCAFFOLD=0`。第二条直接例化 OpenTPU 模块作对照。报告、WDB、VCD、逐拍记录和完整读回分别写入 `output/hsa-actram/` 和 `output/actram/`。
+
+两版共用场景 01～09。B 版另测 PC12 同形状的单行 DUP、末尺度晚于末码、尾列保持。场景 11 以最后一次尺度写为 t，t+3 仅探测，t+4 发有效读，t+5 采样原行与副本。测试台代替 QUANT 和 MXU，未验证 SEQ 的放行逻辑。性能快照 valid 保持为 0。
+
+### B 版 QUANT 独立和联合仿真
+
+与 ACT RAM 使用相同环境。在仓库根目录运行以下命令，省略 `--step` 会依次执行两套仿真。
+
+```powershell
+python -B tools/run_quant.py --hsa --step 5
+python -B tools/run_quant.py --hsa --step 6
+```
+
+第 5 步使用 [QUANT 清单](filelists/hsa_quant.f) 中的 [hsa_quant](quant/hsa_quant.sv) 和固定版 `otpu_quant`。第 6 步再接入 [hsa_actram](quant/hsa_actram.sv)。两者均显式选择 `PROFILE_B`、`HSA_SCAFFOLD=0`，默认顶层仍保留空壳。移除 `--hsa` 可复现旧版 OpenTPU 对照。
+
+- 命令使用 SEQ 已解析的字段。单元检查操作码、标志、TMEM 源与因子范围、ACT 行块和副本范围、QST 非零元素步长及尺度对齐。非法命令仅返回一次带错完成。DDR 目标容量、地址回绕、码和尺度区间重叠仍须由编译或装载侧检查。
+- G4 同时授权源、列和行读取。已获准的数据在下一拍到达，若流水暂停则保存到恢复。没有读请求时计算可以继续。QST 本地暂存一笔，`sw_req && sw_rdy` 才移交，末笔离开暂存后等待 `sw_wr_idle`。性能快照和两路直通 ready 均为零。
+- [测试台](../tests/quant/tb_quant.sv) 和 [HSA 激励](../tests/quant/hsa_quant_fixture.svh) 使用 32768 字 TMEM 模型，分别控制读授权和写就绪。两套报告位于 `output/hsa-quant/report.html` 和 `output/hsa-quant-actram/report.html`，波形、CSV 与日志在同目录。场景 06 演示保存返回，12 检查末写与全局排空，15 检查 DUP，19 检查 V 尾字节，20 检查 HALF 仍按整行取峰值。另测非法命令、在途复位和重启。
+- PC 编号对应合成输入的形状，地址适配 B 版容量。由测试台模拟 SEQ、TMEM、访存前端及消费者。QST 核对每个被接受的有效字节，尚未验证 DDR 写确认及同址 MM。联合仿真中末写为 t，t+2 采样完成，t+4 发起有效读，t+5 采样码和尺度。
+
+### B 版 ACT RAM 和 QUANT 模块级综合
+
+从仓库根目录执行以下 PowerShell 命令。默认使用 Windows Vivado 2018.3，其他安装位置可用 `-Vivado` 指定 vivado.bat 的完整路径。省略 `-Unit` 会依次执行两项。无需连接开发板。
+
+```powershell
+./rtl/scripts/synth_quant_ooc.ps1 -Unit actram
+./rtl/scripts/synth_quant_ooc.ps1 -Unit quant
+```
+
+[启动脚本](scripts/synth_quant_ooc.ps1) 为每个模块单独启动 Vivado。[综合脚本](scripts/synth_quant_ooc.tcl) 读取对应的独立清单，选择 `PROFILE=2` 和 `HSA_SCAFFOLD=0`，对 `xczu9eg-ffvb1156-2-e` 执行 `synth_design -mode out_of_context`。无需编译 SEQ、板壳或测试台。Vivado 2018.3 的综合器不支持上游 RAM 的字符串类型声明，脚本在输出目录生成兼容副本，将 STYLE 和 ST 常量的类型改成 88 位向量，足以容纳最长的 11 字节 RAM 类型名。上游源码和 RAM 选择表达式保持原样。
+
+在 `output/hsa-synth/actram/` 或 `output/hsa-synth/quant/` 查看结果。重跑会更新同名报告，确认本次 `vivado.log` 末尾有对应的 `OOC_COMPLETE` 后再使用。
+
+1. 先看 `hierarchy.rpt` 中的 `g_base.u_ram`、`g_base.u_quant`，确认实际硬件及资源分布。顶层一行已经包含子模块，不能逐行累加。
+2. 再看 `utilization.rpt` 中的 CLB LUTs、Register as Flip Flop、Block RAM Tile 和 DSPs。一个 RAMB18 折合半个 RAMB36。
+3. 打开 `timing.rpt`，在 Design Timing Summary 看 WNS 和 WHS，在首条 Setup 路径看起点和终点。结合 `check_timing.rpt` 检查未约束路径。[时钟约束](scripts/quant_ooc.xdc) 使用 10 ns 作为比较基线。跨模块输入输出延迟和实际时钟缓冲位置尚未指定，只评价模块内部受约束路径的综合估算。实际工作频率需等整机布局布线后确认。
+4. 可在 Vivado 的 Tcl Console 中用 `open_checkpoint {D:/HSA-MoE-ACC/output/hsa-synth/quant/hsa_quant.dcp}` 查看综合网表，按实际路径替换。切换设计前先关闭已打开的设计。
+
+### B 版 QUANT → ACT RAM 联合实现与交接
+
+第 6 步仿真与联合综合共用 [hsa_quant_actram](../tests/quant/hsa_quant_actram.sv) 和 [独立清单](filelists/hsa_quant_actram.f)。保留两层实例边界用于检查写数据、尺度和控制路径。该顶层只供验证，整机仍按原有 core 清单例化两个模块。
+
+[一键模块检查](scripts/check_quant.ps1) 在六组定向仿真之外，还用两组固定种子各跑原核与 B 版联合仿真。只复现其中一组可执行 `python -B tools/run_quant.py --out output/preflight --paired 0xace1`。按获准顺序核对 TMEM 地址、ACT 写入和读回、SW 有效字节，分别检查写确认及完成时刻。两版各自的周期在 `output/preflight/paired-ace1/comparison.csv` 中。最后用 [QST 回绕测试](../tools/replay_quant_window.py) 检查旧地址被覆盖后，ISA 的 MM 能否从 RTL 写回镜像读到新值。带权重的 PC12 回放与上游整核回归另行执行。
+
+联合综合使用 `./rtl/scripts/synth_quant_ooc.ps1 -Unit quant_actram`。布局布线和跨模块时序检查见 [复现步骤、T1～T6 覆盖及交接事项](../docs/QUANT-handoff.md)。输出在 `output/hsa-impl/quant_actram/`。未指定实际系统时钟源和 I/O 时序，模块级报告不用于签核整机。
 
 ### 独立选择 SEQ 调度
 
@@ -105,7 +161,7 @@ flowchart TB
   H <-->|装载与原生访存| F
 ```
 
-实线表示基线连线，虚线表示可选端口，均无内部事务逻辑。顶层 `hsa_top` 下只有 `u_shell` 和 `u_core`。公共配置、编码、约束、顶层和协议由架构负责人统一维护。六个模块目录按模块分工，QUANT 同时维护 ACT RAM，DMA 同时维护访存前端。Shell 负责人独立处理板级时钟和协议。跨目录接口变更先评审两端口表，再同步更新集成文件和回归。
+实线表示基线连线，虚线表示可选端口，默认空壳不处理事务。顶层 `hsa_top` 下只有 `u_shell` 和 `u_core`。公共配置、编码、约束、顶层和协议由架构负责人统一维护。六个模块目录按模块分工，QUANT 同时维护 ACT RAM，DMA 同时维护访存前端。Shell 负责人独立处理板级时钟和协议。跨目录接口变更先评审两端口表，再同步更新集成文件和回归。
 
 ## 3. 接口合同
 
@@ -114,7 +170,7 @@ flowchart TB
 | 信号组 | 生产者 → 消费者 | 采样、背压、完成及单位 |
 |---|---|---|
 | AXI-Lite、HP | PS → Shell、Shell → PS DDR | 控制域 ctrl_clk、数据域 hp_clk，各自低有效复位。控制地址为 4 KiB 窗内 12 位偏移，32 位数据整字写。HP 字节地址 40 位、128 位数据，6 位 ID 暂定。有效受阻保持，同一写以 B 响应确认 |
-| run、stop_req、clear_req、rinit | Shell → SEQ | 内部 clk 上升沿、高有效同步 rst。run 电平，动作脉冲各一次。8×32 位参数在启动复位期间稳定。停止发射不丢弃未确认写。clk_f 只供后续快时钟试验 |
+| run、stop_req、clear_req、rinit | Shell → SEQ | 内部 clk 上升沿、高有效同步 rst。CSR 的 RUN 位保持启动状态，核侧 run 为单拍启动脉冲。8×32 位参数在启动复位期间稳定。停止发射不丢弃未确认写。clk_f 只供后续快时钟试验 |
 | load_req、prog_addr、prog_n、im_*、sc_* | Shell → 访存前端 → SEQ | 前端负责后续 Loader。地址按逻辑字节，长度按条，映像匹配时才启动。im_we 每行 D B，sc_we 每行 256 bit，行号独立。控制器等待 loading 消退并检查错误。ICACHE 填充走 ic_*，CHAIN 请求回 Shell |
 | *_cmd/start/rdy/done、mxu_go | SEQ ↔ DMA/MXU/QUANT/VPU | rdy 决定可发射，start 是采样脉冲。命令在接收端保持。go 单独释放最老待放行 MM，不得以 start 代替。done 结束该单元工作，外存可见性另查。*_err 是项目预留诊断，禁止直接当成上游原生端口 |
 | *_ren/raddr/rdata、rben/rbad | 各单元 ↔ TMEM | 每 lane 地址为 32 位字索引，内部缩位前检查上界。rben/rbad 是预译码 bank 使能及地址。正常同步读在采样沿后下一拍使用。重放期间保留未消费项，mx_lost 和 v_rhold 分别反馈 MXU 和 VPU，v_ren 表示消费 |
@@ -131,12 +187,12 @@ TMEM 读口编号按 0…7 为 MXU、DMA、Q、VA、VB、Q3、Q2、COLL，写口
 
 ## 4. 参数索引
 
-统一定义在 [pkg/hsa_config_pkg.sv](pkg/hsa_config_pkg.sv)，`preset(PROFILE)` 返回静态 packed config_t，字段均为 int，开关取 0/1。顶层传入同一 C，局部 localparam 不单独覆盖。下表是 A 的默认值和拟扫描范围。**已实现的只有配置表达、连线和部分静态拒绝条件**。其余取值须先核对 [合同](interfaces/hsa_contract.sv)，即使通过展开也不代表硬件支持。结构变化均须重新综合。影响分类见表后。
+统一定义在 [pkg/hsa_config_pkg.sv](pkg/hsa_config_pkg.sv)，`preset(PROFILE)` 返回静态 packed config_t，字段均为 int，开关取 0/1。顶层传入同一 C，局部 localparam 不单独覆盖。下表是 A 的默认值和拟扫描范围。统一回归对 B 版 QUANT 和 ACT RAM 另做非空壳检查，板壳实现采用独立验证流程。其他配置须先核对 [合同](interfaces/hsa_contract.sv)，即使通过展开也不代表硬件支持。结构变化均须重新综合。影响分类见表后。
 
 | 使用方 | config_t 字段与 A 默认值 | 用途和档位 | 影响 |
 |---|---|---|---|
 | 全局 | `S=1` `AW=32` `D=128` `LANES=8` `ULANES=8` `MCOLS=4` `WG=1` | 单片、32 位逻辑地址、128 项块。路数 4/8/16，列数 4/8，WG 1/8 | 布局 |
-| 架构 | `HSA_SEQ_VARIANT=0` `HSA_MXU_VARIANT=0` `HSA_VPU_VARIANT=0` `HSA_TMEM_VARIANT=0` `HSA_QUANT_VARIANT=0` `HSA_DMA_VARIANT=0` | 0 原核、1 裁剪、2 试验，均未接入 | 实现 |
+| 架构 | `HSA_SEQ_VARIANT=0` `HSA_MXU_VARIANT=0` `HSA_VPU_VARIANT=0` `HSA_TMEM_VARIANT=0` `HSA_QUANT_VARIANT=0` `HSA_DMA_VARIANT=0` | 0 原核、1 基线、2 试验。QUANT 和 ACT RAM 的 1 已接入 | 实现 |
 | SEQ | `IMEM_WORDS=32768` `WIN=16` `ISSUE_MODE=2` `SEQ_WC=1` | 32768/65536 字，16/32 槽，等待表随调度 | 程序 |
 | SEQ | `ICACHE=0` `IC_LINES=16` `IC_PF=2` `MM_LOOKAHEAD=0` `LOOP_CACHE_WORDS=0` `SEQ_CUT=0` | 指令缓存行数为 2 的幂，提前 1…4 行，额外前瞻开关，循环缓存 0/184 字，切拍 0/1/2 | 调度 |
 | MXU | `MXU_IMPL=2` `MXU_CL=16` `MXU_E=0` `MXU_QD=2` `FIFO_DEPTH=1024` `MXU_RF_ROWS=0` | 仅脉动，链 8/16，尾处理 0 自动或 1…列数，队列 2…7，块 FIFO 128…1024，结果行 0 自动或 ≥16 的 2 次幂 | 布局 |

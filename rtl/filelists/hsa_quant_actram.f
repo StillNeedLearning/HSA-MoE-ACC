@@ -1,0 +1,14 @@
++incdir+rtl/include
+rtl/pkg/hsa_config_pkg.sv
+rtl/pkg/hsa_isa_pkg.sv
+rtl/pkg/hsa_types_pkg.sv
+rtl/interfaces/hsa_contract.sv
+third_party/opentpu/rtl/vpu/otpu_fp.sv
+third_party/opentpu/rtl/vpu/otpu_fpipe.sv
+third_party/opentpu/rtl/top/otpu_pkg.sv
+third_party/opentpu/rtl/tech/generic/otpu_tech_ram.sv
+third_party/opentpu/rtl/vpu/otpu_quant.sv
+third_party/opentpu/rtl/mem/otpu_actram.sv
+rtl/quant/hsa_quant.sv
+rtl/quant/hsa_actram.sv
+tests/quant/hsa_quant_actram.sv

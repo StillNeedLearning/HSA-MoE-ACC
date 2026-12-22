@@ -7,7 +7,8 @@ lint() {
     local unit=$1 list=$2
     shift 2
     verilator --lint-only --sv -Wall -Wno-UNUSEDSIGNAL -Wno-UNUSEDPARAM \
-        -Werror-USERERROR --top-module "hsa_$unit" -f "rtl/filelists/hsa_$list.f" "$@"
+        -Werror-USERERROR --top-module "hsa_$unit" rtl/scripts/opentpu.vlt \
+        -f "rtl/filelists/hsa_$list.f" "$@"
 }
 if (( $# )); then
     opts=("-GPROFILE=${2:-0}")
@@ -36,6 +37,12 @@ for mode in 0 1 2; do
 done
 lint top rtl -DSYNTHESIS
 echo 'PASS SYNTHESIS preprocessing'
+lint actram actram -GPROFILE=2 -GHSA_SCAFFOLD=0 --unroll-count 256
+echo 'PASS B actram implementation'
+lint quant quant -GPROFILE=2 -GHSA_SCAFFOLD=0 --unroll-count 256
+echo 'PASS B quant implementation'
+lint quant_actram quant_actram -GPROFILE=2 -GHSA_SCAFFOLD=0 --unroll-count 256
+echo 'PASS B QUANT + ACT RAM joint implementation'
 for m in seq dma mem_frontend quant actram tmem mxu vpu core zcu102_shell; do
     lint "$m" "$m"
     echo "PASS $m"

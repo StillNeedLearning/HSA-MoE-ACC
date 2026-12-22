@@ -8,7 +8,13 @@ rtl/dma/hsa_dma.sv
 rtl/dma/hsa_mem_frontend.sv
 rtl/mxu/hsa_mxu.sv
 rtl/vpu/hsa_vpu.sv
+third_party/opentpu/rtl/vpu/otpu_fp.sv
+third_party/opentpu/rtl/vpu/otpu_fpipe.sv
+third_party/opentpu/rtl/top/otpu_pkg.sv
+third_party/opentpu/rtl/tech/generic/otpu_tech_ram.sv
+third_party/opentpu/rtl/vpu/otpu_quant.sv
 rtl/quant/hsa_quant.sv
+third_party/opentpu/rtl/mem/otpu_actram.sv
 rtl/quant/hsa_actram.sv
 rtl/tmem/hsa_tmem.sv
 rtl/shell/hsa_zcu102_shell.sv
