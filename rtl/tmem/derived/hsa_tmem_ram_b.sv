@@ -185,8 +185,46 @@ module hsa_tmem_ram_b #(
     logic [NWP-1:0][LANES-1:0]         pv;
     logic [NWP-1:0][LANES-1:0][IW-1:0] pa;
     logic [NWP-1:0][LANES-1:0][31:0]   pdt;
+    localparam bit MX_INDEX = IMPL == 3 && IQ && WPB == 1 && LANES == 8 &&
+                              NWP == 4 && GEN_W == 4'h2 && WORDS == 32768 &&
+                              NSB == 2 && SBP == 3 && SBH == 0;
     for (genvar p = 0; p < NWP; p++) begin : g_wp
-      if (IMPL == 3 && IQ && WPB == 1 && LANES == 8 && GEN_W[p] && p == 1) begin : g_mxhit
+      if (MX_INDEX && GEN_W[p] && p == 1) begin : g_mxindex
+        // The Profile B scatter contract guarantees <=1 enabled lane per bank.
+        // Capture a source index with the raw request, not a bank grant.
+        for (genvar b = 0; b < 8; b++) begin : g_dst
+          wire [7:0] hits;
+          for (genvar l = 0; l < 8; l++) begin : g_src
+            assign hits[l] = w_req[p][l] && w_addr[p][l][2:0] == 3'(b);
+          end
+          logic [3:0] mx_code_q;
+          always_ff @(posedge clk) begin
+            if (rst) mx_code_q <= 4'b0;
+            else mx_code_q <= {|hits, |(hits & 8'hf0), |(hits & 8'hcc), |(hits & 8'haa)};
+          end
+          // The data of an idle bank is don't-care. Merge MUST check pv and wi_gnt.
+          wire [2:0] idx = mx_code_q[2:0];
+          assign pv[p][b] = mx_code_q[3];
+          assign pa[p][b] = wi_addr[p][idx][BW +: IW];
+          assign pdt[p][b] = wi_data[p][idx];
+`ifndef SYNTHESIS
+          always @(posedge clk) if (chk && !rst) begin
+            if (w_gnt[p] && !$onehot0(hits)) $fatal(1,"MX_INDEX nonunique request bank %0d",b);
+            if (wi_gnt[p]) begin
+              for (int l = 0; l < 8; l++) begin
+                if ((wi_req[p][l] && wi_addr[p][l][2:0] == 3'(b)) !==
+                    (mx_code_q[3] && idx == 3'(l)))
+                  $fatal(1,"MX_INDEX bad selection bank %0d lane %0d",b,l);
+                if (wi_req[p][l] && wi_addr[p][l][2:0] == 3'(b) &&
+                    (!bw_v[b][0] || bw_a[b][0] !== wi_addr[p][l][BW +: IW] ||
+                     bw_d[b][0] !== wi_data[p][l]))
+                  $fatal(1,"MX_INDEX bad merge bank %0d lane %0d",b,l);
+              end
+            end
+          end
+`endif
+        end
+      end else if (IMPL == 3 && IQ && WPB == 1 && LANES == 8 && GEN_W[p] && p == 1) begin : g_mxhit
         // B only. Capture raw lane->bank hits alongside IQ data.
         // wi_gnt still gates the entire port in g_m1. A denied hit
         // can never reach bw_v, even if the raw input changes next cycle.
@@ -256,7 +294,8 @@ module hsa_tmem_ram_b #(
               if (pv[p][b]) bw_v[b][0] = 1'b1;
               // Only the IQ scatter branch masks every payload bit by lane hit.
               // Rotation ports can drive nonzero payloads on invalid banks.
-              if (pv[p][b] || (IMPL == 3 && IQ && LANES == 8 && p == 1 && GEN_W[p])) begin
+              // Indexed scatter, like rotation, can carry data for an invalid bank.
+              if (pv[p][b] || (!MX_INDEX && IMPL == 3 && IQ && LANES == 8 && p == 1 && GEN_W[p])) begin
                 bw_a[b][0] = bw_a[b][0] | pa[p][b];
                 bw_d[b][0] = bw_d[b][0] | pdt[p][b];
               end
