@@ -85,7 +85,7 @@ module hsa_tmem_ram_b #(
                                           //   other configurations' RAMs are block RAM)
   parameter logic [NRP-1:0] NO_RPL_STATE = '0
 ) (
-  input  logic                                clk,
+  input logic clk, input logic [1:0] q_mask_any,
   input  logic                                clk_f,    // PMP 1: 2 x clk, aligned (else unused)
   input  logic                                rst,      // synchronous: the control state below
   input  logic [NRP-1:0][LANES-1:0]           r_en,     // granted reads
@@ -1164,8 +1164,32 @@ module hsa_tmem_ram_b #(
       assign rq = '0;
     end else begin : g_rot
       (* keep *) logic [LANES-1:0][BW-1:0] rot_q;
-      always_ff @(posedge clk)
-        for (int l = 0; l < LANES; l++) if (|r_en[p]) rot_q[l] <= rot;
+      // Profile B: update rotation on raw Q/Q2 intent, commit data on acceptance.
+      if (IMPL == 3 && IQ && RPL && NRP == 8 && LANES == 8 && PMP == 0 &&
+          PBR == 8'h5f && NO_RPL_STATE[p] && !SH_MASK[p] && (p == 2 || p == 6)) begin : g_qmask
+        wire rot_load = q_mask_any[(p == 6) ? 1 : 0];
+        always_ff @(posedge clk)
+          for (int l = 0; l < LANES; l++) if (rot_load) rot_q[l] <= rot;
+`ifndef SYNTHESIS
+        // Independent RC3 rotation. Check every observable use after reset.
+        logic [BW-1:0] rc3_rot;
+        always_ff @(posedge clk) begin
+          if (|r_en[p]) rc3_rot <= rot;
+          if (chk) begin
+            if ((|rpf[p]) || frz[p] || lost[p])
+              $fatal(1, "QMASK: unexpected replay p=%0d", p);
+            if ((|r_en[p]) && !rot_load)
+              $fatal(1, "QMASK: missing load p=%0d", p);
+            for (int l = 0; l < LANES; l++)
+              if (fresh[l] && (rot_q[l] !== rc3_rot))
+                $fatal(1, "QMASK: wrong rotation p=%0d lane=%0d", p,l);
+          end
+        end
+`endif
+      end else begin : g_normal
+        always_ff @(posedge clk)
+          for (int l = 0; l < LANES; l++) if (|r_en[p]) rot_q[l] <= rot;
+      end
       assign rq = rot_q;
 `ifndef SYNTHESIS
       // the lanes' copies are one rotation (the run's), from the first read on

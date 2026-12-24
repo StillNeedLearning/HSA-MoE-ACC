@@ -206,7 +206,7 @@ module hsa_tmem_base import hsa_config_pkg::*; #(
     .RPL(1'b1), .RPLM(8'h7f), .NO_RPL_STATE((8'b1 << P_Q) | (8'b1 << P_Q2)), .TOPP(P_DMA), .TDP(1'b1),
     .SIDE(8'hf0), .GST(1'b1), .PMP(0), .IQ(1'b1)
   ) u_ram (
-    .clk, .clk_f, .rst, .r_en(take), .r_req(req), .r_addr(ra),
+    .clk, .clk_f, .rst, .r_en(take), .r_req(req), .r_addr(ra), .q_mask_any({(|q2_ren),(|q_ren)}),
     .r_ben(ben), .r_bad(bad), .r_data(rd), .w_en(accepted),
     .w_req(we), .w_gnt(wg), .w_addr(wa), .w_data(wd),
     .blk_x(blocked), .blk_s(self_blocked), .lost, .frz(frozen), .dump(1'b0)
