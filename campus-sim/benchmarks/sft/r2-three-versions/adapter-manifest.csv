@@ -1,0 +1,4 @@
+version,adapter_id,parent_adapter,remote_path,filename,bytes,sha256
+qv,qv-ccdaec93ff438d1f,,E:/CampusAI/sft/r2-v2-10k/qv-ccdaec93ff438d1f/epoch1,adapter_model.safetensors,2348696,90d02232b06a90149722078e9930d928aa523706573f7a3ba87498f8cd915829
+balanced,qv-db-7d8af8b0f6170871,qv-ccdaec93ff438d1f,E:/CampusAI/sft/r2-v2-10k/qv-db-7d8af8b0f6170871/epoch1,adapter_model.safetensors,2348696,198cfb7ddf6c3e3b327c92229a43f8b71826583bb2e00ddd2b9a9b1c27155b62
+regload,qv-regload-29febc81d1d06675,qv-ccdaec93ff438d1f,E:/CampusAI/sft/r2-v2-10k/qv-regload-29febc81d1d06675/epoch1,adapter_model.safetensors,2348696,2a71a4bded8106637cee538183087290c424ce8504da7375cf41b530d434449b

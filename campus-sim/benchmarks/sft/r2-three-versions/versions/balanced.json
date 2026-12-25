@@ -1,0 +1,22 @@
+{
+  "version": "balanced-first-decision",
+  "adapter_id": "qv-db-7d8af8b0f6170871",
+  "base_model": "LFM3-Omni-2B",
+  "base_revision": "e3569193dfed56dedd2e514d2104d77391798ffa",
+  "parent_adapter": "qv-ccdaec93ff438d1f",
+  "training_samples": 10000,
+  "seed": 421,
+  "updates": 2500,
+  "lora": {"rank": 8, "alpha": 16, "targets": ["q_proj", "v_proj"]},
+  "learning_rate": 0.0002,
+  "warmup_steps": 75,
+  "loss": "batch-token+balanced-first-choice",
+  "decision_position": 3,
+  "decision_target": "equal class contribution across single-step, multi-step and refusal",
+  "boost": 1,
+  "sampling": "state",
+  "data_sha256": "5639fbcbfab327e67058357f2d770a8119ea7ffd593ab4f132c8127ab7bd5dd3",
+  "order_sha256": "e3acb8aa7c2c6881e94fcc45797ff8d461b687a78667587213c090bd1663f835",
+  "adapter_sha256": "198cfb7ddf6c3e3b327c92229a43f8b71826583bb2e00ddd2b9a9b1c27155b62",
+  "adapter_bytes": 2348696
+}

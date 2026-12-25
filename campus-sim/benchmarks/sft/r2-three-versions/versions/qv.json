@@ -1,0 +1,19 @@
+{
+  "version": "qv",
+  "adapter_id": "qv-ccdaec93ff438d1f",
+  "base_model": "LFM3-Omni-2B",
+  "base_revision": "e3569193dfed56dedd2e514d2104d77391798ffa",
+  "training_samples": 10000,
+  "seed": 421,
+  "updates": 2500,
+  "lora": {"rank": 8, "alpha": 16, "targets": ["q_proj", "v_proj"]},
+  "learning_rate": 0.0002,
+  "warmup_steps": 75,
+  "loss": "batch-token",
+  "boost": 1,
+  "sampling": "state",
+  "data_sha256": "5639fbcbfab327e67058357f2d770a8119ea7ffd593ab4f132c8127ab7bd5dd3",
+  "order_sha256": "e3acb8aa7c2c6881e94fcc45797ff8d461b687a78667587213c090bd1663f835",
+  "adapter_sha256": "90d02232b06a90149722078e9930d928aa523706573f7a3ba87498f8cd915829",
+  "adapter_bytes": 2348696
+}

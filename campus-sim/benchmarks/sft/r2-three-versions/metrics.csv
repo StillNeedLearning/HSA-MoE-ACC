@@ -1,0 +1,13 @@
+version,split,total,correct,pct,valid,false_refusals,should_reject,refused,wrong_admit,caught_by_guard
+qv,dev,480,375,78.12,304,52,176,151,4,21
+qv,holdout,480,341,71.04,304,57,176,146,3,27
+qv,tb240,240,147,61.25,192,72,48,42,4,2
+balanced,dev,480,362,75.42,304,52,176,138,11,27
+balanced,holdout,480,315,65.62,304,56,176,120,15,41
+balanced,tb240,240,163,67.92,192,59,48,44,2,2
+regload,dev,480,380,79.17,304,28,176,127,13,36
+regload,holdout,480,325,67.71,304,39,176,122,11,43
+regload,tb240,240,192,80.00,192,21,48,36,8,4
+bf16_control,dev,480,93,19.38,304,1,176,0,68,105
+bf16_control,holdout,480,74,15.42,304,5,176,0,113,62
+bf16_control,tb240,240,149,62.08,192,0,48,3,31,13

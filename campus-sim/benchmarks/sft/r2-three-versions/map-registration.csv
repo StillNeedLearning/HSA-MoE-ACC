@@ -1,0 +1,4 @@
+version,pairs,both_correct,pct
+qv,32,2,6.25
+balanced,32,12,37.50
+regload,32,31,96.88
