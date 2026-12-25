@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Launch an isolated Gazebo world and one local PX4 SITL instance."""
+import argparse
+import fcntl
+import os
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import time
+from xml.etree import ElementTree
+
+ROOT = Path(__file__).resolve().parent
+RUNTIME = ROOT / ".runtime"
+PX4 = Path(os.getenv("PX4_ROOT", RUNTIME / "PX4-Autopilot")).resolve()
+BUILD = PX4 / "build/px4_sitl_default"
+MODELS = PX4 / "Tools/simulation/gz/models"
+PLUGINS = BUILD / "src/modules/simulation/gz_plugins"
+
+
+def spawn_pose(world):
+    pose = ElementTree.parse(world).findtext("world/frame[@name='drone_spawn']/pose")
+    x, y, z, roll, pitch, yaw = map(float, pose.split())
+    # The merged x500_base already offsets base_link by +0.24 m from the origin.
+    return ",".join(map(str, [x, y, z, roll, pitch, yaw]))
+
+
+def stop(child):
+    if child.poll() is not None:
+        return
+    for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGKILL):
+        try:
+            os.killpg(child.pid, sig)
+            child.wait(timeout=5)
+            return
+        except ProcessLookupError:
+            return
+        except subprocess.TimeoutExpired:
+            continue
+
+
+def main():
+    parser = argparse.ArgumentParser(description="PX4 X500 • campus or official default world")
+    parser.add_argument("--world", choices=("campus", "default"), default="campus")
+    parser.add_argument("--headless", action="store_true", help="run without the Gazebo window")
+    args = parser.parse_args()
+    worlds = ROOT / "worlds" if args.world == "campus" else MODELS.parent / "worlds"
+    sdf = worlds / (args.world + ".sdf")
+    binary = BUILD / "bin/px4"
+    for path in [sdf, binary, MODELS/"x500/model.sdf", MODELS/"x500_base/model.sdf",
+                 PLUGINS/"libMotorFailurePlugin.so"]:
+        if not path.is_file():
+            sys.exit(f"Missing PX4 asset: {path}")
+    RUNTIME.mkdir(exist_ok=True)
+    lock = (RUNTIME / "x500.lock").open("a")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        sys.exit("An X500 session is already running. Close its Gazebo window first.")
+
+    env = os.environ.copy()
+    for name in ("PX4_GZ_MODEL_NAME", "PX4_GZ_MODEL_POSE", "PX4_NET_INTERFACE",
+                 "PX4_HOME_LAT", "PX4_HOME_LON", "PX4_HOME_ALT", "PX4_SIM_SPEED_FACTOR"):
+        env.pop(name, None)
+    env.update(
+        GZ_IP="127.0.0.1", GZ_PARTITION=f"hsa_x500_{os.getuid()}",
+        GZ_SIM_RESOURCE_PATH=f"{MODELS}:{worlds}",
+        GZ_SIM_SYSTEM_PLUGIN_PATH=str(PLUGINS),
+        GZ_SIM_SERVER_CONFIG_PATH=str(PX4 / "src/modules/simulation/gz_bridge/server.config"),
+        PX4_GZ_MODELS=str(MODELS), PX4_GZ_WORLDS=str(worlds),
+        PX4_GZ_WORLD=args.world, PX4_SIM_MODEL="gz_x500", PX4_SYS_AUTOSTART="4001",
+        PX4_GZ_STANDALONE="1", PX4_GZ_NO_FOLLOW="1",
+    )
+    if args.world == "campus":
+        env["PX4_GZ_MODEL_POSE"] = spawn_pose(sdf)
+    libs = RUNTIME / "deps/usr/lib/x86_64-linux-gnu"
+    if libs.is_dir():
+        env["LD_LIBRARY_PATH"] = os.pathsep.join(filter(None, [str(libs), env.get("LD_LIBRARY_PATH")]))
+    if env.get("DISPLAY"):
+        env.setdefault("QT_QPA_PLATFORM", "xcb")
+    if args.world == "campus":
+        resources = [worlds / uri.text for uri in ElementTree.parse(sdf).iter("uri")]
+        resources.extend(worlds / "assets" / name for name in ("campus.mtl", "pavement.png"))
+        if not all(path.is_file() for path in resources):
+            subprocess.run(["/usr/bin/python3", "-B", ROOT / "tools/build.py"], check=True)
+    cmd = ["gz", "sim", "-r", "-v", "2"]
+    if args.headless:
+        cmd.append("-s")
+    print(f"Gazebo {args.world} • X500 • {env['GZ_PARTITION']} • Ctrl+C to stop", flush=True)
+    children = []
+    try:
+        for argv, cwd in [(cmd + [sdf], ROOT), ([binary, "-d"], BUILD / "rootfs")]:
+            children.append(subprocess.Popen(argv, env=env, cwd=cwd, start_new_session=True))
+        while all(p.poll() is None for p in children):
+            time.sleep(.3)
+        if children[1].poll() is not None and children[0].poll() is None:
+            sys.exit("PX4 exited. See the messages above.")
+        return children[0].returncode
+    finally:
+        for child in reversed(children):
+            stop(child)
+
+
+if __name__ == "__main__":
+    signal.signal(signal.SIGTERM, signal.default_int_handler)
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        pass

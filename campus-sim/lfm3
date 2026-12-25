@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Local text-only inference, separate from the simulation and device services.
+set -euo pipefail
+cd -- "$(dirname -- "$0")"
+unit=campus-lfm3.service
+url=http://127.0.0.1:8080
+root="$PWD/.runtime/lfm3"
+model="$root/LFM3-Omni-2B-Q4_K_M.gguf"
+server="$root/llama-b12977/llama-server"
+
+ready() {
+    curl --noproxy '*' --max-time 2 -sf "$url/health" >/dev/null
+}
+
+case "${1:-start}" in
+    start)
+        if ! systemctl --user is-active --quiet "$unit"; then
+            [[ -x "$server" && -r "$model" ]] || { echo "缺少推理程序或权重，请检查 $root" >&2; exit 1; }
+            systemd-run --user --quiet --collect --unit="$unit" --property=Type=exec \
+                --description="Campus LFM3 Omni 2B (CPU)" --working-directory="$PWD" \
+                "$server" -m "$model" --alias lfm3-omni-2b --offline --no-mmproj \
+                --host 127.0.0.1 --port 8080 --no-ui-mcp-proxy --jinja --reasoning off \
+                --temp 0 -ngl 0 -c 8192 -np 1 -t 4 -tb 4 --cache-ram 256 -ub 64
+        fi
+        for _ in {1..120}; do
+            systemctl --user is-active --quiet "$unit" || break
+            if ready; then echo "LFM3 已就绪  $url  ·  API $url/v1"; exit 0; fi
+            sleep .5
+        done
+        echo "模型未就绪，请运行 ./lfm3 logs 检查原因" >&2
+        exit 1
+        ;;
+    status)
+        systemctl --user is-active --quiet "$unit" || { echo "LFM3 未运行"; exit 1; }
+        ready || { echo "LFM3 尚未就绪"; exit 1; }
+        echo "LFM3 已就绪  $url  ·  API $url/v1"
+        systemctl --user show "$unit" -p MainPID -p MemoryCurrent
+        ;;
+    stop)
+        if systemctl --user is-active --quiet "$unit"; then
+            systemctl --user stop "$unit"
+        fi
+        echo "LFM3 已停止"
+        ;;
+    logs) journalctl --user -u "$unit" -n 45 --no-pager ;;
+    *) echo "用法  ./lfm3 [start|stop|status|logs]" >&2; exit 2 ;;
+esac

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 110">
+<defs>
+<linearGradient id="carbon" x2=".3" y2="1"><stop stop-color="#73859c"/><stop offset=".43" stop-color="#273749"/><stop offset=".92" stop-color="#111e30"/></linearGradient>
+<linearGradient id="shell" x2=".25" y2="1"><stop stop-color="#f9fdff"/><stop offset=".6" stop-color="#c5d3e5"/><stop offset="1" stop-color="#748ba6"/></linearGradient>
+<radialGradient id="shadow"><stop stop-color="#5b7191" stop-opacity=".27"/><stop offset="1" stop-color="#5b7191" stop-opacity="0"/></radialGradient>
+<g id="rotor"><path fill="url(#carbon)" d="M-9 0H9v13Q0 19-9 13Z"/><ellipse cy="0" rx="9" ry="4.1" fill="#8293a4"/><ellipse cy="0" rx="6.8" ry="3.1" fill="#233044"/><g fill="#253449"><path d="M0-1Q-10-5-30-4L-32-2Q-16 1 0 1ZM0 1Q10 5 30 4L32 2Q16-1 0-1Z"/><ellipse rx="3.5" ry="2.5" cy="-1"/></g></g>
+</defs>
+<ellipse fill="url(#shadow)" cx="90" cy="96" rx="65" ry="12"/>
+<g stroke="#26374a" stroke-width="4" fill="none" stroke-linejoin="round"><path d="M73 60 63 89 48 95 73 96 92 86M109 55 119 84 111 89 133 85M63 89 78 81 82 59M106 86 111 76 102 59"/></g>
+<g stroke="url(#carbon)" stroke-width="9" stroke-linecap="round"><path d="M87 49 49 27M94 49 131 21M89 49 143 59M90 48 36 65"/></g>
+<use href="#rotor" transform="translate(48 15) rotate(-7)"/><use href="#rotor" transform="translate(131 10) rotate(-15)"/>
+<path fill="#162538" d="M62 42 100 35 119 45 116 60 89 70 62 58Z"/>
+<path fill="url(#shell)" stroke="#71869d" d="M61 42 67 33 95 29 114 35 121 45 95 56 71 52Z"/>
+<path fill="#2783e7" d="M68 35 96 31 108 35 82 42Z"/><path d="M75 46 84 48 113 38" fill="none" stroke="#f5f8ff" stroke-width="2"/>
+<path fill="#59718b" d="M63 49 86 56 87 62 64 56Z"/>
+<path fill="#08cea8" d="M69 53 78 56 78 58 69 55Z"/>
+<rect x="78" y="62" width="18" height="13" rx="4" fill="url(#carbon)"/><circle cx="87" cy="69" r="5" fill="#111c2b" stroke="#8199b1"/><circle cx="86" cy="68" r="2" fill="#6cabda"/>
+<path d="M64 55 36 65M115 52 143 59" stroke="#405169" stroke-width="7"/>
+<use href="#rotor" transform="translate(36 52) rotate(-19)"/><use href="#rotor" transform="translate(144 46) rotate(7)"/>
+<path d="M28 61q8 4 16 0M136 55q8 4 16 0" fill="none" stroke="#2385ff" stroke-width="3"/>
+</svg>

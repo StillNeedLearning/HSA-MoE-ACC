@@ -1,0 +1,637 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9">
+  <model name="rover_01">
+    <link name="chassis">
+      <pose>0 0 .159 0 0 0</pose>
+      <inertial>
+        <mass>4.8</mass>
+        <inertia>
+          <ixx>0.039</ixx>
+          <iyy>0.102</iyy>
+          <izz>0.114</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <collision name="bumper">
+        <pose>0 0 .025 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.55 .32 .224</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="base">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.51 .30 .13</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.19 .24 .29 1</ambient>
+          <diffuse>.19 .24 .29 1</diffuse>
+        </material>
+      </visual>
+      <visual name="shell">
+        <pose>0 0 .063 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.53 .32 .076</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>1 .32 .028 1</ambient>
+          <diffuse>1 .32 .028 1</diffuse>
+        </material>
+      </visual>
+      <visual name="tray">
+        <pose>-.045 0 .106 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.39 .275 .012</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.045 .055 .068 1</ambient>
+          <diffuse>.045 .055 .068 1</diffuse>
+        </material>
+      </visual>
+      <visual name="slat0">
+        <pose>-0.205 0 .115 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.028 .25 .009</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.19 .24 .29 1</ambient>
+          <diffuse>.19 .24 .29 1</diffuse>
+        </material>
+      </visual>
+      <visual name="slat1">
+        <pose>-0.141 0 .115 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.028 .25 .009</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.19 .24 .29 1</ambient>
+          <diffuse>.19 .24 .29 1</diffuse>
+        </material>
+      </visual>
+      <visual name="slat2">
+        <pose>-0.07699999999999999 0 .115 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.028 .25 .009</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.19 .24 .29 1</ambient>
+          <diffuse>.19 .24 .29 1</diffuse>
+        </material>
+      </visual>
+      <visual name="slat3">
+        <pose>-0.012999999999999984 0 .115 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.028 .25 .009</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.19 .24 .29 1</ambient>
+          <diffuse>.19 .24 .29 1</diffuse>
+        </material>
+      </visual>
+      <visual name="slat4">
+        <pose>0.05100000000000002 0 .115 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.028 .25 .009</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.19 .24 .29 1</ambient>
+          <diffuse>.19 .24 .29 1</diffuse>
+        </material>
+      </visual>
+      <visual name="slat5">
+        <pose>0.11500000000000002 0 .115 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.028 .25 .009</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.19 .24 .29 1</ambient>
+          <diffuse>.19 .24 .29 1</diffuse>
+        </material>
+      </visual>
+      <visual name="rail-1">
+        <pose>-.046 -0.139 .123 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.396 .014 .044</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>1 .32 .028 1</ambient>
+          <diffuse>1 .32 .028 1</diffuse>
+        </material>
+      </visual>
+      <visual name="guard-1">
+        <pose>-0.265 0 -.018 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.022 .314 .052</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.045 .055 .068 1</ambient>
+          <diffuse>.045 .055 .068 1</diffuse>
+        </material>
+      </visual>
+      <visual name="head-1">
+        <pose>.268 -0.108 .062 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.009 .069 .028</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.9 .93 .9 1</ambient>
+          <diffuse>.9 .93 .9 1</diffuse>
+        </material>
+      </visual>
+      <visual name="tail-1">
+        <pose>-.268 -0.108 .062 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.009 .069 .028</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.92 .04 .03 1</ambient>
+          <diffuse>.92 .04 .03 1</diffuse>
+        </material>
+      </visual>
+      <visual name="rail1">
+        <pose>-.046 0.139 .123 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.396 .014 .044</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>1 .32 .028 1</ambient>
+          <diffuse>1 .32 .028 1</diffuse>
+        </material>
+      </visual>
+      <visual name="guard1">
+        <pose>0.265 0 -.018 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.022 .314 .052</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.045 .055 .068 1</ambient>
+          <diffuse>.045 .055 .068 1</diffuse>
+        </material>
+      </visual>
+      <visual name="head1">
+        <pose>.268 0.108 .062 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.009 .069 .028</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.9 .93 .9 1</ambient>
+          <diffuse>.9 .93 .9 1</diffuse>
+        </material>
+      </visual>
+      <visual name="tail1">
+        <pose>-.268 0.108 .062 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.009 .069 .028</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.92 .04 .03 1</ambient>
+          <diffuse>.92 .04 .03 1</diffuse>
+        </material>
+      </visual>
+      <visual name="visor">
+        <pose>.207 0 .113 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.074 .24 .04</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.045 .055 .068 1</ambient>
+          <diffuse>.045 .055 .068 1</diffuse>
+        </material>
+      </visual>
+      <visual name="stripe">
+        <pose>.208 0 .134 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.046 .185 .004</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.9 .93 .9 1</ambient>
+          <diffuse>.9 .93 .9 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="front_left">
+      <pose>0.14 0.205 .103 -1.57079632679 0 0</pose>
+      <inertial>
+        <mass>0.38</mass>
+        <inertia>
+          <ixx>0.0012</ixx>
+          <iyy>0.0012</iyy>
+          <izz>0.0019</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="tire">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.102</radius>
+            <length>0.081</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.045 .055 .068 1</ambient>
+          <diffuse>.045 .055 .068 1</diffuse>
+        </material>
+      </visual>
+      <visual name="rim">
+        <pose>0 0 0.042 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.066</radius>
+            <length>0.009</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.19 .24 .29 1</ambient>
+          <diffuse>.19 .24 .29 1</diffuse>
+        </material>
+      </visual>
+      <visual name="hub">
+        <pose>0 0 0.05 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.033</radius>
+            <length>0.012</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>1 .32 .028 1</ambient>
+          <diffuse>1 .32 .028 1</diffuse>
+        </material>
+      </visual>
+      <visual name="index">
+        <pose>.044 0 0.048 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.033 .009 .003</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.9 .93 .9 1</ambient>
+          <diffuse>.9 .93 .9 1</diffuse>
+        </material>
+      </visual>
+      <collision name="contact">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <sphere>
+            <radius>0.102</radius>
+          </sphere>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.65</mu>
+              <mu2>1</mu2>
+              <slip1>0.035</slip1>
+              <slip2>0</slip2>
+              <fdir1>0 0 1</fdir1>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+    </link>
+    <joint name="front_left_wheel" type="revolute">
+      <parent>chassis</parent>
+      <child>front_left</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+      </axis>
+    </joint>
+    <link name="rear_left">
+      <pose>-0.14 0.205 .103 -1.57079632679 0 0</pose>
+      <inertial>
+        <mass>0.38</mass>
+        <inertia>
+          <ixx>0.0012</ixx>
+          <iyy>0.0012</iyy>
+          <izz>0.0019</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="tire">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.102</radius>
+            <length>0.081</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.045 .055 .068 1</ambient>
+          <diffuse>.045 .055 .068 1</diffuse>
+        </material>
+      </visual>
+      <visual name="rim">
+        <pose>0 0 0.042 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.066</radius>
+            <length>0.009</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.19 .24 .29 1</ambient>
+          <diffuse>.19 .24 .29 1</diffuse>
+        </material>
+      </visual>
+      <visual name="hub">
+        <pose>0 0 0.05 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.033</radius>
+            <length>0.012</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>1 .32 .028 1</ambient>
+          <diffuse>1 .32 .028 1</diffuse>
+        </material>
+      </visual>
+      <visual name="index">
+        <pose>.044 0 0.048 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.033 .009 .003</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.9 .93 .9 1</ambient>
+          <diffuse>.9 .93 .9 1</diffuse>
+        </material>
+      </visual>
+      <collision name="contact">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <sphere>
+            <radius>0.102</radius>
+          </sphere>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.65</mu>
+              <mu2>1</mu2>
+              <slip1>0.035</slip1>
+              <slip2>0</slip2>
+              <fdir1>0 0 1</fdir1>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+    </link>
+    <joint name="rear_left_wheel" type="revolute">
+      <parent>chassis</parent>
+      <child>rear_left</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+      </axis>
+    </joint>
+    <link name="front_right">
+      <pose>0.14 -0.205 .103 -1.57079632679 0 0</pose>
+      <inertial>
+        <mass>0.38</mass>
+        <inertia>
+          <ixx>0.0012</ixx>
+          <iyy>0.0012</iyy>
+          <izz>0.0019</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="tire">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.102</radius>
+            <length>0.081</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.045 .055 .068 1</ambient>
+          <diffuse>.045 .055 .068 1</diffuse>
+        </material>
+      </visual>
+      <visual name="rim">
+        <pose>0 0 -0.042 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.066</radius>
+            <length>0.009</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.19 .24 .29 1</ambient>
+          <diffuse>.19 .24 .29 1</diffuse>
+        </material>
+      </visual>
+      <visual name="hub">
+        <pose>0 0 -0.05 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.033</radius>
+            <length>0.012</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>1 .32 .028 1</ambient>
+          <diffuse>1 .32 .028 1</diffuse>
+        </material>
+      </visual>
+      <visual name="index">
+        <pose>.044 0 -0.048 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.033 .009 .003</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.9 .93 .9 1</ambient>
+          <diffuse>.9 .93 .9 1</diffuse>
+        </material>
+      </visual>
+      <collision name="contact">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <sphere>
+            <radius>0.102</radius>
+          </sphere>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.65</mu>
+              <mu2>1</mu2>
+              <slip1>0.035</slip1>
+              <slip2>0</slip2>
+              <fdir1>0 0 1</fdir1>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+    </link>
+    <joint name="front_right_wheel" type="revolute">
+      <parent>chassis</parent>
+      <child>front_right</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+      </axis>
+    </joint>
+    <link name="rear_right">
+      <pose>-0.14 -0.205 .103 -1.57079632679 0 0</pose>
+      <inertial>
+        <mass>0.38</mass>
+        <inertia>
+          <ixx>0.0012</ixx>
+          <iyy>0.0012</iyy>
+          <izz>0.0019</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="tire">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.102</radius>
+            <length>0.081</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.045 .055 .068 1</ambient>
+          <diffuse>.045 .055 .068 1</diffuse>
+        </material>
+      </visual>
+      <visual name="rim">
+        <pose>0 0 -0.042 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.066</radius>
+            <length>0.009</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.19 .24 .29 1</ambient>
+          <diffuse>.19 .24 .29 1</diffuse>
+        </material>
+      </visual>
+      <visual name="hub">
+        <pose>0 0 -0.05 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.033</radius>
+            <length>0.012</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>1 .32 .028 1</ambient>
+          <diffuse>1 .32 .028 1</diffuse>
+        </material>
+      </visual>
+      <visual name="index">
+        <pose>.044 0 -0.048 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.033 .009 .003</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.9 .93 .9 1</ambient>
+          <diffuse>.9 .93 .9 1</diffuse>
+        </material>
+      </visual>
+      <collision name="contact">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <sphere>
+            <radius>0.102</radius>
+          </sphere>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.65</mu>
+              <mu2>1</mu2>
+              <slip1>0.035</slip1>
+              <slip2>0</slip2>
+              <fdir1>0 0 1</fdir1>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+    </link>
+    <joint name="rear_right_wheel" type="revolute">
+      <parent>chassis</parent>
+      <child>rear_right</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+      </axis>
+    </joint>
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>front_left_wheel</left_joint>
+      <left_joint>rear_left_wheel</left_joint>
+      <right_joint>front_right_wheel</right_joint>
+      <right_joint>rear_right_wheel</right_joint>
+      <wheel_separation>0.41</wheel_separation>
+      <wheel_radius>0.102</wheel_radius>
+      <odom_publish_frequency>40</odom_publish_frequency>
+      <max_linear_velocity>0.8</max_linear_velocity>
+      <min_linear_velocity>-0.8</min_linear_velocity>
+      <max_angular_velocity>1.65</max_angular_velocity>
+      <min_angular_velocity>-1.65</min_angular_velocity>
+      <max_linear_acceleration>1.8</max_linear_acceleration>
+      <min_linear_acceleration>-2.4</min_linear_acceleration>
+    </plugin>
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <topic>/model/rover_01/joints</topic>
+    </plugin>
+  </model>
+</sdf>

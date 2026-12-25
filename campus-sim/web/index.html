@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HSA · 多机调度台</title>
+<link rel="icon" href="/drone.svg">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header><div class="top">
+  <div class="brand"><svg width="36" height="38" viewBox="0 0 36 38" fill="none"><path fill="#245df3" d="M18 1 34 10 18 19 2 10Z"/><path fill="#1743bc" d="m2 14 14 8v15L2 29Z"/><path fill="#689afe" d="m34 14-14 8v15l14-8Z"/><path fill="white" d="m18 7 5.5 3-5.5 3-5.5-3Z"/></svg><b>HSA</b><span>多机调度台</span></div>
+  <nav><button class="selected" data-page="home"><i data-icon="grid"></i>实时调度</button><button data-page="history"><i data-icon="history"></i>任务记录</button><button data-page="logs"><i data-icon="list"></i>系统日志</button></nav>
+  <div class="tools"><span id="connection" class="status">连接中</span><button class="icon" title="系统设置" id="settings"><i data-icon="settings"></i></button><button class="danger" id="stop"><i data-icon="stop"></i>全局急停</button></div>
+</div></header>
+<main>
+<div id="home">
+<div class="left">
+<section class="map">
+  <div class="bar"><h2><i data-icon="map"></i>园区地图</h2><div class="switch"><button data-mode="sitl" class="selected">Gazebo 仿真</button><button data-mode="dry-run">离线演练</button></div><button id="expand" class="icon" title="展开地图"><i data-icon="expand"></i></button></div>
+  <div id="canvas"><svg id="scene" role="img" aria-label="园区八个地标、无人机和小车位置" viewBox="0 0 920 540"></svg>
+    <div class="compass"><b>N</b><svg viewBox="0 0 24 32"><path fill="#344966" d="M12 0 22 25 12 20 2 25Z"/><path fill="#99a9bf" d="M12 0 12 20 2 25Z"/></svg></div>
+    <div class="zoom"><button title="放大" id="plus"><i data-icon="plus"></i></button><button title="缩小" id="minus"><i data-icon="minus"></i></button><button title="恢复视图" id="reset"><i data-icon="focus"></i></button></div>
+    <div class="legend"><span><b></b>无人机</span><span><b></b>小车</span><span><em></em>规划路线</span><span><em></em>实际轨迹</span></div>
+    <div id="site" hidden></div>
+  </div>
+</section>
+<section class="composer">
+  <div class="bar"><h2><i data-icon="terminal"></i>任务指令</h2>
+   <span id="queueCount" hidden></span>
+   <button id="selectEngine"><i data-icon="cpu"></i><span id="engine">本地规则 · Mock</span><i data-icon="down"></i></button>
+  </div>
+  <form id="form"><input id="input" required maxlength="400" autocomplete="off" placeholder="输入任务，回车仅预览路线" aria-label="任务指令"><button id="preview" type="submit" title="只读预览，不启动设备">仅预览</button><button class="primary" id="send" type="submit"><i data-icon="send"></i><span>执行任务</span></button></form>
+  <div id="queue" aria-label="执行中和排队的任务" hidden></div>
+  <div class="samples"></div>
+</section>
+</div>
+<aside>
+  <section class="devices">
+    <div class="bar"><h2><i data-icon="radio"></i>设备监控</h2><button id="inventory">物资清单</button><span id="online">等待连接</span></div>
+    <div id="cards"></div>
+  </section>
+  <section class="activity">
+    <div class="bar"><h2><i data-icon="pulse"></i>调度动态</h2><button data-page="logs">全部日志<i data-icon="right"></i></button></div>
+    <div id="summary" hidden></div><div id="events"></div>
+  </section>
+</aside>
+</div>
+<section id="records" hidden><div class="bar"><h2 id="pageTitle"></h2><button id="back" data-page="home">返回调度台<i data-icon="right"></i></button></div><div id="rows"></div></section>
+</main>
+<dialog id="modal"><div class="bar"><h2 id="heading"></h2><button class="icon" id="close" aria-label="关闭"><i data-icon="x"></i></button></div><div id="body"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

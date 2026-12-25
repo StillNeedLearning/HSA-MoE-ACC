@@ -1,0 +1,202 @@
+{
+  "version": 2,
+  "snapshot": {
+    "map": "campus_small",
+    "cargo": {
+      "id": "MED8",
+      "kg": 8,
+      "site": "DOCK",
+      "carrier": null
+    },
+    "devices": [
+      {
+        "agent_id": "rover-01",
+        "battery": 90,
+        "state": "idle"
+      },
+      {
+        "agent_id": "drone-01",
+        "battery": 90,
+        "state": "idle"
+      }
+    ],
+    "inventory": [
+      {
+        "id": "MED8",
+        "label": "医疗物资",
+        "kg": 8,
+        "site": "DOCK",
+        "carrier": null
+      },
+      {
+        "id": "KIT05",
+        "label": "检测包",
+        "kg": 0.5,
+        "site": "DOCK",
+        "carrier": null
+      },
+      {
+        "id": "BOX1",
+        "label": "备件箱",
+        "kg": 1,
+        "site": "ZONE_A",
+        "carrier": null
+      },
+      {
+        "id": "BOX10",
+        "label": "设备箱",
+        "kg": 10,
+        "site": "ZONE_C",
+        "carrier": null
+      }
+    ]
+  },
+  "cases": [
+    {
+      "text": "小车去医疗站",
+      "output": "rover-01 navigate MEDBAY",
+      "expected": {
+        "tasks": [
+          {
+            "agent_id": "rover-01",
+            "tool": "navigate",
+            "args": {
+              "sites": [
+                "MEDBAY"
+              ]
+            }
+          }
+        ]
+      },
+      "events": [],
+      "expected_writes": [
+        {
+          "agent_id": "rover-01",
+          "method": "tools/call",
+          "name": "start_trip",
+          "command": {
+            "action": "navigate",
+            "args": {
+              "sites": [
+                "MEDBAY"
+              ]
+            }
+          }
+        }
+      ],
+      "expected_result": {
+        "stage": "complete",
+        "devices": {
+          "rover-01": {
+            "skill": "navigate",
+            "visited": [
+              "MEDBAY"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "text": "把码头的8公斤物资送到医疗站，同时巡检通信塔",
+      "output": "rover-01 deliver MED8 DOCK MEDBAY\ndrone-01 inspect TOWER",
+      "expected": {
+        "tasks": [
+          {
+            "agent_id": "rover-01",
+            "tool": "deliver",
+            "args": {
+              "cargo_id": "MED8",
+              "source": "DOCK",
+              "destination": "MEDBAY"
+            }
+          },
+          {
+            "agent_id": "drone-01",
+            "tool": "inspect",
+            "args": {
+              "sites": [
+                "TOWER"
+              ]
+            }
+          }
+        ]
+      },
+      "events": [
+        "pickup",
+        "unload",
+        "inspect"
+      ],
+      "expected_writes": [
+        {
+          "agent_id": "rover-01",
+          "method": "tools/call",
+          "name": "start_trip",
+          "command": {
+            "action": "deliver",
+            "args": {
+              "cargo_id": "MED8",
+              "source": "DOCK",
+              "destination": "MEDBAY"
+            }
+          }
+        },
+        {
+          "agent_id": "drone-01",
+          "method": "tools/call",
+          "name": "start_trip",
+          "command": {
+            "action": "inspect",
+            "args": {
+              "sites": [
+                "TOWER"
+              ]
+            }
+          }
+        }
+      ],
+      "expected_result": {
+        "stage": "complete",
+        "devices": {
+          "rover-01": {
+            "skill": "deliver",
+            "visited": [
+              "DOCK",
+              "MEDBAY"
+            ]
+          },
+          "drone-01": {
+            "skill": "inspect",
+            "visited": [
+              "TOWER"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "text": "去不存在的北门",
+      "output": "UNKNOWN",
+      "expected": {
+        "refusal": "UNKNOWN"
+      },
+      "events": [],
+      "expected_writes": [],
+      "expected_result": {
+        "stage": "rejected",
+        "devices": {}
+      }
+    },
+    {
+      "text": "小车送MED8到医疗站",
+      "output": "rover-01 deliver MED8 DOCK",
+      "finish": "length",
+      "error": "truncated",
+      "events": [],
+      "expected_writes": [],
+      "expected_result": {
+        "stage": "rejected",
+        "devices": {}
+      }
+    }
+  ]
+}
