@@ -814,6 +814,11 @@ int main(int argc,char** argv) {
         if(mode=="badread")dmread(32768);
         else if(mode=="badwrite")vwrite(32767,99,3);
         else if(mode=="highbit")mxread(0x80000001U);
+        else if(mode=="q3-change") {
+            clear(); qread(64); q2read(97); d.q3_ren=1; d.q3_raddr=80;
+            d.eval(); check(!d.quant_gnt,"expected saved Q3 before address change"); tick();
+            d.q3_raddr=96;  // Violate FRZ-005 on the grant edge.
+        }
         else return 2;
         tick();return 3;
     }

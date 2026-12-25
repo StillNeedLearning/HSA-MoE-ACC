@@ -37,13 +37,14 @@ run_backend() {
     fi
     python3 - "$exe" <<'END_NEG'
 import subprocess,sys
-for arg in ['badread','badwrite','highbit']:
+for arg in ['badread','badwrite','highbit','q3-change']:
+    expected = 'HSA_TMEM_Q3_ADDRESS_CHANGED' if arg=='q3-change' else 'HSA_TMEM_RANGE'
     r=subprocess.run([sys.argv[1],arg],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
-    if r.returncode == 0 or "HSA_TMEM_RANGE" not in r.stdout:
-        raise SystemExit(f"{arg}: expected HSA_TMEM_RANGE; got {r.returncode}\n{r.stdout}")
+    if r.returncode == 0 or expected not in r.stdout:
+        raise SystemExit(f"{arg}: expected {expected}; got {r.returncode}\n{r.stdout}")
     print("PASS rejected",arg)
 END_NEG
-    echo "PASS $backend 12 scenarios and 3 address rejections"
+    echo "PASS $backend 12 scenarios, 3 range rejections and 1 Q3 protocol rejection"
 }
 run_backend sim
 if [[ ${1:---both} == --both ]]; then

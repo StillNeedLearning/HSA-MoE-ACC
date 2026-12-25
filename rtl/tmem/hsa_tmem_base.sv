@@ -212,10 +212,18 @@ module hsa_tmem_base import hsa_config_pkg::*; #(
     .blk_x(blocked), .blk_s(self_blocked), .lost, .frz(frozen), .dump(1'b0)
   );
 `ifndef SYNTHESIS
+  // A prefetched Q3 word has no tag. Check identity through the grant edge.
+  logic [31:0] saved_q3_addr_check;
+  always_ff @(posedge clk) begin
+    if (rst) saved_q3_addr_check <= '0;
+    else if (q3_fetch && !quant_gnt) saved_q3_addr_check <= q3_raddr;
+  end
   always_ff @(posedge clk) if (!rst) begin
     if (|illegal_r || |illegal_w) $fatal(1,"HSA_TMEM_RANGE");
     if (lost[P_Q] || lost[P_Q2] || lost[P_Q3]) $fatal(1,"HSA_TMEM_UNREPORTED_LOSS");
     if (q3_saved && !q3_ren) $fatal(1,"HSA_TMEM_Q3_WITHDRAWN");
+    if (q3_saved && q3_ren && q3_raddr !== saved_q3_addr_check)
+      $fatal(1,"HSA_TMEM_Q3_ADDRESS_CHANGED");
   end
 `endif
 endmodule
