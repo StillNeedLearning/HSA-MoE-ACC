@@ -1,0 +1,6 @@
+`verilator_config
+// B derived RAM only. Unselected IMPL=1 check and simulation dump.
+lint_off -rule WIDTHEXPAND -file "*hsa_tmem_ram_b.sv"  -lines 123
+lint_off -rule WIDTHEXPAND -file "*hsa_tmem_ram_b.sv"  -lines 588
+// Packed pq includes both guest and host. Guest aliases host, never the reverse.
+lint_off -rule UNOPTFLAT -file "*hsa_tmem_ram_b.sv"  -lines 381
