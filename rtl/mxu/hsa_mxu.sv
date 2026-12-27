@@ -8,7 +8,14 @@ module hsa_mxu import hsa_config_pkg::*; #(
   parameter int PROFILE = PROFILE_A,
   parameter config_t C = preset(PROFILE),
   parameter bit HSA_SCAFFOLD = 1'b1,
-  parameter int VARIANT = C.HSA_MXU_VARIANT
+  parameter int VARIANT = C.HSA_MXU_VARIANT,
+  // 每个 ACT 行的 K 并行度。单行时可把 4 个物理列改接到同一行的不同 K 段。
+  parameter int K_PAR = 16,
+  parameter int FOLD_M1 = 0,
+  parameter int FAST_K = 0,
+  parameter int STREAM_ROWS = 0,
+  parameter int EPI_OVERLAP = 0,
+  parameter int ROW_PINGPONG = 0
 ) (
   input  wire logic clk,
   input  wire logic rst,
@@ -97,7 +104,7 @@ module hsa_mxu import hsa_config_pkg::*; #(
   localparam bit TQ = C.TMEM_IMPL==3 && C.TMEM_RPL!=0;
   hsa_contract #(.PROFILE(PROFILE), .C(C)) u_contract ();
 
-  // 同一端口和数值路径。实验版只前移下一 K 块的读取。
+  // 同一端口和数值路径。阵列与供数参数正交，默认保留 R1/R3。
   if (VARIANT < 0 || VARIANT > 2) begin : g_bad_variant
     $error("HSA_CFG_variant");
   end else if (HSA_SCAFFOLD) begin : g_stub
@@ -148,7 +155,17 @@ module hsa_mxu import hsa_config_pkg::*; #(
         C.PREFETCH_SLOTS!=0 || C.DSP_PACK!=0 || C.SUBBLOCK!=32 || C.WEIGHT_BUF!=0) begin : g_unsupported
       $error("HSA_CFG_mxu_w8_geometry");
     end
-    hsa_mxu_w8 #(.C(C), .OVERLAP_K(VARIANT==2)) u_w8 (
+    if ((K_PAR!=16 && K_PAR!=32 && K_PAR!=64 && K_PAR!=128) ||
+        (FOLD_M1!=0 && (FOLD_M1!=1 || K_PAR>32)) ||
+        (FAST_K!=0 && (FAST_K!=1 || VARIANT!=2)) ||
+        (STREAM_ROWS!=0 && STREAM_ROWS!=1) ||
+        (EPI_OVERLAP!=0 && (EPI_OVERLAP!=1 || STREAM_ROWS!=1)) ||
+        (ROW_PINGPONG!=0 && (ROW_PINGPONG!=1 || STREAM_ROWS!=1))) begin : g_invalid_array
+      $error("HSA_CFG_mxu_array");
+    end
+    hsa_mxu_w8 #(.C(C), .OVERLAP_K(VARIANT==2), .K_PAR(K_PAR),
+                 .FOLD_M1(FOLD_M1!=0), .FAST_K(FAST_K!=0), .STREAM_ROWS(STREAM_ROWS!=0),
+                 .EPI_OVERLAP(EPI_OVERLAP!=0), .ROW_PINGPONG(ROW_PINGPONG!=0)) u_w8 (
       .clk(clk),
       .rst(rst),
       .mxu_cmd(mxu_cmd),

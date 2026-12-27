@@ -4,6 +4,8 @@
 
 [实现及接口](../../rtl/mxu/README.md) · [输入、版本及复现](vectors/README.md) · [Vivado IP](../../rtl/mxu/ip/README.md) · [固定架构要求](../../docs/HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_MXU模块设计Spec.md)
 
+> 第二轮请看[矩阵阵列实验与 PPA](../../docs/HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_MXU计算阵列优化与PPA评估.md)和本文末尾。下列首轮数据保留作回归参照。
+
 ## 1. 在仓库根目录运行
 
 Windows 使用 `wsl.exe -d OpenTPU-Ubuntu --cd /mnt/e/LocalGitCode/HSA-MXU-myh`，下列命令在 Bash 执行。需要 Verilator 5.020、C++、make 和带 NumPy 的 Python。临时构建放在 WSL 文件系统，真实权重和生成数据留在被忽略的 `output/`。不提供预生成 IP 和大模型。
@@ -134,3 +136,37 @@ try {
 3. **解耦后处理和写回。** 给输出带上行列标签，将 ACC 读取、缩放、RMAX 和写队列与下一列点积重叠。重点比较 QK/PV，最后提交后退休。长拒写、丢读、复位时不丢不重，若整层摊销后无净收益，回退单槽版本。
 
 三项独立开关、单变量对照。先过位精确和协议，再过系统时序和实际带宽。首轮以真实三方联调验证旧响应隔离、ACT 可见、TQ 读写和窗口范围，避免单模块通过被误用于整网验收。
+
+
+## 第二轮 · R0 至 R8 的复现入口
+
+在仓库根执行。先按 [vectors](vectors/README.md) 准备 `output/mxu/real`（12 个裁列样例）、`output/mxu/whole`（14 个全列样例）和 `output/mxu/traffic.json`。目录缺失时，仍可独立运行第一组不带真实权重的测试。
+
+```bash
+export MXU_JOBS=1 MXU_VARIANT=2 K_PAR=32 FOLD_M1=1 FAST_K=1
+export STREAM_ROWS=1 EPI_OVERLAP=1 ROW_PINGPONG=1
+bash tests/mxu/scripts/run_mxu_test.sh
+# 完整重建，使用新目录。MXU_SWEEP 可指向含 case_0..46.memh 的目录。
+bash tests/mxu/scripts/run_array.sh output/mxu/new_array
+python3 -B tests/mxu/scripts/summarize_array.py output/mxu/new_array
+```
+
+[run_array.sh](scripts/run_array.sh) 逐种编译并复跑，耗时长于单元回归。`r0_compare` 是共享的本地中间目录，勿并发重建。`bench_array.py` 在每个 cycles.csv 记录二进制 SHA、事务、各阶段周期和断言结果。`--pressure` 注入延迟与回压，`--gaps 0 8 16` 切换供数预算。每行都需 TB PASS、写数正确、B 请求数正确、发射次数和分项周期守恒。`extra` 是首轮补测目录名，重跑使用 `shapes`。
+
+**上游边界复查**。在 WSL 根目录运行 `output/mxu/r0_compare/r0/Vtb_hsa_mxu +clean +seed=17 +vector=output/mxu/new_array/shapes/shape_5x128x512.memh` 可复查第二行组读取 row 5 触发保护。只给 R0 补跑两条 QK，保持严格地址断言。M=5 不归入 R0 通过样本。
+
+在 Windows PowerShell 仓库根执行以下单配置示例。Vivado 2018.3 需要 ASCII 路径。其它组合替换最后六个开关。R0 单独从新目录调用 [r0_ooc.tcl](reference/r0_ooc.tcl)，不需要改上游。
+
+```powershell
+$root = (Get-Location).Path
+$build = "$root/output/mxu/new_array/R8"
+New-Item -ItemType Directory -Path $build -ErrorAction Stop | Out-Null
+Push-Location $build
+try {
+    vivado -mode batch -nojournal -source "$root/tests/mxu/scripts/mxu_ooc.tcl" -tclargs rtl 100 2 32 1 1 1 1 1
+} finally { Pop-Location }
+```
+
+- 将 `rtl` 换成 `ip`，在另一目录构建同频同参数 IP 版。`check_mxu_full.tcl` 的参数为 `<新仿真目录> rtl|ip 2 <real绝对路径> 32 1 1 1 1 1`。进入仿真目录下 `full.sim/sim_1/behav/xsim`，用 `xsim tb_hsa_mxu_behav -tclbatch <仓库绝对路径>/tests/mxu/ip/capture_array.tcl` 捕获 DUT。目录层级见 [array_audit.tcl](scripts/array_audit.tcl)。
+- 在本轮结果目录下执行 `vivado -mode batch -source <仓库绝对路径>/tests/mxu/scripts/array_audit.tcl -tclargs R8 R8IP` 提取内部/边界路径、BUFG 负载和 SAIF 功耗。须先有路由 DCP，且两次 XSim 捕获分别放在 `xs8/rtl`、`xs8/ip` 下。其它候选传各自目录名即可，只执行时序分析。
+- 重算本机本轮总表用 `python -B tests/mxu/scripts/summarize_array.py output/mxu/array26 --ppa`。它要求所有实验目录、A/B 周期和指定的历次布线报告齐全。无物理报告时去掉 `--ppa`。只使用 `output/` 内的本地结果。

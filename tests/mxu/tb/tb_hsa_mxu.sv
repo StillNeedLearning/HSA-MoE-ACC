@@ -1,7 +1,15 @@
 // B 版 W8 MXU 事务与数值自检 / Standalone MXU testbench.
 // 负沿送激励，正沿检查 DUT 采样值，模拟存储的同步返回在下周期有效。
 // DDR A/B 独立按请求顺序返回，不支持对返回回压。TMEM 读丢失时重试。
-module tb_hsa_mxu #(parameter int VARIANT = 1);
+module tb_hsa_mxu #(
+  parameter int VARIANT = 1,
+  parameter int K_PAR = 16,
+  parameter int FOLD_M1 = 0,
+  parameter int STREAM_ROWS = 0,
+  parameter int FAST_K = 0,
+  parameter int EPI_OVERLAP = 0,
+  parameter int ROW_PINGPONG = 0
+);
   import hsa_config_pkg::*;
   import hsa_isa_pkg::*;
   localparam config_t C = preset(PROFILE_B);
@@ -67,7 +75,12 @@ module tb_hsa_mxu #(parameter int VARIANT = 1);
   hsa_types_pkg::tag_t mxu_fwd_tag;
   logic mxu_fwd_ready;
 
-  hsa_mxu #(.PROFILE(PROFILE_B), .VARIANT(VARIANT), .HSA_SCAFFOLD(1'b0)) u_dut (
+  wire probe_r0, probe_issue;
+  wire [4:0] probe_state;
+  wire [7:0] probe_base_row;
+  hsa_mxu #(.PROFILE(PROFILE_B), .VARIANT(VARIANT), .HSA_SCAFFOLD(1'b0),
+            .K_PAR(K_PAR), .FOLD_M1(FOLD_M1), .STREAM_ROWS(STREAM_ROWS), .FAST_K(FAST_K),
+            .EPI_OVERLAP(EPI_OVERLAP), .ROW_PINGPONG(ROW_PINGPONG)) u_dut (
     .clk(clk),
     .rst(rst),
     .clk_f(clk_f),
@@ -137,6 +150,11 @@ module tb_hsa_mxu #(parameter int VARIANT = 1);
     .starve(pf_starve), .perf(mxu_perf)
   );
 
+  assign probe_r0 = 1'b0;
+  assign probe_issue = u_dut.g_base.u_w8.issue;
+  assign probe_state = u_dut.g_base.u_w8.state;
+  assign probe_base_row = u_dut.g_base.u_w8.group_row;
+
   always #5 clk = ~clk;
   assign clk_f = clk;
   assign pf_grant = 0;
@@ -161,6 +179,48 @@ module tb_hsa_mxu #(parameter int VARIANT = 1);
   int fd;
   string filename;
   hsa_types_pkg::cmd_t command;
+
+  // 每个事务一份互斥周期账。额外事件允许重叠，不参与周期和。
+  // R0 用 run_r0.py 注入 pop/cg 探针。未观测的 R0 流水段统一列为 other。
+  int ctl_ticks, load_ticks, act_ticks, issue_ticks, sum_ticks, epi_ticks, wb_ticks;
+  int a_wait, b_wait, starved, blocked, act_rows, active_macs, bw_gap, debt;
+  int pf_stall_a, pf_stall_b;
+  bit measuring;
+  task automatic account;
+    int rows, width;
+    width = (probe_r0 ? 128 : K_PAR);
+    rows = m - int'(probe_base_row);
+    if (rows>4) rows=4;
+    if (!probe_r0 && FOLD_M1!=0 && m==1) rows=4;
+    if (probe_issue) begin
+      if (rows<=0) $fatal(1,"issue with no rows");
+      active_macs+=rows*width;
+      issue_ticks++;
+    end else if (probe_r0) begin
+      if (mxu_start || mxu_go || mxu_done) ctl_ticks++;
+      else if (pf_starve) load_ticks++;
+      else sum_ticks++; // R0: other，含并行排空、结果 FIFO 与非权重停顿
+    end else begin
+      // hsa_mxu_w8.state，从 IDLE=0 至 RETIRE=18。DOT 必须伴随 issue。
+      case (probe_state)
+        0,1,2,18: ctl_ticks++;              // 命令、等待 go、合法性和退休
+        5,6: load_ticks++;                  // LOAD_ROW / FILL_ROW
+        7,8: act_ticks++;                   // READ_BLOCK / CAPTURE
+        10: sum_ticks++;                    // SUM_WAIT
+        3,4,11,12,13,14,15: epi_ticks++;    // 系数、ACC、浮点和等待结果
+        16,17: wb_ticks++;                  // DRAIN / WRITE_MAX，含拒写
+        default: $fatal(1,"unknown/non-issuing state %0d",probe_state);
+      endcase
+    end
+    // 额外事件：等待请求授权、待响应、全行等待和阻塞均可与其他操作重叠。
+    if (mxu_a_req && !mxu_a_gnt) a_wait++;
+    if (mxu_b_req && !mxu_b_gnt) b_wait++;
+    if (a_due.size()>0) pf_stall_a++;
+    if (b_due.size()>0) pf_stall_b++;
+    if (pf_starve) starved++;
+    if (pf_blocked) blocked++;
+    for (int i=0;i<4;i++) if (act_ren[i]) act_rows++;
+  endtask
 
   // 文件布局见测试向量生成脚本。每一项为一行十六进制，小端 lane0 位于最低位。
   task automatic read_vector;
@@ -208,6 +268,13 @@ module tb_hsa_mxu #(parameter int VARIANT = 1);
     int idx, off, row, addr, blk;
     mxu_a_gnt = !random_stall || ($urandom_range(0,3)!=0);
     mxu_b_gnt = !random_stall || ($urandom_range(0,3)!=0);
+    // MEM-B 共享带宽模型：32B 一份，A=1，B=4，每拍偿还 4/bw_gap 份。
+    // 可提前授予一次 A+B，欠账拍两口统一阻塞。R0 可能要求同拍授权。
+    // 只限制请求接受，不把模型近似误报成 AXI 的传输时序。
+    if (debt>0) begin
+      mxu_a_gnt=0;
+      mxu_b_gnt=0;
+    end
     mxu_gnt = !random_stall || ($urandom_range(0,3)!=0);
     mx_lost = 0;
     mxu_a_rvalid = 0; mxu_a_rdata='0;
@@ -247,9 +314,16 @@ module tb_hsa_mxu #(parameter int VARIANT = 1);
     end
     @(posedge clk);
     if (rst) begin
+      debt=0;
       a_due.delete(); b_due.delete(); a_lines.delete(); b_blocks.delete();
       act_ret='0; scale_ret='0; t_ret='0;
     end else begin
+      if (measuring) account();
+      if (bw_gap>0) begin
+        if (mxu_a_req && mxu_a_gnt) debt+=bw_gap;
+        if (mxu_b_req && mxu_b_gnt) debt+=4*bw_gap;
+        debt = (debt>4) ? debt-4 : 0;
+      end
       if (negative && (mxu_a_req || mxu_b_req || act_ruse || (|mx_ren) || (|mx_wen)))
         $fatal(1,"illegal MM had side effects");
       if (mxu_a_req && mxu_a_gnt) begin
@@ -370,6 +444,10 @@ module tb_hsa_mxu #(parameter int VARIANT = 1);
       tick();
     end
     if (!mxu_rdy) $fatal(1,"no rdy");
+    ctl_ticks=0; load_ticks=0; act_ticks=0; issue_ticks=0; sum_ticks=0;
+    epi_ticks=0; wb_ticks=0; a_wait=0; b_wait=0; starved=0; blocked=0;
+    act_rows=0; active_macs=0; pf_stall_a=0; pf_stall_b=0; debt=0;
+    measuring=!negative && inject_reset==0;
     start_cycle=cycle;
     mxu_start=1; mxu_cmd=command;
     tick();
@@ -399,10 +477,20 @@ module tb_hsa_mxu #(parameter int VARIANT = 1);
       if (!negative && b_count!=n*kb) $fatal(1,"missing B");
       if (!negative && !flags[0]) begin
         if (first_a<0 || first_b<0) $fatal(1,"missing response");
-        if (latency_a>latency_b+10 && first_a<=first_b) $fatal(1,"B-first case not exercised");
-        if (latency_b>latency_a+10 && first_b<=first_a) $fatal(1,"A-first case not exercised");
+        if (bw_gap==0 && latency_a>latency_b+10 && first_a<=first_b) $fatal(1,"B-first case not exercised");
+        if (bw_gap==0 && latency_b>latency_a+10 && first_b<=first_a) $fatal(1,"A-first case not exercised");
       end
       if (replay && flags[1] && !negative && losses==0) $fatal(1,"no replay");
+      if (measuring) begin
+        measuring=0;
+        if (active_macs!=m*n*kb*128) $fatal(1,"valid MAC mismatch %0d vs %0d",active_macs,m*n*kb*128);
+        if (cycle-start_cycle!=ctl_ticks+load_ticks+act_ticks+issue_ticks+sum_ticks+epi_ticks+wb_ticks)
+          $fatal(1,"incomplete cycle accounting");
+        $display("ARRAY r0=%0d variant=%0d K_PAR=%0d fold=%0d stream=%0d fast=%0d async_out=%0d pingpong=%0d gap=%0d ctrl=%0d load=%0d act=%0d issue=%0d sum_other=%0d epi=%0d wb=%0d mac=%0d a_deny=%0d b_deny=%0d a_pending=%0d b_pending=%0d starve=%0d blocked=%0d act_rows=%0d",
+                 probe_r0,VARIANT,K_PAR,FOLD_M1,STREAM_ROWS,FAST_K,EPI_OVERLAP,ROW_PINGPONG,bw_gap,ctl_ticks,load_ticks,
+                 act_ticks,issue_ticks,sum_ticks,epi_ticks,wb_ticks,active_macs,a_wait,b_wait,
+                 pf_stall_a,pf_stall_b,starved,blocked,act_rows);
+      end
       $display("MM M=%0d N=%0d KB=%0d flags=%02h bad=%0d cycles=%0d writes=%0d A=%0d B=%0d deny=%0d replay=%0d",
                m,n,kb,flags[7:0],bad,cycle-start_cycle,commits,a_count,b_count,waits,losses);
     end
@@ -412,7 +500,10 @@ module tb_hsa_mxu #(parameter int VARIANT = 1);
     clk=0; rst=1; mxu_start=0; mxu_go=0; mxu_cmd='0;
     cycle=0; negative=0; replay=0; random_stall=0; inject_reset=0;
     latency_a=1; latency_b=1; hold_writes=0;
+    measuring=0; bw_gap=0; debt=0;
     if (!$value$plusargs("seed=%d",seed)) seed=1;
+    if (!$value$plusargs("bw_gap=%d",bw_gap)) bw_gap=0;
+    if (bw_gap<0 || bw_gap>128) $fatal(1,"bw_gap must be 0..128");
     begin
       int init_seed;
       init_seed=seed;
@@ -463,6 +554,15 @@ module tb_hsa_mxu #(parameter int VARIANT = 1);
       launch(0,3);
       directed(5,9,1,1);
       launch(0,0);
+      // 后台写槽仍被阻塞时复位，重启后禁止旧数据提交。
+      if (EPI_OVERLAP!=0) begin
+        directed(1,7,1,0);
+        inject_reset=3; hold_writes=64;
+        launch(0,0);
+        inject_reset=0; hold_writes=64;
+        launch(0,0);
+        if (waits<64) $fatal(1,"insufficient async drain pressure");
+      end
       directed(1,7,1,2);
       launch(0,1);
     end

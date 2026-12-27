@@ -1,6 +1,10 @@
 # From a fresh output directory: vivado -mode batch -source <this file> -tclargs rtl 100
 set root [file normalize [file join [file dirname [info script]] ../../..]]
-lassign $argv variant mhz impl
+lassign $argv variant mhz impl kpar fold fast stream epi ping
+foreach p {kpar fold fast stream epi ping} d {16 0 0 0 0 0} {
+    if {[set $p] eq ""} {set $p $d}
+}
+puts "Array K_PAR=$kpar FOLD_M1=$fold FAST_K=$fast STREAM_ROWS=$stream EPI_OVERLAP=$epi ROW_PINGPONG=$ping"
 if {$impl eq ""} {set impl 1}
 if {$impl ni {1 2}} {error "expected implementation 1 or 2"}
 if {$variant ni {rtl ip} || ![string is double -strict $mhz] || $mhz<=0} {error "expected rtl|ip MHz"}
@@ -28,7 +32,7 @@ puts $fp {set_output_delay -clock core_clk -max 1 [all_outputs]}
 puts $fp {set_output_delay -clock core_clk -min 0 [all_outputs]}
 close $fp
 read_xdc constraints.xdc
-synth_design -mode out_of_context -top hsa_mxu -part $part -generic PROFILE=2 -generic VARIANT=$impl -generic HSA_SCAFFOLD=0 -include_dirs "$root/rtl/include"
+synth_design -mode out_of_context -top hsa_mxu -part $part -generic PROFILE=2 -generic VARIANT=$impl -generic HSA_SCAFFOLD=0 -generic K_PAR=$kpar -generic FOLD_M1=$fold -generic FAST_K=$fast -generic STREAM_ROWS=$stream -generic EPI_OVERLAP=$epi -generic ROW_PINGPONG=$ping -include_dirs "$root/rtl/include"
 report_utilization -hierarchical -file synth_hier.rpt
 report_utilization -file synth_util.rpt
 write_checkpoint synth.dcp
@@ -45,7 +49,7 @@ report_drc -file route_drc.rpt
 report_power -file power_vectorless.rpt
 report_high_fanout_nets -file fanout.rpt
 # Constraint sensitivity at fixed placement/routing. No new implementation or power claim.
-foreach f {100 112 150 200} {
+foreach f {100 112 125 150 200} {
     if {$f==$mhz} {continue}
     create_clock -period [expr {1000.0/$f}] -name core_clk [get_ports clk]
     report_timing_summary -max_paths 2 -file stress_${f}.rpt

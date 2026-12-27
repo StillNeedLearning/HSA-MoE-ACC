@@ -6,7 +6,10 @@ build="${MXU_BUILD:-$(mktemp -d -t hsa-mxu-XXXXXXXX)}"
 mkdir -p "$build"
 echo "MXU_BUILD=$build"
 verilator --version
-verilator --binary --assert --timing --sv -j 4 --top-module tb_hsa_mxu -GVARIANT="${MXU_VARIANT:-1}" \
+verilator --binary --assert --timing --sv -j "${MXU_JOBS:-4}" --top-module tb_hsa_mxu -GVARIANT="${MXU_VARIANT:-1}" \
+  -GK_PAR="${K_PAR:-16}" -GFOLD_M1="${FOLD_M1:-0}" \
+  -GFAST_K="${FAST_K:-0}" -GSTREAM_ROWS="${STREAM_ROWS:-0}" \
+  -GEPI_OVERLAP="${EPI_OVERLAP:-0}" -GROW_PINGPONG="${ROW_PINGPONG:-0}" \
   --Mdir "$build" -f rtl/filelists/hsa_mxu.f \
   tests/mxu/assertions/hsa_mxu_sva.sv tests/mxu/tb/tb_hsa_mxu.sv
 exe="$build/Vtb_hsa_mxu"

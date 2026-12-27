@@ -17,6 +17,10 @@ ADAPTER = """
   initial begin
     if ($bits(otpu_pkg::cmd_t) != $bits(hsa_types_pkg::cmd_t)) $fatal(1, "cmd_t mismatch");
   end
+  assign probe_r0 = 1'b1;
+  assign probe_issue = u_dut.pop;
+  assign probe_state = '0;
+  assign probe_base_row = 8'(u_dut.cg * 4);
   assign mxu_err = hsa_types_pkg::ERR_NONE;
   assign act_ruse = |act_ren;
   otpu_mxu #(
