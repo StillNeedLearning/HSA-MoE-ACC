@@ -4,12 +4,12 @@
 
 | 版本 | 训练数据改动 | Dev /480 | Holdout /480 | TB /240 | 库存 /100 |
 |---|---|---:|---:|---:|---:|
-| [B](../r2-stock/adapters/B/) | 上轮对照，重排无关货物 | 424 | 375 | 201 | 83 |
-| [C](adapters/C/) | 构造 384 对无关库存变化、答案不变的样本 | **427** | 377 | 199 | 82 |
-| [D](adapters/D/) | 在 B 中替换 648 条，区分指定设备、货源与执行权限 | 417 | 375 | 203 | 83 |
-| [E](adapters/E/) | 在 B 中替换 536 条，练习连续动作与设备分工 | 422 | 381 | 205 | 81 |
-| [EF](adapters/EF/) | 只改写 E 中 163 条路线预览指令，保留场景和答案 | 424 | **391** | 203 | 81 |
-| [EFG](adapters/EFG/) | 在 EF 中替换 384 条，交换等重货物的位置和指定取货点 | **427** | 387 | **208** | **84** |
+| [B](../r2-stock/adapters/B/adapter_config.json) | 上轮对照，重排无关货物 | 424 | 375 | 201 | 83 |
+| [C](adapters/C/adapter_config.json) | 构造 384 对无关库存变化、答案不变的样本 | **427** | 377 | 199 | 82 |
+| [D](adapters/D/adapter_config.json) | 在 B 中替换 648 条，区分指定设备、货源与执行权限 | 417 | 375 | 203 | 83 |
+| [E](adapters/E/adapter_config.json) | 在 B 中替换 536 条，练习连续动作与设备分工 | 422 | 381 | 205 | 81 |
+| [EF](adapters/EF/adapter_config.json) | 只改写 E 中 163 条路线预览指令，保留场景和答案 | 424 | **391** | 203 | 81 |
+| [EFG](adapters/EFG/adapter_config.json) | 在 EF 中替换 384 条，交换等重货物的位置和指定取货点 | **427** | 387 | **208** | **84** |
 
 ## 收益和退化
 
@@ -19,10 +19,10 @@
 
 ## 加载和核对
 
-五份适配器都从 [regload](../r2-three-versions/adapters/regload/) 分别续训，名称表示数据配方演进。加载 LFM3-Omni-2B（revision `e3569193dfed56dedd2e514d2104d77391798ffa`）的文本模型后，在本目录用 PEFT 调用 `PeftModel.from_pretrained(model, "adapters/EFG")`。每次选一份即可，无需叠加其他版本。
+五个版本都从 [regload](../r2-three-versions/adapters/regload/adapter_config.json) 分别续训。名称表示数据配方演进。表中版本名指向 PEFT 配置，权重另行保存。按[版本清单与加载说明](../README.md)取得并核验目标版本的权重后，只需加载该版。
 
 每版 10,000 条，单步、多步、拒答各 3,333、3,333、3,334 条，八种设备组合各 1,250 条。Q/V LoRA，rank 8，alpha 16，学习率 5e-5，批量 4，2,500 次更新，种子 421。沿用 B-neutral 输入、carrier-source 输出与受限解码。结果来自单种子 BF16 离线回归，未下发设备动作，未验证板端效果。
 
 [逐集统计](metrics.csv) 沿用[上轮](../r2-stock/)口径。应拒题中，`refused` 为模型主动拒答，`wrong_admit` 为错误放行，`caught_by_guard` 为校验拦截。后两项都算模型答错。`stock` 为原库存诊断，`routes` 和 `transfer` 分别为新增的预览和货位诊断，均独立计分。
 
-[训练配置与数据指纹](versions.json) · [文件校验](SHA256SUMS)。在本目录运行 `sha256sum -c SHA256SUMS`。仅收录最终适配器、加载配置和汇总，未收录底座、训练语料、检查点或逐题日志。
+[训练配置与数据指纹](versions.json) · [文件校验](SHA256SUMS)。在本目录运行 `sha256sum -c SHA256SUMS`。校验清单只覆盖仓库内的配置、说明和汇总。

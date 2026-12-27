@@ -1,10 +1,38 @@
-# R2 · 园区派单小规模 SFT 验证
+# R2 园区派单微调
 
-[多设备分工、路线预览与货位对照](r2-constraints/README.md)归档 C、D、E、EF、EFG 五份 LoRA。EFG 在冻结 TB-240 答对 208/240（86.67%），EF 在 Holdout 答对 391/480（81.46%）。保留两者作为研究候选，默认配置不变。
+## LoRA 版本一览
 
-[扩容与库存对照](r2-stock/README.md)归档 replay、A 和 B 三份 LoRA。B 在冻结 TB-240 达到 201/240（83.75%），A 在 Dev 和 Holdout 更好。
+共 11 个 LoRA 版本。**EFG** 在冻结 TB-240 上答对 208/240（86.67%），**EF** 在 Holdout 上答对 391/480（81.46%），**A** 在 Dev 上答对 431/480（89.79%）。在 Holdout 的 176 条应拒请求中，EF 有 4 条错误通过校验，EFG 有 8 条。EF、EFG 保留为研究候选，应用默认配置未变。
 
-前期三版 Q/V LoRA 对照、数据设计、权重和评测结果见[三版微调进展](r2-three-versions/README.md)。其中 TB-240 最佳版本达到 192/240（80.0%），仍保留其保留集退化与拒答错放增加的限制。
+**权重在仓库外保存。** 版本名链接到对应的 PEFT 加载配置。仓库保留训练参数、权重 SHA-256 和评测结果，克隆后需另行取得所选版本的权重才能运行。
+
+| 版本 | 该版研究内容 | Dev /480 | Holdout /480 | TB /240 |
+|---|---|---:|---:|---:|
+| [qv](r2-three-versions/adapters/qv/adapter_config.json) | Q/V LoRA，原始 10,000 条训练数据 | 375 | 341 | 147 |
+| [balanced](r2-three-versions/adapters/balanced/adapter_config.json) | 同一训练集，平衡单步、多步和拒答在首个决策位置的损失 | 362 | 315 | 163 |
+| [regload](r2-three-versions/adapters/regload/adapter_config.json) | 在 qv 上续训 960 条，强化地图登记、货物装载等状态判断 | 380 | 325 | 192 |
+| [replay](r2-stock/adapters/replay/adapter_config.json) | 从 regload 出发，重放原 10,000 条 | 407 | 363 | 167 |
+| [A](r2-stock/adapters/A/adapter_config.json) | 改用新增的 10,000 条训练样本 | **431** | 380 | 181 |
+| [B](r2-stock/adapters/B/adapter_config.json) | 重排 A 中无关货物的位置，减少空目的地误拒 | 424 | 375 | 201 |
+| [C](r2-constraints/adapters/C/adapter_config.json) | 增加 384 对库存变化但答案不变的样本 | 427 | 377 | 199 |
+| [D](r2-constraints/adapters/D/adapter_config.json) | 从 B 的数据中替换 648 条，比较指定设备、货源与执行权限 | 417 | 375 | 203 |
+| [E](r2-constraints/adapters/E/adapter_config.json) | 从 B 的数据中替换 536 条，强化多步顺序与设备分工 | 422 | 381 | 205 |
+| [EF](r2-constraints/adapters/EF/adapter_config.json) | 仅改写 E 的 163 条路线预览指令 | 424 | **391** | 203 |
+| [EFG](r2-constraints/adapters/EFG/adapter_config.json) | 在 EF 中替换 384 条，对照指定取货点与实际货位 | 427 | 387 | **208** |
+
+表内是整单答对数。未微调的 BF16 模型在 TB-240 上答对 149/240（62.1%），单独作为对照。表中 qv 已经微调，成绩为 147/240（61.3%）。三套题都曾用于诊断，单种子离线回归不能代表真实设备上的成功率。
+
+### 训练关系与复核
+
+replay、A、B、C、D、E、EF、EFG 都从同一份 regload 分别续训。EF 和 EFG 的名称表示数据配方逐步调整。加载某一版时只需该版的完整 LoRA。
+
+| 阶段 | 对照与结果 | 训练记录及权重校验值 |
+|---|---|---|
+| qv、balanced、regload | [初始微调与地图登记](r2-three-versions/README.md) | [三版清单](r2-three-versions/adapter-manifest.csv) |
+| replay、A、B | [扩容与库存分布](r2-stock/README.md) | [三版配置](r2-stock/versions.json) |
+| C、D、E、EF、EFG | [分工、预览与货位](r2-constraints/README.md) | [五版配置](r2-constraints/versions.json) |
+
+复核时，按版本名取得对应的 `adapter_model.safetensors`，用 SHA-256 核对后，将其和表中同版的 `adapter_config.json` 放入同一个仓库外目录。加载 LFM3-Omni-2B 的文本模型（revision `e3569193dfed56dedd2e514d2104d77391798ffa`）后，用 `PeftModel.from_pretrained(model, adapter_dir)` 指定这个目录。各阶段的 `SHA256SUMS` 只校验仓库内的文件。
 
 ## 早期 100 条与 200 条样本验证
 
