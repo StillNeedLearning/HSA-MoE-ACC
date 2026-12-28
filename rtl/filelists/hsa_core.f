@@ -7,6 +7,12 @@ rtl/seq/hsa_seq.sv
 rtl/dma/hsa_dma.sv
 rtl/dma/hsa_mem_frontend.sv
 rtl/mxu/hsa_mxu.sv
+third_party/opentpu/rtl/top/otpu_pkg.sv
+third_party/opentpu/rtl/vpu/otpu_fp.sv
+third_party/opentpu/rtl/vpu/otpu_fpipe.sv
+third_party/opentpu/rtl/vpu/otpu_vtree.sv
+third_party/opentpu/rtl/vpu/otpu_vpu.sv
+rtl/vpu/hsa_vpu_check.sv
 rtl/vpu/hsa_vpu.sv
 rtl/quant/hsa_quant.sv
 rtl/quant/hsa_actram.sv

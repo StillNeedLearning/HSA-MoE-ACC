@@ -1,0 +1,27 @@
+`verilator_config
+// Only the pinned OpenTPU d84db557 sources. The HSA wrapper and checker
+// remain under -Wall. '*' before the basename also matches Windows separators.
+lint_off -rule DECLFILENAME -file "*opentpu/rtl/top*otpu_pkg.sv"
+lint_off -rule DECLFILENAME -file "*opentpu/rtl/vpu*otpu_fpipe.sv"
+// Zero extension in rld_f2i and two address expressions.
+lint_off -rule WIDTHEXPAND -file "*opentpu/rtl/top*otpu_pkg.sv" -lines 219
+lint_off -rule WIDTHEXPAND -file "*opentpu/rtl/top*otpu_pkg.sv" -lines 386
+lint_off -rule WIDTHEXPAND -file "*opentpu/rtl/top*otpu_pkg.sv" -lines 436
+// Local NP, simulation plusarg defaults, and 4-bit slot numbers promoted to int.
+lint_off -rule VARHIDDEN -file "*opentpu/rtl/vpu*otpu_vpu.sv" -lines 214
+// 5.020 does not name PROCASSINIT. Only line 377 initializes debug counters.
+lint_off -file "*opentpu/rtl/vpu*otpu_vpu.sv" -lines 377
+lint_off -rule WIDTHEXPAND -file "*opentpu/rtl/vpu*otpu_vpu.sv" -lines 775-776
+// The eight-bit V_* constants index a 24-bit one-hot decode. Values are 0..23.
+lint_off -rule WIDTHTRUNC -file "*opentpu/rtl/vpu*otpu_vpu.sv" -lines 813-817
+lint_off -rule WIDTHTRUNC -file "*opentpu/rtl/vpu*otpu_vpu.sv" -lines 823
+lint_off -rule WIDTHTRUNC -file "*opentpu/rtl/vpu*otpu_vpu.sv" -lines 832
+lint_off -rule WIDTHTRUNC -file "*opentpu/rtl/vpu*otpu_vpu.sv" -lines 893-909
+lint_off -rule WIDTHTRUNC -file "*opentpu/rtl/vpu*otpu_vpu.sv" -lines 926
+lint_off -rule WIDTHTRUNC -file "*opentpu/rtl/vpu*otpu_vpu.sv" -lines 934
+lint_off -rule WIDTHTRUNC -file "*opentpu/rtl/vpu*otpu_vpu.sv" -lines 947
+lint_off -rule WIDTHTRUNC -file "*opentpu/rtl/vpu*otpu_vpu.sv" -lines 1057-1059
+lint_off -rule WIDTHTRUNC -file "*opentpu/rtl/vpu*otpu_vpu.sv" -lines 1067-1074
+lint_off -rule WIDTHTRUNC -file "*opentpu/rtl/vpu*otpu_vpu.sv" -lines 1099-1100
+// Buffered RDOT and FSUM use the bounded 256-row path, disabled in B.
+lint_off -rule WIDTHTRUNC -file "*opentpu/rtl/vpu*otpu_vpu.sv" -lines 1461-1462
