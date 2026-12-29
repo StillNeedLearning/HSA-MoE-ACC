@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wave_config>
+   <wave_state>
+   </wave_state>
+   <db_ref_list>
+      <db_ref path="bench_behav.wdb" id="1">
+         <top_modules>
+            <top_module name="bench" />
+            <top_module name="glbl" />
+            <top_module name="otpu_fp" />
+            <top_module name="otpu_pkg" />
+         </top_modules>
+      </db_ref>
+   </db_ref_list>
+   <zoom_setting>
+   </zoom_setting>
+   <column_width_setting>
+   </column_width_setting>
+   <WVObjectSize size="36" />
+   <wvobject fp_name="/bench/clk" type="logic">
+      <obj_property name="ElementShortName">clk</obj_property>
+      <obj_property name="ObjectShortName">clk</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/rst" type="logic">
+      <obj_property name="ElementShortName">rst</obj_property>
+      <obj_property name="ObjectShortName">rst</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/variant" type="array">
+      <obj_property name="ElementShortName">variant[31:0]</obj_property>
+      <obj_property name="ObjectShortName">variant[31:0]</obj_property>
+      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/mode" type="array">
+      <obj_property name="ElementShortName">mode[31:0]</obj_property>
+      <obj_property name="ObjectShortName">mode[31:0]</obj_property>
+      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/t" type="array">
+      <obj_property name="ElementShortName">t[31:0]</obj_property>
+      <obj_property name="ObjectShortName">t[31:0]</obj_property>
+      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/seg" type="array">
+      <obj_property name="ElementShortName">seg[31:0]</obj_property>
+      <obj_property name="ObjectShortName">seg[31:0]</obj_property>
+      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/write_on" type="logic">
+      <obj_property name="ElementShortName">write_on</obj_property>
+      <obj_property name="ObjectShortName">write_on</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/read_on" type="logic">
+      <obj_property name="ElementShortName">read_on</obj_property>
+      <obj_property name="ObjectShortName">read_on</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/accumulate" type="logic">
+      <obj_property name="ElementShortName">accumulate</obj_property>
+      <obj_property name="ObjectShortName">accumulate</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/elapsed" type="array">
+      <obj_property name="ElementShortName">elapsed[31:0]</obj_property>
+      <obj_property name="ObjectShortName">elapsed[31:0]</obj_property>
+      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/aw" type="array">
+      <obj_property name="ElementShortName">aw[31:0]</obj_property>
+      <obj_property name="ObjectShortName">aw[31:0]</obj_property>
+      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/ack" type="array">
+      <obj_property name="ElementShortName">ack[31:0]</obj_property>
+      <obj_property name="ObjectShortName">ack[31:0]</obj_property>
+      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/outstanding_w" type="array">
+      <obj_property name="ElementShortName">outstanding_w[31:0]</obj_property>
+      <obj_property name="ObjectShortName">outstanding_w[31:0]</obj_property>
+      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/arv" type="logic">
+      <obj_property name="ElementShortName">arv</obj_property>
+      <obj_property name="ObjectShortName">arv</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/arr" type="logic">
+      <obj_property name="ElementShortName">arr</obj_property>
+      <obj_property name="ObjectShortName">arr</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/arvo" type="logic">
+      <obj_property name="ElementShortName">arvo</obj_property>
+      <obj_property name="ObjectShortName">arvo</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/arok" type="logic">
+      <obj_property name="ElementShortName">arok</obj_property>
+      <obj_property name="ObjectShortName">arok</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/rvalid" type="logic">
+      <obj_property name="ElementShortName">rvalid</obj_property>
+      <obj_property name="ObjectShortName">rvalid</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/rready" type="logic">
+      <obj_property name="ElementShortName">rready</obj_property>
+      <obj_property name="ObjectShortName">rready</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/rg" type="array">
+      <obj_property name="ElementShortName">rg[31:0]</obj_property>
+      <obj_property name="ObjectShortName">rg[31:0]</obj_property>
+      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/outp" type="array">
+      <obj_property name="ElementShortName">outp[31:0]</obj_property>
+      <obj_property name="ObjectShortName">outp[31:0]</obj_property>
+      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/inflight_reads" type="array">
+      <obj_property name="ElementShortName">inflight_reads[31:0]</obj_property>
+      <obj_property name="ObjectShortName">inflight_reads[31:0]</obj_property>
+      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/buffered_beats" type="array">
+      <obj_property name="ElementShortName">buffered_beats[31:0]</obj_property>
+      <obj_property name="ObjectShortName">buffered_beats[31:0]</obj_property>
+      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/req" type="logic">
+      <obj_property name="ElementShortName">req</obj_property>
+      <obj_property name="ObjectShortName">req</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/rv" type="logic">
+      <obj_property name="ElementShortName">rv</obj_property>
+      <obj_property name="ObjectShortName">rv</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/starve" type="logic">
+      <obj_property name="ElementShortName">starve</obj_property>
+      <obj_property name="ObjectShortName">starve</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/comp" type="logic">
+      <obj_property name="ElementShortName">comp</obj_property>
+      <obj_property name="ObjectShortName">comp</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/ren" type="array">
+      <obj_property name="ElementShortName">ren[7:0]</obj_property>
+      <obj_property name="ObjectShortName">ren[7:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/old_word" type="array">
+      <obj_property name="ElementShortName">old_word[31:0]</obj_property>
+      <obj_property name="ObjectShortName">old_word[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/wen" type="array">
+      <obj_property name="ElementShortName">wen[7:0]</obj_property>
+      <obj_property name="ObjectShortName">wen[7:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/result_addr" type="array">
+      <obj_property name="ElementShortName">result_addr[31:0]</obj_property>
+      <obj_property name="ObjectShortName">result_addr[31:0]</obj_property>
+      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/result_word" type="array">
+      <obj_property name="ElementShortName">result_word[31:0]</obj_property>
+      <obj_property name="ObjectShortName">result_word[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/done" type="logic">
+      <obj_property name="ElementShortName">done</obj_property>
+      <obj_property name="ObjectShortName">done</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/verify_on" type="logic">
+      <obj_property name="ElementShortName">verify_on</obj_property>
+      <obj_property name="ObjectShortName">verify_on</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/audit_addr" type="array">
+      <obj_property name="ElementShortName">audit_addr[31:0]</obj_property>
+      <obj_property name="ObjectShortName">audit_addr[31:0]</obj_property>
+      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/bench/checked_word" type="array">
+      <obj_property name="ElementShortName">checked_word[31:0]</obj_property>
+      <obj_property name="ObjectShortName">checked_word[31:0]</obj_property>
+   </wvobject>
+</wave_config>

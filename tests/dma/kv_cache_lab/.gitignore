@@ -1,0 +1,14 @@
+/data/
+/results/
+/runs/
+/rtl/otpu_*.sv
+/rtl/LICENSE
+/stream/*.hex
+__pycache__/
+*.pyc
+*.log
+*.jou
+*.vcd
+*.wdb
+.Xil/
+xsim.dir/
