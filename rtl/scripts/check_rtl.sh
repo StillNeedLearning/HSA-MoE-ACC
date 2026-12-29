@@ -7,7 +7,8 @@ lint() {
     local unit=$1 list=$2
     shift 2
     verilator --lint-only --sv -Wall -Wno-UNUSEDSIGNAL -Wno-UNUSEDPARAM \
-        -Werror-USERERROR --top-module "hsa_$unit" -f "rtl/filelists/hsa_$list.f" "$@"
+        -Werror-USERERROR --top-module "hsa_$unit" rtl/vpu/opentpu_vpu.vlt \
+        -f "rtl/filelists/hsa_$list.f" "$@"
 }
 if (( $# )); then
     opts=("-GPROFILE=${2:-0}")
@@ -40,6 +41,9 @@ for m in seq dma mem_frontend quant actram tmem mxu vpu core zcu102_shell; do
     lint "$m" "$m"
     echo "PASS $m"
 done
+lint vpu vpu -GPROFILE=2 -GHSA_SCAFFOLD=0
+lint vpu vpu -GPROFILE=2 -GHSA_SCAFFOLD=0 -GENABLE_ARGMAX=1 -GENABLE_RMAX=1
+echo 'PASS B VPU including optional route and row maximum'
 probe() {
     lint config_probe rtl rtl/scripts/hsa_config_probe.sv "-GTEST_ID=$1"
 }
