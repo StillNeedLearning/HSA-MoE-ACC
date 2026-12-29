@@ -6,9 +6,14 @@ rtl/interfaces/hsa_contract.sv
 rtl/seq/hsa_seq.sv
 rtl/dma/hsa_dma.sv
 rtl/dma/hsa_mem_frontend.sv
-rtl/mxu/hsa_mxu.sv
 third_party/opentpu/rtl/top/otpu_pkg.sv
 third_party/opentpu/rtl/vpu/otpu_fp.sv
+rtl/mxu/ip/hsa_mxu_mul_wrapper.sv
+rtl/mxu/hsa_mxu_dot16.sv
+rtl/mxu/hsa_mxu_epilogue.sv
+rtl/mxu/hsa_mxu_weight_row.sv
+rtl/mxu/hsa_mxu_w8.sv
+rtl/mxu/hsa_mxu.sv
 third_party/opentpu/rtl/vpu/otpu_fpipe.sv
 third_party/opentpu/rtl/vpu/otpu_vtree.sv
 third_party/opentpu/rtl/vpu/otpu_vpu.sv
