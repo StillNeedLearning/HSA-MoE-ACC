@@ -570,10 +570,11 @@ python -m pytest -q -rs tests/test_quant_rtl.py -k "quantizer_modes or ties or w
 [seqspec]: HSA-Omni-ACC-v1_SEQ-IMEM模块设计Spec.md
 [alg]: HSA-Omni-ACC-v1_算法调优与研究方向.md
 
-## B 首轮接口冻结
+## B 首轮接口冻结（2026-12-29 Profile B-v2 修订）
 
-> 建议统一采用 **B 版、ISSUE_MODE=0、W8** 作为首次功能联调配置。
+> 建议统一采用 **Profile B-v2（64K TMEM / 64K IMEM / 双 HP）**，以 **`ISSUE_MODE=0` + W8** 作首次功能联调，园区演示切 **`ISSUE_MODE=1/2` + `mixed-attn` FP4 + `R=4` 多行 Prefill**。
 
-以[公共接口冻结 P0](LFM3-Omni-2B_ZCU102专用加速器_架构设计Spec_v2.md#p0-contract)为准。以下约束优先于上游对照和候选方案，行为验证待实施。
+以[公共接口冻结 P0](LFM3-Omni-2B_ZCU102专用加速器_架构设计Spec_v2.md#p0-contract)与[园区演示四端对齐 Spec](HSA-Omni-ACC-v1_园区演示四端对齐Spec.md)为准。以下约束优先于上游对照和候选方案：
 
-FRZ-001/005/006。码和尺度较晚的末写含副本记 t，t+2 done，t+3 落 RAM，t+4 才允许依赖 go 与有效读，t+5 采码和尺度。SEQ 负责保护槽至读者退休。QST 末笔后等 sw_wr_idle，与 DMA 共享同一全局写空。测试错开末码与尺度、转置尾字节和同址立即 MM。
+- **2026-12-29 状态格式与容量决议**：B 版正式统一沿用 **INT8 KV（`QST`）+ FP32 尺度**（不再引入未定义的 BF16 状态格式），因此 **`QST` 为 B 版必选路径**。`ACT_ROWS=16, ACT_BLOCKS=128` 保持不变以支撑 E3 多行 Prefill（`M=2/4`），`QUANT_XD` 缩容（1024→256）继续作为独立 Profile X 面积对照。
+- **FRZ-001/005/006**：码和尺度较晚的末写含副本记 t，t+2 done，t+3 落 RAM，t+4 才允许依赖 go 与有效读，t+5 采码和尺度。SEQ 负责保护槽至读者退休。QST 末笔后等 `sw_wr_idle`，与 DMA 共享同一全局写空（`wr_idle_i`）。优先以 `VARIANT=0` 上游包装层打通上板闭环，再替换为自研 `VARIANT=1`，测试错开末码与尺度、转置尾字节和同址立即 MM。

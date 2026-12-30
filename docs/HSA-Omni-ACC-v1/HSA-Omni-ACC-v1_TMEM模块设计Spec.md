@@ -837,10 +837,11 @@ FP32 双读单写每满拍 3×8×4=96 B。以单向量口一读为 32 B，每 Ba
 [t3]: ../../third_party/opentpu/tests/test_quant_rtl.py
 [bram]: https://docs.amd.com/r/en-US/ug573-ultrascale-memory-resources/Block-RAM-Summary
 
-## B 首轮接口冻结
+## B 首轮接口冻结（2026-12-29 Profile B-v2 修订）
 
-> 建议统一采用 **B 版、ISSUE_MODE=0、W8** 作为首次功能联调配置。
+> 建议统一采用 **Profile B-v2（64K TMEM / 64K IMEM / 双 HP）**，以 **`ISSUE_MODE=0` + W8** 作首次功能联调，园区演示切 **`ISSUE_MODE=1/2` + `mixed-attn` FP4**。
 
-以[公共接口冻结 P0](LFM3-Omni-2B_ZCU102专用加速器_架构设计Spec_v2.md#p0-contract)为准。以下约束优先于上游对照和候选方案，行为验证待实施。
+以[公共接口冻结 P0](LFM3-Omni-2B_ZCU102专用加速器_架构设计Spec_v2.md#p0-contract)与[园区演示四端对齐 Spec](HSA-Omni-ACC-v1_园区演示四端对齐Spec.md)为准。以下约束优先于上游对照和候选方案：
 
-FRZ-002/005。B 物理索引 15 位，外部每 lane 32 位字地址。G0 必收，其他组全授予或保持。命中 t+1 采样，重放以最终成功拍重新计时。已接收写不能因读重放重复执行，同址同拍读旧，后拍读新。无 lost 返回的客户须在授权前排除不可服务冲突。测试最后合法字、跨界、VA/VB 交替失利和同址连续写。
+- **2026-12-29 容量升级与 PR #19 衔接**：B 版 `TMEM_WORDS` 由 32,768 正式升级为 **65,536 字（256 KiB，物理索引 16 位）**，直接兼容既有 43K/65451 轨迹及 E3 多行 Prefill（`R=2/4`），在 `IMPL=3, NSB=2, TDP` 下占 64 块 RAMB36。PR #19 已在 `rtl/tmem/hsa_tmem_base.sv` 中实现单副本多客户仲裁并已参数化 `C.TMEM_WORDS`，升级 `B_TMEM_WORDS=65536` 后同步更新 `tests/tmem/tmem_b.cpp` 越界测试边界（`32768 → 65536`）并复跑 12 组回归。
+- **FRZ-002/005**：外部每 lane 32 位字地址，截位前按 `C.TMEM_WORDS` 验界。G0 必收，其他组全授予或保持。命中 t+1 采样，重放以最终成功拍重新计时。已接收写不能因读重放重复执行，同址同拍读旧，后拍读新。无 lost 返回的客户须在授权前排除不可服务冲突。测试最后合法字（65535）、越界（≥65536）、VA/VB 交替失利和同址连续写。

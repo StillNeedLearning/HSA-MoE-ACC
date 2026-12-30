@@ -50,7 +50,7 @@ flowchart LR
 | [路线协调](tools/harness_v2/traffic.py)与[任务回执](tools/harness_v2/receipts.py) | 检查路线冲突，跟踪设备进度、完成、取消和异常 |
 | [无人机](drone-mcp)与[小车](rover-mcp) | 各有独立 MCP 会话，通过确定性规划和设备适配器执行任务 |
 
-控制台选择 LFM3 时使用原生 V2。B-neutral 用于短输入对照，carrier-source 用于受限解码与 IF-01 联调。三者使用同一份冻结题库。详见[场景联调研究方向](../docs/HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_场景应用与系统联调研究方向.md)。
+控制台选择 LFM3 时使用原生 V2。B-neutral 用于短输入对照，carrier-source 用于受限解码与 IF-01 联调。三者使用同一份冻结题库。详见[场景联调研究方向](../docs/HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_场景应用与系统联调研究方向.md)、[园区演示四端对齐 Spec](../docs/HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_园区演示四端对齐Spec.md) 与 [AGENTS.md](../AGENTS.md)（Demo v1 锁定原版权重 + 文本三场景 + ZCU102 实时 FPGA 遥测，经标准 IF-01 `fixed-gbnf` 对接板端）。
 
 ## 本地验证
 

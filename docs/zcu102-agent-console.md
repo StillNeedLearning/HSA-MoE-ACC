@@ -45,3 +45,9 @@
 ```powershell
 .\.venv\Scripts\python.exe -B -m pytest tests/test_agent_demo.py -q
 ```
+
+## 四、与 HSA-Omni-ACC-v1（`campus-sim` 园区演示）的演进关系
+
+本目录 `web/agent/` 保持面向旧 `Qwen3-0.6B`（`/dev/otpu_linux`）的独立回归基线；面向 **LFM3-Omni-2B + HSA-Omni-ACC-v1（Profile B-v2）** 的正式园区网页演示由 [campus-sim/](../campus-sim/README.md) 承载，两者的对齐边界见 [AGENTS.md](../AGENTS.md) 与 [园区演示四端对齐 Spec](HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_园区演示四端对齐Spec.md)：
+
+- 借鉴本目录 [qwen3_agent_service.py](../web/agent/qwen3_agent_service.py) 的“ZCU102 PS 常驻推理守护进程 + Prefix KV 复用 + 受限解码 + 硬件计数器回传”模式，在 Demo v1 定版阶段将 LFM3 的 **70-token 迷你嵌入表（560 KiB）、GBNF 掩码与 Decode 循环**下沉至 PS Linux，并通过标准 IF-01（`fixed-gbnf`）HTTP 接口对接 `campus-v2` 网页。
