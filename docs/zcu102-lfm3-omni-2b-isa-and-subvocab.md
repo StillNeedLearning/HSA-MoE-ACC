@@ -210,3 +210,11 @@ RUN、HALTED/WR_IDLE、原始输出和完整状态哈希核对。
 
 - ZCU102 `warm TTFT` 为恢复 388-token 共享前缀缓存（`46.3 ms`）后逐 token 执行 suffix 至首词产出的实测墙钟耗时；PL 功耗为推理窗口内 `VCCINT + VCCBRAM + VCCAUX` 时间加权均值（其余 15 路 INA226 已逐轨记录，不含 12 V 整板入口）。
 - `mixed-subvocab` 在 12 题上取得 `10/12` 追平 RTX 4060 BF16（修复了 `fp4-subvocab` 在 `TB-021` 低电量题的误派单），且 DDR 镜像不到 GPU 进程峰值显存的 1/4。
+
+## 向 HSA-Omni-ACC-v1（Profile B-v2）园区演示的衔接（2026-12-29）
+
+本文记录的 100 MHz 旧 OpenTPU（`MCOLS=2, R=1`）真板数据是 **HSA-Omni-ACC-v1 园区演示的官方性能基线**（`warm TTFT 27.08 s`、`2.083 tok/s`）。依据 [园区演示四端对齐 Spec](HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_园区演示四端对齐Spec.md) 与 [configs/hsa-omni-b-campus.json](../configs/hsa-omni-b-campus.json)，后续迁往 HSA Profile B-v2（`MCOLS=4, TMEM=65536, IMEM=65536, 双 HP 280 MHz`）时的对齐项如下：
+
+- 延续本文已验证的 1024 KV、256 滑窗淘汰、全局部分 RoPE 与 `model.safetensors` SHA-256（`76c0ec2c...`）锁定机制；
+- 子词表打包同时支持本文的 **`subvocab_512`**（`complete_gbnf` 385 ID 补零至 512 行，1.01 MiB）与面向 `campus-sim` 紧凑预设的 **`selective_70`**（`carrier-source.gbnf` 70 ID，有效输出 280 B），均走现有 `MM → ST` 无需 `RLD`；
+- 在 `MCOLS=4` 上叠加 **E3 `R=2/4` 多行 Prefill**、**E1 程序常驻**与 **双 HP 280 MHz**，目标将单次园区派单从当前 ~46 s 压至 ~8–10 s 级（以实板复测为准）。

@@ -321,10 +321,13 @@ G3 先测权重流与短卷积融合。保留普通序列作为回归对照。�
 [DS]: https://docs.amd.com/api/khub/documents/sbPbXcMUiRSJ2O5STvuGNQ/content
 [TRM]: https://docs.amd.com/r/en-US/ug1085-zynq-ultrascale-trm/Functional-Description
 
-## B 首轮接口冻结
+## B 首轮接口冻结（2026-12-29 升级至 Profile B-v2 · 园区演示对齐）
 
-> 建议统一采用 **B 版、ISSUE_MODE=0、W8** 作为首次功能联调配置。
+> 建议统一采用 **Profile B-v2（64K TMEM / 64K IMEM / 双 HP）**，以 **`ISSUE_MODE=0` + W8 全词表** 作首次功能联调，面向 **`campus-sim` 园区演示** 切换至 **`ISSUE_MODE=1/2` + `mixed-attn` FP4 + 选择性子词表 LM Head + PS 侧 GBNF 掩码**。
 
-以[公共接口冻结 P0](LFM3-Omni-2B_ZCU102专用加速器_架构设计Spec_v2.md#p0-contract)为准。以下约束优先于上游对照和候选方案，行为验证待实施。
+以[公共接口冻结 P0](LFM3-Omni-2B_ZCU102专用加速器_架构设计Spec_v2.md#p0-contract)与[园区演示四端对齐 Spec](HSA-Omni-ACC-v1_园区演示四端对齐Spec.md)为准，机读基线见 [configs/hsa-omni-b-campus.json](../../configs/hsa-omni-b-campus.json)。以下 2026-12-29 修订优先于上文早期估算与候选项：
 
-FRZ-001～009。首轮 B 采用 W8 全量 logits、模式 0 起步，再用相同合法程序对照模式 1/2。Shell 负责验收装载清单和跨域复位，PS 负责缓冲可见性。只有本轮 HALTED、读写及前端排空且无错误才能发布成功。旧 64K 映像先验址再装载。
+- **演示范围收敛**：Demo v1 聚焦 `campus-sim` 园区纯文本三场景（巡检/物流/多轮取消）+ 网页实时 FPGA 遥测，使用原版权重（锁定 `model.safetensors` SHA-256 `76c0ec2c...`）；图像闭环、文件语音输入、语音深度解码与 R2 微调移入 Demo v2。
+- **硬件与存储修订**：TMEM 由初配 32K 扩回 **64K 字（256 KiB）**，IMEM 扩至 **64K 字（8,192 条指令）**，外存由单 HP 升级为 **双 128-bit HP（280 MHz 目标起步）**，继续保持单 slice、无 SE/COLL/ICACHE/CHAIN 裁剪。
+- **状态与输出修订**：KV 与卷积状态统一沿用 **INT8 KV（`QST`）+ FP32 尺度 + FP32 卷积历史**，不再推进未定义的 BF16 状态格式；园区演示使用选择性子词表 LM Head（`selective_70` / `subvocab_512`）配合 PS 逐步 GBNF 掩码与 560 KiB 迷你嵌入表（无需恢复 `RLD`）。
+- **FRZ-001～009**：Shell 负责验收装载清单与排空，PS 负责缓冲可见性；仅在本轮 HALTED、读写及前端排空且无错时发布成功。先通过 `VARIANT=0` 上游包装层尽快上板打通闭环，再逐模块替换为自研 `VARIANT=1`。

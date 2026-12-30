@@ -694,10 +694,11 @@ PC229…234 的两半各 4×64。先把两组系数锁存在局部寄存器，�
 [ts]: ../../third_party/opentpu/tests/test_se_vpu.py
 [tq]: ../../third_party/opentpu/tests/test_quant_rtl.py
 
-## B 首轮接口冻结
+## B 首轮接口冻结（2026-12-29 Profile B-v2 修订）
 
-> 建议统一采用 **B 版、ISSUE_MODE=0、W8** 作为首次功能联调配置。
+> 建议统一采用 **Profile B-v2（64K TMEM / 64K IMEM / 双 HP）**，以 **`ISSUE_MODE=0` + W8** 作首次功能联调，园区演示切 **`ISSUE_MODE=1/2` + `mixed-attn` FP4**。
 
-以[公共接口冻结 P0](LFM3-Omni-2B_ZCU102专用加速器_架构设计Spec_v2.md#p0-contract)为准。以下约束优先于上游对照和候选方案，行为验证待实施。
+以[公共接口冻结 P0](LFM3-Omni-2B_ZCU102专用加速器_架构设计Spec_v2.md#p0-contract)与[园区演示四端对齐 Spec](HSA-Omni-ACC-v1_园区演示四端对齐Spec.md)为准。以下约束优先于上游对照和候选方案：
 
-FRZ-003/005/007。B 不启用第二条未退休命令。vpu_gnt 是整组授权，v_ren 表示读推进，v_rhold 时保持 VA/VB 配对，成功后下一拍才消费。WBUF 入队不算提交，末写被接收并保证后续可见后报 done。关闭直通，用双源交替失利和写回阻塞测试。
+- **2026-12-29 容量升级与 PR #20 衔接**：PR #20 已合入 `rtl/vpu/hsa_vpu.sv` 与 `rtl/vpu/hsa_vpu_check.sv`（支持 12 种基础功能与参数化 `WORDS`、`ENABLE_ARGMAX`/`ENABLE_RMAX`）。随 Profile B-v2 将 `TMEM_WORDS` 升至 **65,536**，同步将 `hsa_vpu_check` 实例化边界与 `tests/vpu/tb_checks.sv` 越界用例更新至 65,536；E1 常驻掩码按能力启用 `MIN/RMAX`，园区演示采用选择性子词表 LM Head + PS 侧 GBNF 掩码，不依赖设备端 `ARGMAX + RLD`。
+- **FRZ-003/005/007**：B 不启用第二条未退休命令。`vpu_gnt` 是整组授权，`v_ren` 表示读推进，`v_rhold` 时保持 VA/VB 配对，成功后下一拍才消费。WBUF 入队不算提交，末写被接收并保证后续可见后报 done。关闭直通，用双源交替失利、写回阻塞和 64K 地址边界测试。

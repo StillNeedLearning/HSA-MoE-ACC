@@ -1,5 +1,10 @@
 # HSA-Omni-ACC-v1 场景应用与系统联调研究方向
 
+> **2026-12-29 四端对齐冻结更新（Profile B-v2 · 详见 [园区演示四端对齐 Spec](HSA-Omni-ACC-v1_园区演示四端对齐Spec.md) 与 [configs/hsa-omni-b-campus.json](../../configs/hsa-omni-b-campus.json)）**：
+> - **演示分期锁定**：**Demo v1** 聚焦原版权重（锁定 `model.safetensors` SHA-256 `76c0ec2c...`）+ **文本三场景**（园区巡检 / 物流取送 / 多轮取消）+ `campus-v2` 网页实时展示 FPGA 遥测（dry-run / Gazebo）；**Demo v2** 再叠加图像闭环（PC 视觉编码）、文件语音输入与 R2 微调重打包权重。
+> - **FPGA 规格升级对齐园区性能**：针对 PR #16 旧 100 MHz 双 HP OpenTPU 实板 `mixed-subvocab` 基线（944 步 0-bit diff、12 题 10/12 追平 RTX 4060、warm TTFT 27.08 s、2.083 tok/s，见[实板报告](../zcu102-lfm3-omni-2b-isa-and-subvocab.md)）与 PR #18 P0-1 结论（`mixed-attn` 10/12 优于 `all-fp4` 9/12），Profile B 正式升级为 **`64K TMEM + 64K IMEM (8,192 条) + 双 HP (280 MHz 目标起步)`**，编译器主线纳入 **1024 上下文（含 256 滑窗）+ E1 常驻 + E3 `R=2/4` 多行 Prefill + 静态前缀快照复用（314/388 token）**，状态统一沿用 **INT8 KV（`QST`）+ FP32 卷积历史**。
+> - **输出与 PC↔PS 两阶段演进**：选择性 LM Head 同时支持 `selective_70`（`carrier-source.gbnf` 70 行 / 280 B）与 `subvocab_512`（`complete_gbnf` 385→512 行 / 1.01 MiB），无需 `RLD`；联调期先在 PC 封装 `ZCU102HttpBackend` 补齐 `fixed-gbnf` 契约，演示定版将 **70-token 迷你嵌入表（560 KiB）+ GBNF 状态机 + Decode 循环** 下沉至 ZCU102 PS Linux 服务（单次派单目标压入 ~8–10 s 级）。
+
 **2026-12-21 更新。** TB-240 的接口研究以 `carrier-source` 为基线，答对 156/240。相同接口的 PC 运行对照答对 158/240。两组实测最长输入为 482 token，最长输入与输出合计 599 token。先复核 IF-01 转换和板端位置预算，再用同格式全词表输出验证选择性 LM Head，并分别评估静态前缀状态复用和逐 token 语法约束。外设方向继续用第三类只读设备验证接入成本。[TB-240 实验记录][carrier-results] · [IF-01 接入记录][if01-carrier]
 
 | 研究方向 | 当前问题 | 核心研究内容 | 首个实验 | 阶段成果 | 验收指标 |

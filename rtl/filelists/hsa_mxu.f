@@ -3,4 +3,10 @@ rtl/pkg/hsa_config_pkg.sv
 rtl/pkg/hsa_isa_pkg.sv
 rtl/pkg/hsa_types_pkg.sv
 rtl/interfaces/hsa_contract.sv
+third_party/opentpu/rtl/vpu/otpu_fp.sv
+rtl/mxu/ip/hsa_mxu_mul_wrapper.sv
+rtl/mxu/hsa_mxu_dot16.sv
+rtl/mxu/hsa_mxu_epilogue.sv
+rtl/mxu/hsa_mxu_weight_row.sv
+rtl/mxu/hsa_mxu_w8.sv
 rtl/mxu/hsa_mxu.sv

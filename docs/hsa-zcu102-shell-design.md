@@ -340,3 +340,12 @@ OOC 以原脚本运行 VARIANT=1；VARIANT=2 在忽略的 output 目录生成原
 完整证据：`output/hsa-shell-v2-20261220T0433102677124Z/report.json`，
 包含每次退出码、四组微基准、六组 OOC 原始报告及源码指纹。
 本轮只验证 RTL 仿真与 OOC 综合，未构建新位流、未上板测试 VARIANT=2。
+
+## 2026-12-29 Profile B-v2 园区演示对齐要求
+
+按 [园区演示四端对齐 Spec](HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_园区演示四端对齐Spec.md) 与 [configs/hsa-omni-b-campus.json](../configs/hsa-omni-b-campus.json)，ZCU102 Shell 后续演进需对齐以下四点：
+
+1. **Profile B-v2 启用双 HP 与多在途**：Profile B 升级为 **`HP_COUNT=2`（双 128-bit HP，280 MHz 目标起步）**，优先采用本模块已仿真的 **`VARIANT=2`（`MAX_OUTSTANDING=4`）**，不再强制 B 走单 HP 合流。
+2. **IMEM 上限同步至 8,192 条**：随 `IMEM_WORDS=65536`，Shell 的 `LOAD` 长度检查（`IMEM_WORDS/8`）及配套 `boards/zcu102/hsa_shell_runtime.py` 的默认 `max_instructions` 同步放宽至 **8,192 条**。
+3. **异步时钟与 CDC 补齐**：本模块当前 `COMMON_CLOCK=1` 仅支持同源同频；升级至 280 MHz HP 异步档时，须在 `boards/zcu102/build_hsa_shell.tcl` 的 BD 中补齐 AXI Clock Converter / 异步 FIFO、跨域复位与时序约束。
+4. **DDR 窗口选择**：默认 1 GiB 窗口（`DDR_BASE=0x20000000`）可容纳 `mixed-attn` 子词表镜像（~818–843 MiB）与 1024 状态/前缀快照；若在同位流执行 W8 全词表联调（~1.75 GiB），须配置 2 GiB 高窗（`0x8_0000_0000`）或由清单显式区分两套内存映射。
