@@ -24,7 +24,7 @@ HSA-MoE-ACC/
     └── opentpu/             # 固定版本的 OpenTPU 源码、文档与许可证
 ```
 
-开发入口见 [RTL 开发说明](rtl/README.md)、[ZCU102 Shell 设计](docs/hsa-zcu102-shell-design.md)、[主机运行时 API](docs/hsa-shell-runtime-api.md) 和 [Agent 控制台说明](docs/zcu102-agent-console.md)。
+开发入口见 [Agent 协同规范](AGENTS.md)、[园区演示四端对齐 Spec](docs/HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_园区演示四端对齐Spec.md)、[统一机读配置](configs/hsa-omni-b-campus.json)、[RTL 开发说明](rtl/README.md)、[ZCU102 Shell 设计](docs/hsa-zcu102-shell-design.md)、[主机运行时 API](docs/hsa-shell-runtime-api.md) 和 [Agent 控制台说明](docs/zcu102-agent-console.md)。
 
 园区应用见 [双机仿真与 Harness V2](campus-sim/README.md)、[复现手册](campus-sim/docs/reproduce.md) 和 [TB-240 与受限解码对照](campus-sim/benchmarks/testbench/README.md)。
 
@@ -36,6 +36,7 @@ Omni 项目以 [docs/HSA-Omni-ACC-v1](docs/HSA-Omni-ACC-v1/) 为主要文档入�
 
 | 阅读顺序 | 文档 | 内容 |
 | --- | --- | --- |
+| 0 | [AGENTS.md](AGENTS.md) · [园区演示四端对齐 Spec](docs/HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_园区演示四端对齐Spec.md) · [机读配置清单](configs/hsa-omni-b-campus.json) | 2026-12-29 冻结的 Profile B-v2（64K TMEM/64K IMEM/双 HP）与四端（PC/编译器/模拟器/FPGA）统一基线 |
 | 1 | [顶层设计 Spec](docs/HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_顶层设计Spec.md) · [架构设计 Spec v2](docs/HSA-Omni-ACC-v1/LFM3-Omni-2B_ZCU102专用加速器_架构设计Spec_v2.md) | 部署范围、PC/PS/PL 分工、ISA 与数据流 |
 | 2 | [SEQ/IMEM](docs/HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_SEQ-IMEM模块设计Spec.md) · [MXU](docs/HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_MXU模块设计Spec.md) · [VPU](docs/HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_VPU模块设计Spec.md) | 指令调度、矩阵计算和向量计算 |
 | 3 | [TMEM](docs/HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_TMEM模块设计Spec.md) · [QUANT/ACT RAM](docs/HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_QUANT-ACTRAM模块设计Spec.md) · [DMA/SE](docs/HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_DMA-SE模块设计Spec.md) | 片上存储、量化和状态搬运 |

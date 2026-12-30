@@ -656,10 +656,12 @@ PC65 已经用 23 条体表达 4 次执行。再引入循环缓存不会再次�
 [tl]: ../../third_party/opentpu/tests/test_prefill_loop.py
 [tw]: ../../third_party/opentpu/tests/test_waits.py
 
-## B 首轮接口冻结
+## B 首轮接口冻结（2026-12-29 Profile B-v2 修订）
 
-> 建议统一采用 **B 版、ISSUE_MODE=0、W8** 作为首次功能联调配置。
+> 建议统一采用 **Profile B-v2（64K TMEM / 64K IMEM / 双 HP）**，以 **`ISSUE_MODE=0` + W8** 作首次功能联调，园区演示切换至 **`ISSUE_MODE=1/2` + `mixed-attn` FP4**。
 
-以[公共接口冻结 P0](LFM3-Omni-2B_ZCU102专用加速器_架构设计Spec_v2.md#p0-contract)为准。以下约束优先于上游对照和候选方案，行为验证待实施。
+以[公共接口冻结 P0](LFM3-Omni-2B_ZCU102专用加速器_架构设计Spec_v2.md#p0-contract)与[园区演示四端对齐 Spec](HSA-Omni-ACC-v1_园区演示四端对齐Spec.md)为准。以下约束优先于上游对照和候选方案：
 
-FRZ-002/003/004/006/007/008。WIN=16 仅是窗口，模式 0 全局一笔，1/2 每单元一笔、合计最多四笔。仅 rdy 时脉冲 start；四路 done 独立收集，同单元下拍再发。未释放 MM 也占槽。QACT done 后至少两拍才放依赖 go。模式 2 的等待项不能缩短此间隔。末行装载与 RUN 分拍，装载无发射。用四路同拍退休和循环零次验证。
+- **2026-12-29 容量与白名单修订**：B 版 `IMEM_WORDS` 由 32,768 扩至 **65,536 字（8,192 条指令，13-bit PC 物理索引，4 指令/行共 2,048 行）**，同步 `TMEM_WORDS=65,536`（消除原 43,012 字阻塞），继续关闭 `ICACHE`、`HALT CHAIN` 与 `COLL/RLD`；E1 常驻路径按能力增开 `VOP MIN/RMAX` 与寄存器计数 `LOOP`，E2/演示路径支持 `MM.WF=2`。
+- **FRZ-002/003/004/006/007/008**：WIN=16 仅是窗口，模式 0 全局一笔，模式 1/2 每单元一笔、合计最多四笔。仅 rdy 时脉冲 start；四路 done 独立收集，同单元下拍再发。未释放 MM 也占槽。QACT done 后至少两拍才放依赖 go（`ACT_USE_GAP=4`），模式 2 的等待项不能缩短此间隔。末行装载与 RUN 分拍，装载无发射。
+- **落地顺序**：优先通过 `VARIANT=0` 封装上游 `otpu_seq`（配模式 0 串行锁与 8K IMEM）尽快打通 ZCU102 闭环，再替换为自研 `VARIANT=1` 并以四路同拍退休、循环零次和 8K 越界拒绝做回归。

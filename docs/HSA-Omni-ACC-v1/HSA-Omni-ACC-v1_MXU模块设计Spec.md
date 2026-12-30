@@ -652,13 +652,14 @@ PPA 按同一构建分别报告固定频率周期和各实现实际频率下的�
 
 **本稿为可评审设计讨论稿，需对 §10 的实质选择逐项确认后才能成为实现冻结版。**
 
-## B 首轮接口冻结
+## B 首轮接口冻结（2026-12-29 Profile B-v2 修订）
 
-> 建议统一采用 **B 版、ISSUE_MODE=0、W8** 作为首次功能联调配置。
+> 建议统一采用 **Profile B-v2（64K TMEM / 64K IMEM / 双 HP）**，以 **`ISSUE_MODE=0` + W8** 作首次功能联调，园区演示切 **`ISSUE_MODE=1/2` + `mixed-attn` FP4 + `R=4` 多行 Prefill + 选择性子词表 LM Head（70/512 行）**。
 
-以[公共接口冻结 P0](LFM3-Omni-2B_ZCU102专用加速器_架构设计Spec_v2.md#p0-contract)为准。以下约束优先于上游对照和候选方案，行为验证待实施。
+以[公共接口冻结 P0](LFM3-Omni-2B_ZCU102专用加速器_架构设计Spec_v2.md#p0-contract)与[园区演示四端对齐 Spec](HSA-Omni-ACC-v1_园区演示四端对齐Spec.md)为准。以下约束优先于上游对照和候选方案：
 
-FRZ-003/004/005/006/009。先 start 后单拍 go。仅无冲突静态权重可提前请求，码与尺度独立预留槽并按块配对。ACT 有效读、动态 KV、ACC 和写回等 go。mx_lost 冻结读标签直至恢复，末笔 drain、RMAX 及写队列全部提交后 done。用推迟 go、先码后尺度和反序到达验证。
+- **2026-12-29 园区演示对齐与 PR #22 衔接**：保持 `D=128, MCOLS=4, WG=1, ACT_ROWS=16, TMEM_WORDS=65536, HP_COUNT=2`。PR #22 已在 `main` 合入 W8 计算阵列 R1–R8（详见下文 §12 与[第二轮评估](HSA-Omni-ACC-v1_MXU计算阵列优化与PPA评估.md)，R8 较 R3 周期降 84.40%）；园区演示强依赖 **W4F（`MM.WF=2`，支撑 PR #18 选定的 `mixed-attn` / `sensitivity-mixed`）** 与 **多行 Prefill（`M=2/4`）**，LM Head 直接通过现有 `MM → ST` 计算 70 行（补齐对齐）或 512 行紧凑词表，无需新指令。
+- **FRZ-003/004/005/006/009**：先 start 后单拍 go。仅无冲突静态权重可提前请求，码与尺度独立预留槽并按块配对。ACT 有效读、动态 KV、ACC 和写回等 go。`mx_lost` 冻结读标签直至恢复，末笔 drain、RMAX 及写队列全部提交后 done。优先以 `VARIANT=0` 接入上游 W8+W4F 完整 MXU 尽快上板打通园区闭环，再于已合入的自研 `VARIANT=1/2` 阵列上补齐 W4F 解码与多行回归。用推迟 go、先码后尺度和反序到达验证。
 
 <a id="mxu-w8-status"></a>
 ## 12. W8 首轮实现与验证边界（2026-12-26）

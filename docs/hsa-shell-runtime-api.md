@@ -105,3 +105,11 @@ sudo python3 -B hsa_shell_runtime.py --board-smoke
 smoke 检查预检、128B 程序发布/回读、重复装载复用、ARG、RUN、显式 SNAP、两路 HP 数据变换与停止排空。
 不会加载/切换位流，不改驱动。报告写入新的 `output/hsa-runtime-smoke-<UTC>/report.json`，
 标注 evidence=board。无 git 时元数据为 null；板端墙钟可能未校准，耗时统一来自单调时钟。
+
+## 2026-12-29 Profile B-v2 园区演示对齐项
+
+面向 `campus-sim` 园区演示（详见 [园区演示四端对齐 Spec](HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_园区演示四端对齐Spec.md) 与 [configs/hsa-omni-b-campus.json](../configs/hsa-omni-b-campus.json)），主机运行时后续需同步以下三项：
+
+1. **IMEM 容量上限**：Profile B-v2 将 `IMEM_WORDS` 扩至 65,536 字（**8,192 条指令**），`load_program` 的默认 `max_instructions` 需随构建清单支持 8,192（不再写死 4,096）。
+2. **双 HP 与 DDR 窗口**：Profile B-v2 默认双 HP（`hp_count=2`）；1 GiB 窗口支持 `mixed-attn` 子词表镜像（~818–843 MiB），W8 全词表联调（~1.75 GiB）需同步支持 2 GiB 高窗。
+3. **两阶段 PS 服务演进**：联调期由 PC 经本运行时驱动逐 token 核对，并封装为标准 IF-01（`fixed-gbnf`）HTTP 后端；演示定版在 ZCU102 PS Linux 常驻 70-token 迷你嵌入表（560 KiB）、GBNF 状态机与前缀快照恢复，在单次 HTTP 请求内复用 `HSAShellRuntime.snapshot()` 回传真实硬件遥测。

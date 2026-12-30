@@ -180,8 +180,10 @@ TMEM 读口编号按 0…7 为 MXU、DMA、Q、VA、VB、Q3、Q2、COLL，写口
 3. 单模块测试顶层令 HSA_SCAFFOLD=0，选正确 VARIANT。在整核混合联调时由集成负责人对该实例单独传 0，其他仍空壳，不要误把整核关闭空壳。顶层全部就绪后再统一关闭。
 4. 先单模块 Lint，再按 Golden Model、ISA、上游 RTL 对照逐元素结果和地址。检查连续拒写、尾掩码、复位与 done。最后按相同模型和输入复测系统周期、资源、时序及能耗。未通过退回上个已验证实现。
 
-## B 首轮接口冻结
+## B 首轮接口冻结（2026-12-29 Profile B-v2 升级与开发路线）
 
-> 建议统一采用 **B 版、ISSUE_MODE=0、W8** 作为首次功能联调配置。
+> 建议统一采用 **Profile B-v2（64K TMEM / 64K IMEM / 双 HP）**，以 **`ISSUE_MODE=0` + W8** 作首次功能联调，面向 `campus-sim` 园区演示切换至 **`ISSUE_MODE=1/2` + `mixed-attn` FP4 + 选择性子词表 LM Head**。唯一配置源见 [configs/hsa-omni-b-campus.json](../configs/hsa-omni-b-campus.json)，多 Agent 协作规范见 [AGENTS.md](../AGENTS.md)。
 
-[FRZ-001～009](../docs/HSA-Omni-ACC-v1/LFM3-Omni-2B_ZCU102专用加速器_架构设计Spec_v2.md#p0-contract) 规定模块交接时序。前端 sw_wr_idle 经 Core 的 wr_idle_i 同网反馈 DMA 和 QUANT。B 每单元一笔，窗口与执行上限分开。静态 W8 掩码见 pkg/hsa_isa_pkg.sv。配置探针 23～25 分别拒绝 B 扩容、双 HP 和 DMA 双队列。结构检查不验证时序或执行模型。
+- **接口契约与主干进展**：[FRZ-001～009](../docs/HSA-Omni-ACC-v1/LFM3-Omni-2B_ZCU102专用加速器_架构设计Spec_v2.md#p0-contract) 与[园区演示四端对齐 Spec](../docs/HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_园区演示四端对齐Spec.md) 规定模块交接时序。PR #16（Shell `VARIANT=1/2`）、PR #19（TMEM `hsa_tmem_base.sv`）、PR #20（VPU `hsa_vpu.sv`）与 PR #22（MXU W8 R1–R8 `hsa_mxu_w8.sv`）已合入 `main`；前端 `sw_wr_idle` 经 Core 的 `wr_idle_i` 同网反馈 DMA 和 QUANT（`FRZ-001` 仍为当前最高优先缺口修复项）。
+- **Profile B-v2 配置升级待同步项**：按 2026-12-29 决议，将 `hsa_config_pkg.sv`、`hsa_contract.sv` 与 `hsa_config_probe.sv`（探针 23/24）中的 Profile B 参数从原 `32K TMEM / 32K IMEM / 单 HP` 升级为 **`TMEM_WORDS=65536`、`IMEM_WORDS=65536`（8,192 条指令）、`HP_COUNT=2`**，并同步更新 `tests/tmem/tmem_b.cpp` 与 `tests/vpu/tb_checks.sv` 的越界测试边界（`32768 → 65536`）。
+- **先打通再替换上板路线**：对尚未完成 `VARIANT=1`（或 W4F）的模块（SEQ/QUANT/ACT/DMA 及 W4F MXU），先通过 `VARIANT=0` 封装上游成熟 OpenTPU RTL 并接入双 HP Shell 尽快生成 ZCU102 位流跑通 `campus-sim` 闭环，再逐模块替换为自研裁剪 `VARIANT=1` 并做同激励回归。结构检查不验证时序或执行模型。

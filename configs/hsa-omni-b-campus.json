@@ -1,0 +1,206 @@
+{
+  "$schema_version": "1.0.0",
+  "spec_date": "2026-12-29",
+  "profile_name": "PROFILE_B_V2_CAMPUS",
+  "supersedes": "PROFILE_B_P0_2026-12-18 (32K TMEM / 32K IMEM / single HP)",
+  "source_of_truth_docs": [
+    "AGENTS.md",
+    "docs/HSA-Omni-ACC-v1/HSA-Omni-ACC-v1_园区演示四端对齐Spec.md",
+    "docs/HSA-Omni-ACC-v1/LFM3-Omni-2B_ZCU102专用加速器_架构设计Spec_v2.md"
+  ],
+  "demo_scope": {
+    "target_application": "campus-sim",
+    "v1_required_scenarios": [
+      "campus_patrol_dual_agent",
+      "logistics_delivery_state_aware",
+      "multi_turn_status_and_cancel"
+    ],
+    "v1_telemetry_required": [
+      "build_id",
+      "profile",
+      "precision",
+      "prefix_hit",
+      "prefix_restore_ms",
+      "ttft_ms",
+      "decode_tok_s",
+      "pl_cycles",
+      "ddr_read_gb",
+      "lm_head_rows",
+      "finish_reason",
+      "evidence"
+    ],
+    "v2_deferred": [
+      "image_closed_loop_camera_mcp",
+      "file_audio_input",
+      "r2_lora_sft_repacked_weights",
+      "pl_ddr_mig_dual_source",
+      "speculative_decoding_e4"
+    ]
+  },
+  "model_asset": {
+    "model_id": "LiquidAI/LFM3-Omni-2B",
+    "safetensors_bytes": 4333941640,
+    "safetensors_sha256": "76c0ec2c3e27832fb19f886d5eb0afe37f03c5c32c4a796a7ce08cef119d2763",
+    "modelscope_revision": "e3569193dfed56dedd2e514d2104d77391798ffa",
+    "huggingface_revision_to_match_sha256": "8a1db8d1217a2d50931d2b2e65038c9b362e2a83",
+    "backbone": {
+      "layers": 24,
+      "hidden_size": 2048,
+      "ffn_intermediate": 7680,
+      "vocab_size": 128000,
+      "short_conv_layers": 13,
+      "short_conv_kernel": 7,
+      "sliding_gqa_layers": 5,
+      "sliding_window": 256,
+      "full_gqa_layers": 6,
+      "q_heads": 16,
+      "kv_heads": 4,
+      "head_dim": 128
+    }
+  },
+  "hardware": {
+    "board": "AMD ZCU102",
+    "device": "xczu9eg-ffvb1156-2-e",
+    "opentpu_pinned_commit": "d84db55712aba0d40811d7762cb052f05d55b7e5",
+    "shell_csr_id": "0x48534131",
+    "shell_abi_version": "0x00010000",
+    "shell_variant_demo": 2,
+    "shell_max_outstanding": 4,
+    "geometry": {
+      "S": 1,
+      "AW": 32,
+      "AXI_AW": 40,
+      "D": 128,
+      "LANES": 8,
+      "ULANES": 8,
+      "MCOLS": 4,
+      "WG": 1,
+      "ACT_ROWS": 16,
+      "ACT_BLOCKS": 128,
+      "ACT_UCOLS": 0,
+      "QUANT_PW": 1,
+      "QUANT_XD_DEFAULT": 1024,
+      "QUANT_XD_EXPERIMENT": 256,
+      "TMEM_WORDS": 65536,
+      "TMEM_PHYS_ADDR_BITS": 16,
+      "TMEM_IMPL": 3,
+      "TMEM_NSB": 2,
+      "TMEM_SBP": 3,
+      "TMEM_RPL": 1,
+      "TMEM_TDP": 1,
+      "TMEM_GST": 1,
+      "IMEM_WORDS": 65536,
+      "IMEM_MAX_INSTRUCTIONS": 8192,
+      "IMEM_PC_BITS": 13,
+      "WIN": 16,
+      "DMA_DEPTH": 128,
+      "DMA_LDQ": 1,
+      "FIFO_DEPTH": 1024,
+      "NCH": 2,
+      "CB": 64,
+      "HP_COUNT": 2,
+      "HP_BITS": 128,
+      "HP_TARGET_MHZ": 280
+    },
+    "pruned_features": {
+      "COLL": false,
+      "RLD": false,
+      "DSTEP": false,
+      "STREAM": false,
+      "WAITW": false,
+      "ICACHE": false,
+      "HALT_CHAIN": false,
+      "QONCE": false,
+      "LDA": false,
+      "PL_DDR": false
+    },
+    "issue_mode_policy": {
+      "bringup_default": 0,
+      "demo_target_modes": [1, 2],
+      "unit_in_flight_limit": 1,
+      "max_concurrent_units": 4
+    },
+    "bringup_path": "variant0_upstream_wrapper_first_then_replace_with_variant1_per_module",
+    "timing_invariants_cycles": {
+      "TM_HIT_LAT": 1,
+      "ACT_READ_LAT": 1,
+      "ACT_WRITE_LAT": 3,
+      "ACT_USE_GAP": 4,
+      "FRZ_001_dma_quant_shared_wr_idle": true
+    }
+  },
+  "isa_and_compiler": {
+    "instruction_bits": 256,
+    "waitc_bits_per_pc": 64,
+    "w8_bringup_op_mask_hex": "0x100070003001E",
+    "w8_bringup_vop_mask_hex": "0x56F1B",
+    "e1_resident_additional_vops": ["MIN", "RMAX"],
+    "context_capacity": 1024,
+    "sliding_window_eviction": true,
+    "resident_program_e1": true,
+    "prefill_multirow_e3": [1, 2, 4],
+    "static_prefix_reuse": {
+      "carrier_source_tokens": 314,
+      "b_neutral_tokens": 388
+    },
+    "state_format": {
+      "kv_cache": "INT8_QST_WITH_FP32_SCALE",
+      "short_conv_history": "FP32_RING",
+      "bf16_state_enabled": false
+    },
+    "precision_profiles": {
+      "bringup": {
+        "name": "w8_full",
+        "backbone_weights": "W8",
+        "attn_and_gate_weights": "W8",
+        "lm_head_weights": "W8",
+        "lm_head_mode": "full_128k"
+      },
+      "campus_demo_default": {
+        "name": "mixed_attn_subvocab",
+        "backbone_weights": "W4F",
+        "attn_and_gate_weights": "W8",
+        "lm_head_weights": "W8",
+        "lm_head_modes_supported": ["selective_70", "subvocab_512"]
+      },
+      "campus_demo_accuracy_fallback": {
+        "name": "sensitivity_mixed_subvocab",
+        "backbone_weights": "W4F_EXCEPT_TOP24_SENSITIVE_W8",
+        "lm_head_weights": "W8",
+        "lm_head_modes_supported": ["selective_70", "subvocab_512"]
+      }
+    },
+    "lm_head_modes": {
+      "full_128k": {
+        "valid_rows": 128000,
+        "padded_rows": 128000,
+        "output_bytes_fp32": 512000
+      },
+      "selective_70": {
+        "grammar_file": "campus-sim/benchmarks/testbench/compact/carrier-source.gbnf",
+        "valid_rows": 70,
+        "padded_rows_min_aligned": 128,
+        "valid_output_bytes_fp32": 280
+      },
+      "subvocab_512": {
+        "reference_doc": "docs/zcu102-lfm3-omni-2b-isa-and-subvocab.md",
+        "valid_rows": 385,
+        "padded_rows": 512,
+        "head_weight_bytes_w8": 1058816,
+        "valid_output_bytes_fp32": 1540
+      }
+    }
+  },
+  "host_and_if01": {
+    "interface": "campus-sim/docs/if-01.md",
+    "json_schema_mode": "fixed-gbnf",
+    "stage1_bringup": "pc_driver_with_ps_ddr_proxy_or_hsa_shell_runtime_wrapped_as_if01_http",
+    "stage2_demo": "ps_linux_daemon_with_70tok_mini_embedding_560KiB_and_gbnf_mask_decode_loop",
+    "forbidden_silent_fallbacks": ["free_generation", "pc_cpu_gpu_fallback", "mock_backend"]
+  },
+  "verification_tiers": {
+    "tier1_algorithm": "pc_gpu_pytorch_exact_pseudo_quant_tb240_full",
+    "tier2_isa_golden": "python_isasim_with_hsa_contract_checker_on_boundary_positions",
+    "tier3_rtl_protocol": "verilator_unit_and_layer_cosim_frz001_and_issue_mode_012"
+  }
+}

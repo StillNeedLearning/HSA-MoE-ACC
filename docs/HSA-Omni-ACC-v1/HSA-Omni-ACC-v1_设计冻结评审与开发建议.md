@@ -190,3 +190,12 @@ flowchart LR
 3. 架构 v2 §3、§8.3.1 与 rtl/README 增加 B 程序验址清单、可选 RLD 和 HP1 禁发检查。Shell 寄存器表补首错、缓存维护和复位动作。以上均为建议，未改原件。
 
 仓库根目录执行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File rtl/scripts/check_rtl.ps1`。OpenTPU-Ubuntu / Verilator 5.020。[脚本](../../rtl/scripts/check_rtl.sh) 四档顶层、B 三模式顶层和 SEQ、综合宏预处理、十个独立入口及五个配置探针共 **26 项正向通过**，**21 项预期拒绝**，最后输出 PASS structural checks only。脚本过滤 UNUSEDPARAM 和 UNUSEDSIGNAL，不能发现缺失的协议需求。未跑行为仿真、综合、CDC、布线或板测。以上涉及周期的例子均为待执行激励。
+
+## 10　2026-12-29 面向 campus-sim 园区演示的冻结修订（Profile B-v2）
+
+结合 `origin/main@35622e98`（PR #16–#20、#22 已合入 Shell、TMEM、VPU、MXU W8 并行优化、P0-1 量化敏感性与 512 行子词表真板基线；PR #21 QUANT/ACT 审阅中）及 `campus-sim` 园区演示的上下文/延迟硬指标，对本评审稿 §2–§6 的四项遗留矛盾作出最终决议，详见[园区演示四端对齐 Spec](HSA-Omni-ACC-v1_园区演示四端对齐Spec.md)与 [configs/hsa-omni-b-campus.json](../../configs/hsa-omni-b-campus.json)：
+
+1. **解除 §3.2 的 32K TMEM 阻塞并扩容 IMEM**：ZCU102 整机 BRAM 充裕（912 块，完整双 HP 构建仅用 322 块），Profile B 正式升级为 **`TMEM_WORDS=65536`（16-bit 物理索引）、`IMEM_WORDS=65536`（8,192 条指令，13-bit PC）、`HP_COUNT=2`（280 MHz 目标起步）**。PR #19（TMEM）、PR #20（VPU）与 PR #16（Shell）源码均已参数化 `C.TMEM_WORDS` 和 `C.HP_COUNT`，同步更新配置包、契约探针 23/24 及 TMEM/VPU 边界单测即可。
+2. **保留 §3.1 的 FRZ-001 为最高优先级必改项**：`hsa_dma.sv` 补齐 `wr_idle_i` 并经 `hsa_core.sv` 与 `QUANT.sw_wr_idle` 共网接至 `u_mem_frontend.sw_wr_idle` 的决议不变，必须在接入任何真实 DMA/前端前完成。
+3. **以“选择性子词表 LM Head + PS 侧 GBNF 掩码”规避 §3.3 的 `RLD` 缺口**：园区演示不恢复 `COLL/RLD` 设备贪心，改用现有 `MM → ST` 输出紧凑子词表 logits（`selective_70` 280 B 或 `subvocab_512` 1.01 MiB），由 PS 完成逐拍 GBNF 掩码与 70-token 迷你嵌入查表（560 KiB）。
+4. **明确“先打通再替换”的上板路径**：尚未实现 `VARIANT=1`（或 W4F）的单元（SEQ/QUANT/ACT/DMA 及 W4F MXU）先通过 `VARIANT=0` 包装上游 OpenTPU RTL 尽快出双 HP ZCU102 位流跑通 `campus-sim` 闭环，再逐模块替换为自研 `VARIANT=1` 并做同激励回归；MXU 在已合入 PR #22 的 W8 并行基线上补齐 W4F 解码以支撑 `mixed-attn` 演示。

@@ -758,10 +758,12 @@ python -m pytest -q -rs tests/test_stream.py tests/test_stream_rtl.py tests/test
 [hoist]: <E:/NJU课题组/D-Smart/MoE_FPGA/_spec_work/lfm3_omni_isa/explore_arch_isa.py>
 [expdata]: <E:/NJU课题组/D-Smart/MoE_FPGA/_spec_work/lfm3_omni_isa/arch_isa_exploration.json>
 
-## B 首轮接口冻结
+## B 首轮接口冻结（2026-12-29 Profile B-v2 修订）
 
-> 建议统一采用 **B 版、ISSUE_MODE=0、W8** 作为首次功能联调配置。
+> 建议统一采用 **Profile B-v2（64K TMEM / 64K IMEM / 双 HP）**，以 **`ISSUE_MODE=0` + W8** 作首次功能联调，园区演示切 **`ISSUE_MODE=1/2` + `mixed-attn` FP4**。
 
-以[公共接口冻结 P0](LFM3-Omni-2B_ZCU102专用加速器_架构设计Spec_v2.md#p0-contract)为准。以下约束优先于上游对照和候选方案，行为验证待实施。
+以[公共接口冻结 P0](LFM3-Omni-2B_ZCU102专用加速器_架构设计Spec_v2.md#p0-contract)与[园区演示四端对齐 Spec](HSA-Omni-ACC-v1_园区演示四端对齐Spec.md)为准。以下约束优先于上游对照和候选方案：
 
-FRZ-001/002/005/009。原表 wr_idle 对应本项目输入 wr_idle_i，来自 u_mem_frontend.sw_wr_idle，与 QUANT 同网。ST 末笔获准后最早下拍检查排空，写响应延迟 20 拍时不得提前完成。B 的 DMA_LDQ=1。读按源有序且无返回 ready，发请求前预留槽。旧 PC15 [30725,32773) 只作 B 拒绝样例，改为 [30720,32768) 仅证明容量边界，实际重分配仍需检查活跃区。
+- **FRZ-001（P0 必改项）**：原表 `wr_idle` 对应本项目输入 `wr_idle_i`，来自 `u_mem_frontend.sw_wr_idle`，经 `hsa_core` 与 QUANT 同网。ST 末笔获准后最早下拍检查排空，写响应延迟 20 拍时不得提前完成。
+- **2026-12-29 双 HP 与 64K TMEM 升级**：B 版恢复 **双 128-bit HP（`HP_COUNT=2`，280 MHz 目标起步）**，两逻辑通道分别接 HP0/HP1（配合 Shell `VARIANT=2` 每口 4 笔在途），继续裁剪 `DSTEP/STREAM`（SE）、`WAITW` 与 `LDA`，保持 `DMA_LDQ=1`。`TMEM_WORDS=65536` 下旧 PC15 `[30725,32773)` 合法，越界拒绝用例更新为 `≥65536` 边界。
+- **FRZ-002/005/009 与落地顺序**：读按源有序且无返回 ready，发请求前预留槽。优先以 `VARIANT=0` 封装上游 DMA/前端打通 ZCU102 闭环，再替换为自研 `VARIANT=1`。
