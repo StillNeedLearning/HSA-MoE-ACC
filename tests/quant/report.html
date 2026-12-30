@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>@MODE@ · RTL 仿真报告</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#192e45;font:16px/1.75 "Microsoft YaHei",sans-serif}
+main{max-width:950px;margin:auto;padding:30px 20px}
+header{border-top:4px solid #15566c;padding:16px 0 4px}
+small{float:right;color:#126355;font-size:14px}b{color:#0a7066;margin-right:10px}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.35;margin:14px 0}
+h2{font-size:20px;margin:24px 0 10px}p{color:#485e73;margin:10px 0}
+section{background:#123852;color:white;border-radius:10px;padding:14px 20px}
+section strong{color:#91f2d6;display:block;font-size:20px}
+div{overflow:auto}table{background:white;width:100%;border-collapse:collapse;min-width:550px}
+th,td{border:1px solid #dbe2e8;padding:6px;text-align:center;font-size:14px}
+th{background:#e9eff5}td,code{font-family:Consolas,monospace}
+.on{background:#c3f2dd;color:#00583c;font-weight:bold}
+details{background:white;border-bottom:1px solid #dce3ec;padding:0 14px}
+summary{cursor:pointer;padding:12px 0}summary:hover{color:#006d64}
+details[open]{padding-bottom:15px}a{color:#07587f}footer{margin-top:20px}
+@media(max-width:600px){small{float:none;display:block}}
+</style>
+<main>
+<header><small>@DATE@</small><b>@TARGET@　/　@MODE@</b><h1>@HEADING@</h1></header>
+<section><strong>@TOTAL@</strong>@DESCRIPTION@</section>
+<h2>先看第一个块</h2>@DETAIL@
+<h2>按场景查波形</h2>
+<p>展开查看时间范围和采样。超过 8 条时仅展示前 4 条与后 4 条。全部有效数据均已和 Python 参考模型比较。</p>
+@CASES@
+<footer><p>Vivado XSim 2018.3 · 10 ns 时钟周期 · 固定合成输入。@NOTE@</p>
+<p>@LINKS@</p></footer>
+</main></html>

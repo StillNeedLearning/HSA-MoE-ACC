@@ -7,7 +7,7 @@ lint() {
     local unit=$1 list=$2
     shift 2
     verilator --lint-only --sv -Wall -Wno-UNUSEDSIGNAL -Wno-UNUSEDPARAM \
-        -Werror-USERERROR --top-module "hsa_$unit" rtl/vpu/opentpu_vpu.vlt \
+        -Werror-USERERROR --top-module "hsa_$unit" rtl/scripts/opentpu.vlt rtl/vpu/opentpu_vpu.vlt \
         -f "rtl/filelists/hsa_$list.f" "$@"
 }
 if (( $# )); then
@@ -37,12 +37,18 @@ for mode in 0 1 2; do
 done
 lint top rtl -DSYNTHESIS
 echo 'PASS SYNTHESIS preprocessing'
+lint actram actram -GPROFILE=2 -GHSA_SCAFFOLD=0 --unroll-count 256
+echo 'PASS B actram implementation'
+lint quant quant -GPROFILE=2 -GHSA_SCAFFOLD=0 --unroll-count 256
+echo 'PASS B quant implementation'
+lint quant_actram quant_actram -GPROFILE=2 -GHSA_SCAFFOLD=0 --unroll-count 256
+echo 'PASS B QUANT + ACT RAM joint implementation'
 for m in seq dma mem_frontend quant actram tmem mxu vpu core zcu102_shell; do
     lint "$m" "$m"
     echo "PASS $m"
 done
 lint vpu vpu -GPROFILE=2 -GHSA_SCAFFOLD=0
-lint vpu vpu -GPROFILE=2 -GHSA_SCAFFOLD=0 -GENABLE_ARGMAX=1 -GENABLE_RMAX=1
+lint vpu vpu -GPROFILE=2 -GHSA_SCAFFOLD=0 "-GENABLE_ARGMAX=1'b1" "-GENABLE_RMAX=1'b1"
 echo 'PASS B VPU including optional route and row maximum'
 probe() {
     lint config_probe rtl rtl/scripts/hsa_config_probe.sv "-GTEST_ID=$1"

@@ -19,7 +19,9 @@ third_party/opentpu/rtl/vpu/otpu_vtree.sv
 third_party/opentpu/rtl/vpu/otpu_vpu.sv
 rtl/vpu/hsa_vpu_check.sv
 rtl/vpu/hsa_vpu.sv
+third_party/opentpu/rtl/vpu/otpu_quant.sv
 rtl/quant/hsa_quant.sv
+third_party/opentpu/rtl/mem/otpu_actram.sv
 rtl/quant/hsa_actram.sv
 -v third_party/opentpu/rtl/tech/generic/otpu_tech_ram.sv
 -v rtl/tmem/derived/hsa_tmem_ram_b.sv
