@@ -1,0 +1,12 @@
+﻿[
+  {"name":"ordinary","domain":"chat","text":"What is the capital of France? Answer in one short sentence.","max_new":12},
+  {"name":"chat_zh","domain":"chat","text":"用一句话说明月亮为什么会发光。","max_new":16},
+  {"name":"json","domain":"structured","text":"Return JSON only with keys city and country for Paris, France.","max_new":16},
+  {"name":"code","domain":"structured","text":"Write one Python line to square each value in a list named xs.","max_new":16},
+  {"name":"repeat","domain":"quotation","text":"Continue this pattern, without explanation: red blue red blue red blue","max_new":16},
+  {"name":"quote_zh","domain":"quotation","text":"请原样复述：实验室今天下午三点开会。","max_new":16},
+  {"name":"memory","domain":"two_turn","messages":[{"role":"user","content":"Remember the project name Cedar."},{"role":"assistant","content":"The project name is Cedar."},{"role":"user","content":"What was the project name?"}],"max_new":16},
+  {"name":"memory_zh","domain":"two_turn","messages":[{"role":"user","content":"我喜欢喝绿茶。"},{"role":"assistant","content":"好的，你喜欢喝绿茶。"},{"role":"user","content":"我喜欢喝什么？"}],"max_new":16},
+  {"name":"transcript","domain":"transcript_text","text":"Transcript: We moved the meeting from Monday to Friday. What is the new day?","max_new":16},
+  {"name":"transcript_zh","domain":"transcript_text","text":"会议转写：请小李周二发出测试报告。谁负责发报告？","max_new":16}
+]
